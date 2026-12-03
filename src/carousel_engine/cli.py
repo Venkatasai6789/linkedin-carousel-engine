@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import secrets
 import shutil
+import sys
 from typing import Optional
 
 import typer
@@ -112,6 +113,24 @@ from carousel_engine.templates.compiler import (
     render_deck_html,
 )
 from carousel_engine.templates.palette_extractor import extract_palette_from_pin
+
+
+def _load_dotenv(dotenv_path: Path = Path(".env")) -> None:
+    """Load local `.env` variables for CLI sessions without overriding shell/CI env or pytest."""
+    if "pytest" in sys.modules or not dotenv_path.exists():
+        return
+    for raw_line in dotenv_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        clean_key = key.strip()
+        clean_val = val.strip().strip('"').strip("'")
+        if clean_key and clean_val:
+            os.environ.setdefault(clean_key, clean_val)
+
+
+_load_dotenv()
 
 app = typer.Typer(help="Pinterest-driven LinkedIn carousel design & comparison engine.")
 

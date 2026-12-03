@@ -7,14 +7,15 @@ import json
 import os
 from pathlib import Path, PureWindowsPath
 import re
+import time
 
-from PIL import Image
+from PIL import Image, ImageStat
 
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
-TARGET_GEN_SIZE = (768, 960)
-SAFE_FALLBACK_SIZE = (640, 800)
-REF_IMAGE_SIZE = (512, 640)
+TARGET_GEN_SIZE = (640, 800)
+SAFE_FALLBACK_SIZE = (512, 640)
+REF_IMAGE_SIZE = (384, 480)
 LINKEDIN_SLIDE_SIZE = (1080, 1350)
 HEX_LITERAL_RE = re.compile(r"#[0-9A-Fa-f]{6}\b")
 
@@ -89,13 +90,23 @@ def _build_3input_prompt(
     )
 
 
+def _select_turing_safe_dtype(torch_mod):
+    """Use native FP16 tensor cores on SM < 8.0 (Tesla T4 Turing); BF16 on Ampere+."""
+    if not torch_mod.cuda.is_available():
+        return torch_mod.float32
+    props = torch_mod.cuda.get_device_properties(0)
+    if props.major >= 8:
+        return torch_mod.bfloat16
+    return torch_mod.float16
+
+
 def run_flux2_klein_multiref(
     job: dict,
     work_dir: Path,
     model_dir: Path,
     out_dir: Path,
-    steps: int = 20,
-    guidance_scale: float = 3.5,
+    steps: int = 12,
+    guidance_scale: float = 3.0,
     seed: int = 42,
 ) -> list[Path]:
     import diffusers
@@ -108,23 +119,28 @@ def run_flux2_klein_multiref(
     layout_spec = json.loads(skills["layout_spec.json"]) if "layout_spec.json" in skills else job.get("design_analysis", {})
     palette_spec = json.loads(skills["palette_spec.json"]) if "palette_spec.json" in skills else job.get("palette", {})
 
+    run_dtype = _select_turing_safe_dtype(torch)
     print(
-        f"Environment: torch={torch.__version__} diffusers={diffusers.__version__} model_dir={model_dir}",
+        f"Environment: torch={torch.__version__} diffusers={diffusers.__version__} "
+        f"dtype={run_dtype} model_dir={model_dir}",
         flush=True,
     )
     if torch.cuda.is_available():
         for i in range(torch.cuda.device_count()):
             props = torch.cuda.get_device_properties(i)
-            print(f"  GPU {i}: {props.name} ({props.total_memory / 1e9:.1f} GB)", flush=True)
+            print(f"  GPU {i}: {props.name} sm={props.major}.{props.minor} ({props.total_memory / 1e9:.1f} GB)", flush=True)
 
-    pipe = Flux2KleinPipeline.from_pretrained(str(model_dir), torch_dtype=torch.bfloat16)
+    pipe = Flux2KleinPipeline.from_pretrained(str(model_dir), torch_dtype=run_dtype)
+    if hasattr(pipe, "enable_attention_slicing"):
+        pipe.enable_attention_slicing("auto")
     pipe.enable_model_cpu_offload()
     if hasattr(pipe, "vae") and hasattr(pipe.vae, "enable_tiling"):
         pipe.vae.enable_tiling()
 
     call_params = inspect.signature(pipe.__call__).parameters
     supports_neg = "negative_prompt" in call_params and guidance_scale > 1.0
-    print(f"Pipeline negative_prompt enabled: {supports_neg}", flush=True)
+    supports_cb = "callback_on_step_end" in call_params
+    print(f"Pipeline features: negative_prompt={supports_neg} callback_on_step_end={supports_cb}", flush=True)
 
     layout_name = PureWindowsPath(job["layout_ref_path"]).name
     palette_name = PureWindowsPath(job["palette_ref_path"]).name
@@ -133,37 +149,54 @@ def run_flux2_klein_multiref(
     ref_images = [layout_img, palette_img]
 
     gen_size = TARGET_GEN_SIZE
+    active_steps = steps
     out_paths: list[Path] = []
     for slide in job["slides"]:
         idx = int(slide["index"])
         prompt = _build_3input_prompt(slide, layout_spec=layout_spec, palette_spec=palette_spec)
         neg = _strip_hex_literals(str(slide.get("negative_prompt") or "blurry text, misspelled words, hex codes, collage grid"))
-        print(f"[Slide {idx}/{len(job['slides'])}] Generating '{slide['quoted_headline']}' at {gen_size}...", flush=True)
+        print(f"[Slide {idx}/{len(job['slides'])}] Generating '{slide['quoted_headline']}' at {gen_size} ({active_steps} steps, dtype={run_dtype})...", flush=True)
 
-        def _invoke(size: tuple[int, int]):
+        t0 = time.monotonic()
+
+        def _invoke(size: tuple[int, int], step_count: int):
             kwargs = {
                 "prompt": prompt,
                 "image": ref_images,
                 "width": size[0],
                 "height": size[1],
-                "num_inference_steps": steps,
+                "num_inference_steps": step_count,
                 "guidance_scale": guidance_scale,
                 "generator": torch.Generator("cpu").manual_seed(seed + idx),
             }
             if supports_neg:
                 kwargs["negative_prompt"] = neg
+            if supports_cb:
+                def _step_cb(_pipe, step_idx, _ts, cb_kwargs):
+                    elapsed = time.monotonic() - t0
+                    print(f"  [Slide {idx}] step {step_idx + 1}/{step_count} ({elapsed:.1f}s)", flush=True)
+                    return cb_kwargs
+                kwargs["callback_on_step_end"] = _step_cb
             with torch.inference_mode():
                 return pipe(**kwargs).images[0]
 
         try:
-            result = _invoke(gen_size)
+            result = _invoke(gen_size, active_steps)
         except torch.cuda.OutOfMemoryError:
             print(f"CUDA OOM at {gen_size}; switching to sequential offload + {SAFE_FALLBACK_SIZE}...", flush=True)
             gc.collect()
             torch.cuda.empty_cache()
             pipe.enable_sequential_cpu_offload()
             gen_size = SAFE_FALLBACK_SIZE
-            result = _invoke(gen_size)
+            result = _invoke(gen_size, active_steps)
+
+        # Guard against rare FP16 numerical underflow/overflow producing blank image
+        if max(ImageStat.Stat(result).stddev) < 1.0 and run_dtype == torch.float16:
+            print(f"[Slide {idx}] Detected flat/NaN output under float16; retrying safely in bfloat16...", flush=True)
+            run_dtype = torch.bfloat16
+            pipe.to(torch.bfloat16)
+            active_steps = min(active_steps, 8)
+            result = _invoke(SAFE_FALLBACK_SIZE, active_steps)
 
         if result.size != LINKEDIN_SLIDE_SIZE:
             result = result.resize(LINKEDIN_SLIDE_SIZE, Image.Resampling.LANCZOS)
@@ -175,7 +208,7 @@ def run_flux2_klein_multiref(
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
-        print(f"[Slide {idx}] Saved {out_path}", flush=True)
+        print(f"[Slide {idx}] Saved {out_path} in {time.monotonic() - t0:.1f}s", flush=True)
 
     return out_paths
 
@@ -204,8 +237,8 @@ def main() -> None:
         raise FileNotFoundError("No local model_index.json found under /kaggle/input")
 
     is_base_model = "base" in str(model_dir).lower()
-    resolved_steps = args.steps if args.steps is not None else (20 if is_base_model else 4)
-    resolved_cfg = args.guidance_scale if args.guidance_scale is not None else (3.5 if is_base_model else 1.0)
+    resolved_steps = args.steps if args.steps is not None else (12 if is_base_model else 4)
+    resolved_cfg = args.guidance_scale if args.guidance_scale is not None else (3.0 if is_base_model else 1.0)
     print(f"Inference settings: steps={resolved_steps} guidance_scale={resolved_cfg} base={is_base_model}", flush=True)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)

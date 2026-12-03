@@ -3,12 +3,15 @@
 import argparse
 import gc
 import json
+import os
 from pathlib import Path, PureWindowsPath
 
 from PIL import Image
 
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
-TARGET_GEN_SIZE = (896, 1120)
+TARGET_GEN_SIZE = (640, 800)
+REF_IMAGE_SIZE = (448, 560)
 LINKEDIN_SLIDE_SIZE = (1080, 1350)
 
 
@@ -60,14 +63,14 @@ def run_flux2_klein_multiref(
             print(f"  GPU {i}: {props.name} ({props.total_memory / 1e9:.1f} GB)", flush=True)
 
     pipe = Flux2KleinPipeline.from_pretrained(str(model_dir), torch_dtype=torch.bfloat16)
-    pipe.enable_model_cpu_offload()
-    if hasattr(pipe, "enable_attention_slicing"):
-        pipe.enable_attention_slicing()
+    pipe.enable_sequential_cpu_offload()
+    if hasattr(pipe, "vae") and hasattr(pipe.vae, "enable_tiling"):
+        pipe.vae.enable_tiling()
 
     layout_name = PureWindowsPath(job["layout_ref_path"]).name
     palette_name = PureWindowsPath(job["palette_ref_path"]).name
-    layout_img = load_image(str(work_dir / layout_name)).convert("RGB").resize(TARGET_GEN_SIZE)
-    palette_img = load_image(str(work_dir / palette_name)).convert("RGB").resize(TARGET_GEN_SIZE)
+    layout_img = load_image(str(work_dir / layout_name)).convert("RGB").resize(REF_IMAGE_SIZE, Image.Resampling.LANCZOS)
+    palette_img = load_image(str(work_dir / palette_name)).convert("RGB").resize(REF_IMAGE_SIZE, Image.Resampling.LANCZOS)
     ref_images = [layout_img, palette_img]
 
     out_paths: list[Path] = []

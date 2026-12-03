@@ -73,8 +73,6 @@ def test_prepare_daily_bundle_creates_queue_with_refs_prompts_and_humanized_draf
         brand_config_path=Path("config/brand.yaml"),
         history_path=history_path,
         trends=_sample_trends(),
-        layout_ref_path=Path("carousels/postgres-connection-pooling/refs/layout_ref_4x5.png"),
-        palette_ref_path=Path("carousels/postgres-connection-pooling/refs/palette_ref.jpg"),
         offline=True,
     )
     assert isinstance(bundle, DailyPrepBundle)
@@ -105,8 +103,6 @@ def test_watchtower_enforces_daily_image_quota_power_guard_and_publishes(tmp_pat
         brand_config_path=Path("config/brand.yaml"),
         history_path=history_path,
         trends=_sample_trends(),
-        layout_ref_path=Path("carousels/postgres-connection-pooling/refs/layout_ref_4x5.png"),
-        palette_ref_path=Path("carousels/postgres-connection-pooling/refs/palette_ref.jpg"),
         offline=True,
     )
 

@@ -39,6 +39,7 @@ from carousel_engine.linkedin.watchtower import (
     get_windows_power_status,
     git_sync_pull,
     prepare_daily_bundle,
+    resolve_dynamic_pinterest_refs,
     run_watchtower_loop,
     run_watchtower_once,
 )
@@ -61,8 +62,12 @@ __all__ = [
     "exchange_linkedin_code",
     "generate_linkedin_post",
     "load_publish_history",
+    "prepare_daily_bundle",
     "record_published_post",
     "resolve_day_slot",
+    "resolve_dynamic_pinterest_refs",
+    "run_watchtower_loop",
+    "run_watchtower_once",
     "today_ist",
     "verify_publish_readiness",
 ]

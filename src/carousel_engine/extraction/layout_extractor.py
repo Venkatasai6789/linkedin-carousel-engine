@@ -9,7 +9,7 @@ from typing import Any, Protocol
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps, ImageStat
 from pydantic import ValidationError
 
-from carousel_engine.config import validate_palette_accessibility
+from carousel_engine.config import generate_with_model_fallback, validate_palette_accessibility
 from carousel_engine.models import (
     ExtractedReferences,
     PillarId,
@@ -30,7 +30,7 @@ class VisionAnalyzerBackend(Protocol):
 class GeminiDesignAnalyzer:
     """Multimodal Vision analyzer using Google GenAI for pixel/UI layout extraction."""
 
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash") -> None:
+    def __init__(self, api_key: str, model: str = "gemini-4-hydrogen") -> None:
         from google import genai
 
         self._client = genai.Client(api_key=api_key)
@@ -39,12 +39,14 @@ class GeminiDesignAnalyzer:
     def analyze_image(self, image_bytes: bytes, mime_type: str, prompt: str) -> str:
         from google.genai import types
 
-        response = self._client.models.generate_content(
-            model=self._model,
+        response = generate_with_model_fallback(
+            self._client,
+            (self._model, "gemini-3.8-flash", "gemini-2.5-flash"),
             contents=[
                 types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
                 prompt,
             ],
+            error_cls=DesignExtractionError,
         )
         return response.text or ""
 

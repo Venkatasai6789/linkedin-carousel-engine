@@ -51,8 +51,10 @@ from carousel_engine.models import (
     PinAsset,
     PublishRecord,
     TrendCandidate,
+    TrendDomain,
     VisualDesignAnalysis,
 )
+from carousel_engine.pinterest.downloader import PinDownloadError, scrape_pinterest_search_pins
 from carousel_engine.prompt_engineer.engine import (
     GeminiPromptEngineerBackend,
     engineer_flux_carousel_job,
@@ -139,22 +141,101 @@ def _atomic_write_json(path: Path, payload: object) -> None:
     os.replace(tmp_path, path)
 
 
-def _select_pinterest_refs(
+_LAYOUT_QUERIES = (
+    "minimalist tech infographic carousel design 4:5",
+    "dark UI architecture card infographic layout design",
+    "modern developer slide deck typography layout dark",
+    "clean editorial system architecture poster layout",
+)
+
+_PALETTE_QUERIES: dict[TrendDomain, str] = {
+    TrendDomain.AI_TOOLS: "dark neon lime obsidian tech UI color palette",
+    TrendDomain.CYBERSECURITY: "dark emerald charcoal cyber security UI color palette",
+    TrendDomain.FULL_STACK: "modern deep navy crisp minimal UI color palette",
+    TrendDomain.SOFTWARE_ENGINEERING: "minimalist dark slate amber editorial color palette",
+}
+
+
+def _synthesize_fallback_pin(path: Path, bg_rgb: tuple[int, int, int], accent_rgb: tuple[int, int, int]) -> Path:
+    from PIL import Image, ImageDraw
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img = Image.new("RGB", (896, 1120), bg_rgb)
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([72, 110, 320, 126], fill=accent_rgb)
+    draw.rounded_rectangle([72, 580, 824, 980], radius=24, outline=accent_rgb, width=4)
+    img.save(path, format="PNG")
+    return path
+
+
+def resolve_dynamic_pinterest_refs(
     date_ist: str,
-    explicit_layout: Path | None,
-    explicit_palette: Path | None,
+    domain: TrendDomain,
+    work_dir: Path,
+    explicit_layout: Path | None = None,
+    explicit_palette: Path | None = None,
+    offline: bool = False,
 ) -> tuple[Path, Path]:
-    default_layout = Path("carousels/postgres-connection-pooling/refs/layout_ref_4x5.png")
-    default_palette = Path("carousels/postgres-connection-pooling/refs/palette_ref.jpg")
+    """Scrape fresh Pinterest layout + color palette pins dynamically (no static presets needed)."""
+    if explicit_layout and explicit_layout.exists() and explicit_palette and explicit_palette.exists():
+        return explicit_layout, explicit_palette
 
-    layout_path = explicit_layout if (explicit_layout and explicit_layout.exists()) else default_layout
-    palette_path = explicit_palette if (explicit_palette and explicit_palette.exists()) else default_palette
+    layout_path = explicit_layout if (explicit_layout and explicit_layout.exists()) else None
+    palette_path = explicit_palette if (explicit_palette and explicit_palette.exists()) else None
 
-    if not explicit_layout and Path("assets/inspirations_hires").exists():
-        hires = sorted(Path("assets/inspirations_hires").glob("pin_*.jpg"))
-        if hires:
-            idx = int(hashlib.sha256(date_ist.encode("utf-8")).hexdigest(), 16) % len(hires)
-            layout_path = hires[idx]
+    if not offline and (layout_path is None or palette_path is None):
+        pins_dir = work_dir / "scraped_pins"
+        idx = int(hashlib.sha256(date_ist.encode("utf-8")).hexdigest(), 16) % len(_LAYOUT_QUERIES)
+        layout_query = _LAYOUT_QUERIES[idx]
+        palette_query = _PALETTE_QUERIES.get(domain, _PALETTE_QUERIES[TrendDomain.AI_TOOLS])
+
+        if layout_path is None:
+            try:
+                layout_pins = scrape_pinterest_search_pins(
+                    queries=[layout_query],
+                    dest_dir=pins_dir / "layout",
+                    limit_per_query=2,
+                    portrait_only=True,
+                    min_width=720,
+                    min_height=900,
+                )
+                if layout_pins:
+                    layout_path = layout_pins[0].local_path
+            except Exception:
+                layout_path = None
+
+        if palette_path is None:
+            try:
+                palette_pins = scrape_pinterest_search_pins(
+                    queries=[palette_query],
+                    dest_dir=pins_dir / "palette",
+                    limit_per_query=3,
+                    portrait_only=False,
+                    min_width=600,
+                    min_height=600,
+                )
+                for candidate in palette_pins:
+                    if layout_path is None or candidate.local_path.resolve() != layout_path.resolve():
+                        palette_path = candidate.local_path
+                        break
+            except Exception:
+                palette_path = None
+
+    fallback_dir = work_dir / "offline_refs"
+    if layout_path is None:
+        starter_layout = Path("assets/inspirations/pin_navy_case_study.png")
+        layout_path = (
+            starter_layout
+            if (not offline and starter_layout.exists())
+            else _synthesize_fallback_pin(fallback_dir / "layout_ref.png", (15, 23, 42), (56, 189, 248))
+        )
+    if palette_path is None:
+        starter_palette = Path("assets/inspirations/pin_obsidian_lime.png")
+        palette_path = (
+            starter_palette
+            if (not offline and starter_palette.exists())
+            else _synthesize_fallback_pin(fallback_dir / "palette_ref.png", (7, 7, 7), (77, 172, 6))
+        )
     return layout_path, palette_path
 
 
@@ -204,7 +285,14 @@ def prepare_daily_bundle(
         used_topics=used_topics,
     )
 
-    src_layout, src_palette = _select_pinterest_refs(date_ist, layout_ref_path, palette_ref_path)
+    src_layout, src_palette = resolve_dynamic_pinterest_refs(
+        date_ist=date_ist,
+        domain=planned.domain,
+        work_dir=day_q,
+        explicit_layout=layout_ref_path,
+        explicit_palette=palette_ref_path,
+        offline=offline,
+    )
     local_layout = day_q / "layout_ref.png"
     local_palette = day_q / "palette_ref.jpg"
     shutil.copy2(src_layout, local_layout)

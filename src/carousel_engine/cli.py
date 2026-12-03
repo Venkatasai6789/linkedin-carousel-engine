@@ -87,6 +87,7 @@ from carousel_engine.linkedin import (
     prepare_daily_bundle,
     record_published_post,
     resolve_day_slot,
+    resolve_dynamic_pinterest_refs,
     run_watchtower_loop,
     run_watchtower_once,
     today_ist,
@@ -670,10 +671,6 @@ def antigravity_automate_cmd(
         raise typer.Exit(code=1) from exc
 
 
-DEFAULT_AUTOPOST_LAYOUT_REF = Path("carousels/postgres-connection-pooling/refs/layout_ref_4x5.png")
-DEFAULT_AUTOPOST_PALETTE_REF = Path("carousels/postgres-connection-pooling/refs/palette_ref.jpg")
-
-
 def _load_history_filters(history_path: Path) -> tuple[list[PublishRecord], set[str], set[str]]:
     history = load_publish_history(history_path)
     used_urls = {url.rstrip("/") for rec in history for url in rec.source_urls if url.strip()}
@@ -682,43 +679,31 @@ def _load_history_filters(history_path: Path) -> tuple[list[PublishRecord], set[
 
 
 def _load_autopost_references(
-    layout_ref_path: Path,
-    palette_ref_path: Path,
+    date_ist: str,
+    domain,
+    layout_ref_path: Path | None,
+    palette_ref_path: Path | None,
     pillar: PillarId,
     day_dir: Path,
     gemini_key: str,
     offline: bool,
 ) -> ExtractedReferences:
-    if not layout_ref_path.exists():
-        raise PublishGateError(f"Layout reference image missing: {layout_ref_path}")
-    if not palette_ref_path.exists():
-        raise PublishGateError(f"Palette reference image missing: {palette_ref_path}")
-
-    layout_spec_file = layout_ref_path.parent / "layout_spec.json"
-    palette_spec_file = palette_ref_path.parent / "palette_spec.json"
-    if layout_spec_file.exists() and palette_spec_file.exists():
-        da = VisualDesignAnalysis.model_validate_json(layout_spec_file.read_text(encoding="utf-8"))
-        palette = PaletteSpec.model_validate_json(palette_spec_file.read_text(encoding="utf-8"))
-        palette = palette.model_copy(update={"pillar": pillar})
-        canny_path = layout_ref_path.parent / "layout_canny.png"
-        return ExtractedReferences(
-            layout_pin_id=da.source_pin_id,
-            palette_pin_id=palette.source_pin_id,
-            layout_ref_path=layout_ref_path,
-            layout_canny_path=canny_path if canny_path.exists() else layout_ref_path,
-            palette_ref_path=palette_ref_path,
-            design_analysis=da,
-            palette=palette,
-        )
-
+    resolved_layout, resolved_palette = resolve_dynamic_pinterest_refs(
+        date_ist=date_ist,
+        domain=domain,
+        work_dir=day_dir,
+        explicit_layout=layout_ref_path,
+        explicit_palette=palette_ref_path,
+        offline=offline,
+    )
     analyzer = (
         GeminiDesignAnalyzer(api_key=gemini_key)
         if (gemini_key and not offline)
         else OfflineDesignAnalyzer()
     )
     return run_extract_references(
-        layout_pin=_pin_from_path(layout_ref_path),
-        palette_pin=_pin_from_path(palette_ref_path),
+        layout_pin=_pin_from_path(resolved_layout),
+        palette_pin=_pin_from_path(resolved_palette),
         pillar=pillar,
         out_dir=day_dir / "refs",
         backend=analyzer,
@@ -730,8 +715,8 @@ def _render_autopost_media(
     draft: LinkedInPostDraft,
     day_dir: Path,
     brand_config_path: Path,
-    layout_ref_path: Path,
-    palette_ref_path: Path,
+    layout_ref_path: Path | None,
+    palette_ref_path: Path | None,
     offline: bool,
     dry_run: bool,
 ) -> LinkedInPostDraft:
@@ -747,6 +732,8 @@ def _render_autopost_media(
     )
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     refs = _load_autopost_references(
+        date_ist=planned.date_ist,
+        domain=planned.domain,
         layout_ref_path=layout_ref_path,
         palette_ref_path=palette_ref_path,
         pillar=planned.pillar,
@@ -936,8 +923,8 @@ def linkedin_autopost_cmd(
     brand_profile: Path = typer.Option(Path("config/brand_profile.md"), help="Brand profile markdown"),
     voice_guide: Path = typer.Option(Path("config/voice.md"), help="Brand voice guide markdown"),
     brand_config: Path = typer.Option(Path("config/brand.yaml"), help="Visual footer brand config YAML"),
-    layout_ref: Path = typer.Option(DEFAULT_AUTOPOST_LAYOUT_REF, help="Gemini 3-input Layout Reference image (4:5)"),
-    palette_ref: Path = typer.Option(DEFAULT_AUTOPOST_PALETTE_REF, help="Gemini 3-input Color Palette Reference image"),
+    layout_ref: Optional[Path] = typer.Option(None, help="Optional explicit 4:5 Layout Reference image (scrapes live Pinterest if omitted)"),
+    palette_ref: Optional[Path] = typer.Option(None, help="Optional explicit Color Palette Reference image (scrapes live Pinterest if omitted)"),
     history_path: Path = typer.Option(Path("data/published_history.json"), help="IST idempotency ledger JSON"),
     out_dir: Path = typer.Option(Path("output/autopost"), help="Output directory for draft and rendered assets"),
 ) -> None:

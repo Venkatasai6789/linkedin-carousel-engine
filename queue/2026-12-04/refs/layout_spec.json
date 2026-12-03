@@ -1,0 +1,27 @@
+{
+  "source_pin_id": "layout_ref_e14f7d2a93",
+  "is_collage": true,
+  "primary_card_box": {
+    "x_min": 0.1933,
+    "y_min": 0.0625,
+    "x_max": 0.3273,
+    "y_max": 0.1697
+  },
+  "design_archetype": "3d_minimal_tech_carousel",
+  "typography_style": "Geometric sans-serif, bold headlines in uppercase with tight tracking, sentence case body text, clear visual hierarchy with dark blue and gray accents",
+  "ui_elements": [
+    "Author avatar badge with name 'Hanzla Visuals' and title 'Designer'",
+    "Page number indicator '00/04'",
+    "Floating skill badges with icons ('Digital Marketing', 'Graphic Designer')",
+    "Swipe call-to-action text with arrow icon at the bottom"
+  ],
+  "surface_texture": "Subtle concentric circle ripple background pattern on soft light blue gradient surface with drop shadows on 3D elements",
+  "illustration_style": "Glossy high-end 3D metallic and glass render featuring a stylized question mark bust avatar",
+  "spatial_zones": {
+    "header": "Top row containing author profile info on left and page number 00/04 on right",
+    "headline": "Centered bold uppercase question 'WHO ARE YOU?' followed by subtitle 'Define your professional identity.'",
+    "visual_body": "Central 3D question mark bust render flanked by circular icon badges",
+    "footer": "Centered 'Swipe ->' navigation instruction"
+  },
+  "background_notes": "Isolated the top-right slide (00/04) from the 4-slide LinkedIn carousel presentation collage."
+}

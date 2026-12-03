@@ -7,11 +7,13 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
+import socket
 import subprocess
 import sys
 import time
-from typing import Literal
+from typing import Callable, Literal
 
 from pydantic import BaseModel, Field
 
@@ -93,14 +95,185 @@ class DailyPrepBundle(BaseModel):
     comment_urn: str | None = None
 
 
+PowerAction = Literal["none", "hibernate", "sleep", "shutdown"]
+
+
 class WatchtowerOutcome(BaseModel):
     date_ist: str
-    action: Literal["published", "dry_run", "already_done", "no_bundle", "paused_battery"]
+    action: Literal["published", "dry_run", "already_done", "no_bundle", "paused_battery", "window_expired"]
     post_urn: str | None = None
     comment_urn: str | None = None
     asset_urn: str | None = None
     images_generated: int = 0
     message: str = ""
+
+
+class WifiStatus(BaseModel):
+    connected: bool
+    ssid: str | None = None
+    internet_reachable: bool = False
+    profile_tried: str | None = None
+    message: str = ""
+
+
+def parse_saved_wifi_profiles(raw_output: str) -> list[str]:
+    """Extract saved Windows Wi-Fi profile names from `netsh wlan show profiles` output."""
+    profiles: list[str] = []
+    for line in raw_output.splitlines():
+        m = re.match(r"^\s*All User Profile\s*:\s*(.+?)\s*$", line, flags=re.IGNORECASE)
+        if m and m.group(1):
+            profiles.append(m.group(1).strip())
+    return profiles
+
+
+def list_saved_wifi_profiles() -> list[str]:
+    """List saved Wi-Fi profiles configured on this Windows machine."""
+    if sys.platform != "win32":
+        return []
+    proc = subprocess.run(
+        ["netsh", "wlan", "show", "profiles"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        return []
+    return parse_saved_wifi_profiles(proc.stdout)
+
+
+def get_active_wifi_ssid() -> str | None:
+    """Return currently connected Wi-Fi SSID on Windows, if any."""
+    if sys.platform != "win32":
+        return None
+    proc = subprocess.run(
+        ["netsh", "wlan", "show", "interfaces"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        return None
+    connected = False
+    ssid: str | None = None
+    for line in proc.stdout.splitlines():
+        if re.match(r"^\s*State\s*:\s*connected\s*$", line, flags=re.IGNORECASE):
+            connected = True
+        m_ssid = re.match(r"^\s*SSID\s*:\s*(.+?)\s*$", line, flags=re.IGNORECASE)
+        if m_ssid:
+            ssid = m_ssid.group(1).strip()
+    return ssid if connected else None
+
+
+def check_internet_reachable(host: str = "github.com", port: int = 443, timeout: float = 5.0) -> bool:
+    """Lightweight TCP reachability check before pulling GitHub workflows."""
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def ensure_wifi_connected(
+    timeout_seconds: int = 90,
+    profile_name: str | None = None,
+    poll_interval: float = 3.0,
+    reachability_fn: Callable[[], bool] | None = None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+) -> WifiStatus:
+    """Ensure Windows connects to a saved Wi-Fi profile and reaches GitHub after waking."""
+    probe = reachability_fn or check_internet_reachable
+    if probe():
+        ssid = get_active_wifi_ssid()
+        return WifiStatus(
+            connected=True,
+            ssid=ssid,
+            internet_reachable=True,
+            message=f"Network online (SSID={ssid or 'active-interface'}).",
+        )
+
+    if sys.platform != "win32":
+        return WifiStatus(connected=False, internet_reachable=False, message="Offline on non-Windows host.")
+
+    profiles = list_saved_wifi_profiles()
+    ordered = ([profile_name] if profile_name else []) + [p for p in profiles if p != profile_name]
+    tried: str | None = None
+    deadline = time.monotonic() + max(timeout_seconds, 1)
+
+    for idx, candidate in enumerate(ordered or [None]):
+        if candidate:
+            tried = candidate
+            subprocess.run(
+                ["netsh", "wlan", "connect", f"name={candidate}"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        attempt_end = min(deadline, time.monotonic() + (15.0 if idx < len(ordered) - 1 else timeout_seconds))
+        while time.monotonic() <= attempt_end:
+            if probe():
+                ssid = get_active_wifi_ssid() or candidate
+                return WifiStatus(
+                    connected=True,
+                    ssid=ssid,
+                    internet_reachable=True,
+                    profile_tried=tried,
+                    message=f"Connected to saved Wi-Fi profile `{ssid or 'network'}`.",
+                )
+            sleep_fn(poll_interval)
+        if time.monotonic() >= deadline:
+            break
+
+    return WifiStatus(
+        connected=bool(get_active_wifi_ssid()),
+        ssid=get_active_wifi_ssid(),
+        internet_reachable=False,
+        profile_tried=tried,
+        message=f"Timed out waiting {timeout_seconds}s for saved Wi-Fi network connectivity.",
+    )
+
+
+def trigger_windows_power_action(action: PowerAction, delay_seconds: int = 5) -> bool:
+    """Transition Windows into zero-drain Hibernate/Sleep or Shutdown after Watchtower finishes."""
+    if action == "none" or sys.platform != "win32":
+        return False
+    if action == "hibernate":
+        proc = subprocess.run(["shutdown", "/h"], capture_output=True, text=True, check=False)
+        if proc.returncode == 0:
+            return True
+        # Fallback via Win32 SetSuspendState(Hibernate=True, Force=True, WakeupEventsDisabled=False)
+        try:
+            return bool(ctypes.windll.powrprof.SetSuspendState(True, True, False))
+        except Exception:
+            return False
+    if action == "sleep":
+        try:
+            if ctypes.windll.powrprof.SetSuspendState(False, True, False):
+                return True
+        except Exception:
+            pass
+        proc = subprocess.run(
+            ["rundll32.exe", "powrprof.dll,SetSuspendState", "0,1,0"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return proc.returncode == 0
+    if action == "shutdown":
+        proc = subprocess.run(
+            [
+                "shutdown",
+                "/s",
+                "/t",
+                str(max(delay_seconds, 0)),
+                "/c",
+                "LinkedIn Watchtower 15-minute window completed.",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return proc.returncode == 0
+    return False
 
 
 class _SystemPowerStatusStruct(ctypes.Structure):
@@ -446,6 +619,7 @@ def run_watchtower_once(
     offline: bool = False,
     force: bool = False,
     ac_only: bool = True,
+    min_battery_percent: int = 15,
     power_status: PowerStatus | None = None,
 ) -> WatchtowerOutcome:
     """Process one pending queued bundle locally, guarding battery power and daily image quota."""
@@ -465,6 +639,12 @@ def run_watchtower_once(
             date_ist=date_ist,
             action="paused_battery",
             message=f"Paused on battery ({pwr.battery_percent}%) to protect battery life.",
+        )
+    if not ac_only and not pwr.ac_online and pwr.battery_percent < min_battery_percent:
+        return WatchtowerOutcome(
+            date_ist=date_ist,
+            action="paused_battery",
+            message=f"Critical battery ({pwr.battery_percent}% < {min_battery_percent}%); skipping run safely.",
         )
 
     day_q = queue_root / date_ist
@@ -611,6 +791,148 @@ def git_sync_pull(repo_dir: Path = Path(".")) -> None:
     )
 
 
+def git_sync_push_state(
+    repo_dir: Path = Path("."),
+    date_ist: str | None = None,
+    history_path: Path = Path("data/published_history.json"),
+    queue_root: Path = DEFAULT_QUEUE_ROOT,
+) -> bool:
+    """Commit and push updated publish ledger / bundle state back to origin so Cloud cron skips duplicate runs."""
+    repo_root = repo_dir.resolve()
+    remote_check = subprocess.run(
+        ["git", "-C", str(repo_root), "remote", "get-url", "origin"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if remote_check.returncode != 0 or not remote_check.stdout.strip():
+        return False
+
+    paths_to_stage: list[str] = []
+    hist_abs = history_path.resolve()
+    try:
+        paths_to_stage.append(str(hist_abs.relative_to(repo_root)))
+    except ValueError:
+        pass
+    if date_ist:
+        for rel_name in ("bundle.json", "draft.json"):
+            cand = (queue_root / date_ist / rel_name).resolve()
+            if cand.exists():
+                try:
+                    paths_to_stage.append(str(cand.relative_to(repo_root)))
+                except ValueError:
+                    pass
+    if not paths_to_stage:
+        return False
+
+    subprocess.run(
+        ["git", "-C", str(repo_root), "add", *paths_to_stage],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    diff_proc = subprocess.run(
+        ["git", "-C", str(repo_root), "diff", "--cached", "--quiet"],
+        check=False,
+    )
+    if diff_proc.returncode == 0:
+        return False
+
+    msg_date = date_ist or today_ist().isoformat()
+    subprocess.run(
+        ["git", "-C", str(repo_root), "commit", "-m", f"chore(watchtower): sync published state {msg_date} [skip ci]"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    subprocess.run(
+        ["git", "-C", str(repo_root), "pull", "--rebase", "--autostash"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    push_proc = subprocess.run(
+        ["git", "-C", str(repo_root), "push"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    return push_proc.returncode == 0
+
+
+def run_watchtower_bounded_window(
+    watch_window_minutes: int = 15,
+    poll_interval_seconds: int = 60,
+    do_git_pull: bool = True,
+    do_git_push: bool = True,
+    wait_for_wifi: bool = True,
+    wifi_timeout_seconds: int = 90,
+    wifi_profile: str | None = None,
+    power_after: PowerAction = "none",
+    repo_dir: Path = Path("."),
+    wifi_fn: Callable[..., WifiStatus] = ensure_wifi_connected,
+    pull_fn: Callable[[Path], None] = git_sync_pull,
+    push_fn: Callable[..., bool] = git_sync_push_state,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    power_fn: Callable[[PowerAction, int], bool] = trigger_windows_power_action,
+    monotonic_fn: Callable[[], float] = time.monotonic,
+    **once_kwargs,
+) -> WatchtowerOutcome:
+    """Wake-ready bounded Watchtower: connects saved Wi-Fi, watches GitHub queue up to N min, publishes, then sleeps/hibernates."""
+    offline = bool(once_kwargs.get("offline", False))
+    dry_run = bool(once_kwargs.get("dry_run", False))
+    date_str: str | None = once_kwargs.get("target_date_str")
+    date_ist = date_str or today_ist().isoformat()
+
+    try:
+        if wait_for_wifi and not offline:
+            wifi_fn(
+                timeout_seconds=wifi_timeout_seconds,
+                profile_name=wifi_profile,
+                sleep_fn=sleep_fn,
+            )
+
+        deadline = monotonic_fn() + max(watch_window_minutes, 0) * 60.0
+        last_outcome: WatchtowerOutcome | None = None
+        while True:
+            if do_git_pull and not offline:
+                pull_fn(repo_dir)
+
+            outcome = run_watchtower_once(**once_kwargs)
+            last_outcome = outcome
+
+            if outcome.action == "published":
+                if do_git_push and not offline:
+                    push_fn(
+                        repo_dir=repo_dir,
+                        date_ist=outcome.date_ist,
+                        history_path=once_kwargs.get("history_path", Path("data/published_history.json")),
+                        queue_root=once_kwargs.get("queue_root", DEFAULT_QUEUE_ROOT),
+                    )
+                return outcome
+
+            if outcome.action in {"dry_run", "already_done", "paused_battery"}:
+                return outcome
+
+            if watch_window_minutes <= 0:
+                return outcome
+
+            remaining = deadline - monotonic_fn()
+            if remaining <= 0:
+                return WatchtowerOutcome(
+                    date_ist=last_outcome.date_ist if last_outcome else date_ist,
+                    action="window_expired",
+                    message=(
+                        f"Watched GitHub queue for {watch_window_minutes}m without a pending bundle; "
+                        f"power action `{power_after}` will run to save battery."
+                    ),
+                )
+            sleep_fn(min(float(max(poll_interval_seconds, 1)), remaining))
+    finally:
+        if power_after != "none" and not dry_run:
+            power_fn(power_after, 5)
+
+
 def run_watchtower_loop(
     interval_seconds: int = 900,
     max_ticks: int | None = None,
@@ -630,14 +952,33 @@ def run_watchtower_loop(
         time.sleep(interval_seconds)
 
 
+def enable_windows_wake_timers_commands() -> list[list[str]]:
+    """Build `powercfg` commands allowing Task Scheduler WakeToRun timers on both AC and battery."""
+    return [
+        ["powercfg", "/SETACVALUEINDEX", "SCHEME_CURRENT", "SUB_SLEEP", "RTCWAKE", "1"],
+        ["powercfg", "/SETDCVALUEINDEX", "SCHEME_CURRENT", "SUB_SLEEP", "RTCWAKE", "1"],
+        ["powercfg", "/SETACTIVE", "SCHEME_CURRENT"],
+    ]
+
+
 def build_windows_schtasks_commands(
     repo_dir: Path,
     uv_bin: str = "uv",
     times: tuple[str, ...] = ("08:45", "09:05"),
+    watch_window_minutes: int = 15,
+    poll_interval_seconds: int = 60,
+    power_after: PowerAction = "hibernate",
+    allow_on_battery: bool = True,
 ) -> list[list[str]]:
-    """Build native zero-battery-drain Windows Task Scheduler commands (`schtasks`)."""
+    """Build fallback Windows Task Scheduler `schtasks` commands with bounded 15m wake window."""
     repo_str = str(repo_dir.resolve())
-    tr_cmd = f'cmd /c "cd /d {repo_str} && {uv_bin} run carousel-engine watchtower-run --once"'
+    uv_quoted = f'"{uv_bin}"' if (" " in uv_bin or "\\" in uv_bin or "/" in uv_bin) else uv_bin
+    battery_flag = " --allow-on-battery" if allow_on_battery else ""
+    tr_cmd = (
+        f'cmd /c "cd /d {repo_str} && {uv_quoted} run carousel-engine watchtower-run '
+        f'--once --watch-window-minutes {watch_window_minutes} --poll-interval {poll_interval_seconds} '
+        f'--power-after {power_after}{battery_flag}"'
+    )
     cmds: list[list[str]] = []
     for idx, hhmm in enumerate(times, start=1):
         cmds.append(
@@ -653,6 +994,55 @@ def build_windows_schtasks_commands(
                 f"LinkedInAutopostWatchtower_{idx}",
                 "/TR",
                 tr_cmd,
+            ]
+        )
+    return cmds
+
+
+def build_windows_powershell_task_commands(
+    repo_dir: Path,
+    uv_bin: str = "uv",
+    times: tuple[str, ...] = ("08:45",),
+    watch_window_minutes: int = 15,
+    poll_interval_seconds: int = 60,
+    power_after: PowerAction = "hibernate",
+    allow_on_battery: bool = True,
+) -> list[list[str]]:
+    """Build PowerShell `Register-ScheduledTask` commands enabling WakeToRun, Battery tolerance, and 15m cap."""
+    repo_str = str(repo_dir.resolve()).replace("'", "''")
+    uv_escaped = str(uv_bin).replace("'", "''")
+    battery_flag = " --allow-on-battery" if allow_on_battery else ""
+    inner_cmd = (
+        f'/c "cd /d "{repo_str}" && "{uv_escaped}" run carousel-engine watchtower-run '
+        f'--once --watch-window-minutes {watch_window_minutes} --poll-interval {poll_interval_seconds} '
+        f'--power-after {power_after}{battery_flag}"'
+    )
+    inner_ps = inner_cmd.replace("'", "''")
+    exec_limit_mins = max(watch_window_minutes + 2, 16)
+
+    cmds: list[list[str]] = []
+    for idx, hhmm in enumerate(times, start=1):
+        task_name = f"LinkedInAutopostWatchtower_{idx}"
+        ps_script = (
+            f"$action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '{inner_ps}'; "
+            f"$trigger = New-ScheduledTaskTrigger -Daily -At '{hhmm}'; "
+            "$settings = New-ScheduledTaskSettingsSet "
+            "-WakeToRun "
+            "-AllowStartIfOnBatteries "
+            "-DontStopIfGoingOnBatteries "
+            "-StartWhenAvailable "
+            f"-ExecutionTimeLimit (New-TimeSpan -Minutes {exec_limit_mins}) "
+            "-MultipleInstances IgnoreNew; "
+            f"Register-ScheduledTask -TaskName '{task_name}' -Action $action -Trigger $trigger -Settings $settings -Force"
+        )
+        cmds.append(
+            [
+                "powershell",
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-Command",
+                ps_script,
             ]
         )
     return cmds

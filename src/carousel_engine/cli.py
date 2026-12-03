@@ -78,8 +78,10 @@ from carousel_engine.linkedin import (
     WatchtowerQuotaError,
     build_linkedin_auth_url,
     build_weekly_plan,
+    build_windows_powershell_task_commands,
     build_windows_schtasks_commands,
     capture_linkedin_callback,
+    enable_windows_wake_timers_commands,
     exchange_linkedin_code,
     generate_linkedin_post,
     git_sync_pull,
@@ -88,6 +90,7 @@ from carousel_engine.linkedin import (
     record_published_post,
     resolve_day_slot,
     resolve_dynamic_pinterest_refs,
+    run_watchtower_bounded_window,
     run_watchtower_loop,
     run_watchtower_once,
     today_ist,
@@ -916,6 +919,10 @@ def linkedin_autopost_cmd(
     dry_run: bool = typer.Option(False, help="Run scrape, copy, render, and FACTS/Visual QA without calling LinkedIn publish endpoints"),
     offline: bool = typer.Option(False, help="Use offline copy/deck synthesis and skip network calls"),
     force: bool = typer.Option(False, help="Allow overriding same-day Asia/Kolkata duplicate protection"),
+    skip_if_published: bool = typer.Option(
+        False,
+        help="Exit 0 cleanly when target IST date is already recorded in history (used by fallback Cloud cron)",
+    ),
     skip_render: bool = typer.Option(False, help="Skip Playwright PDF/PNG slide rendering (text-only mode)"),
     trends_file: Optional[Path] = typer.Option(None, help="Optional pre-scraped vetted trends JSON"),
     schedule: Path = typer.Option(Path("config/linkedin_schedule.yaml"), help="7-day cadence config"),
@@ -934,6 +941,9 @@ def linkedin_autopost_cmd(
 
     history, used_urls, used_topics = _load_history_filters(history_path)
     if not force and any(rec.date_ist == date_ist for rec in history):
+        if skip_if_published:
+            typer.echo(f"Skipped cleanly: IST date {date_ist} is already published in {history_path}.")
+            return
         typer.echo(
             f"Aborted: IST date {date_ist} already recorded in {history_path}. Pass --force to override.",
             err=True,
@@ -1133,19 +1143,37 @@ def prepare_bundle_cmd(
 @app.command("watchtower-run")
 def watchtower_run_cmd(
     date_str: Optional[str] = typer.Option(None, "--date", help="Target date YYYY-MM-DD in Asia/Kolkata; defaults to today IST"),
-    once: bool = typer.Option(True, "--once/--loop", help="Run a single zero-drain check (Task Scheduler mode) or adaptive loop"),
+    once: bool = typer.Option(True, "--once/--loop", help="Run a bounded wake window (Task Scheduler mode) or continuous loop"),
+    watch_window_minutes: int = typer.Option(
+        0,
+        min=0,
+        max=60,
+        help="Active GitHub queue watch window in minutes before auto power-off (0 = single immediate pass)",
+    ),
+    poll_interval: int = typer.Option(60, min=10, help="Seconds between GitHub `git pull` checks inside watch window"),
     interval: int = typer.Option(900, min=60, help="Sleep interval seconds when running in --loop mode"),
     git_pull: bool = typer.Option(True, "--git-pull/--no-git-pull", help="Pull latest queue/ from origin before checking"),
-    allow_on_battery: bool = typer.Option(False, help="Allow image generation even when unplugged on Windows battery"),
+    git_push: bool = typer.Option(True, "--git-push/--no-git-push", help="Push updated ledger/bundle state back to origin after publishing"),
+    wifi_wait: bool = typer.Option(True, "--wifi-wait/--no-wifi-wait", help="Connect/wait for saved Windows Wi-Fi before polling GitHub"),
+    wifi_profile: Optional[str] = typer.Option(None, help="Optional saved Wi-Fi SSID profile name to prefer"),
+    power_after: str = typer.Option(
+        "none",
+        help="Auto power action after watch window finishes: none | hibernate | sleep | shutdown",
+    ),
+    allow_on_battery: bool = typer.Option(False, help="Allow image generation when unplugged (still guards <15% critical battery)"),
     max_daily_images: int = typer.Option(DEFAULT_MAX_DAILY_IMAGES, min=1, max=50, help="Maximum local Antigravity/Gemini images per IST day"),
-    dry_run: bool = typer.Option(False, help="Render & run QA without publishing to LinkedIn"),
+    dry_run: bool = typer.Option(False, help="Render & run QA without publishing to LinkedIn or shutting down"),
     offline: bool = typer.Option(False, help="Use offline specimen backend without external APIs"),
     force: bool = typer.Option(False, help="Override existing published ledger entry"),
     queue_root: Path = typer.Option(DEFAULT_QUEUE_ROOT, help="Queued bundles root"),
     history_path: Path = typer.Option(Path("data/published_history.json"), help="IST idempotency ledger JSON"),
     state_path: Path = typer.Option(DEFAULT_WATCHTOWER_STATE, help="Daily quota ledger JSON"),
 ) -> None:
-    """Battery-aware local Watchtower: pulls queue/YYYY-MM-DD -> checks daily quota -> generates visuals -> publishes to LinkedIn."""
+    """Wake-ready local Watchtower: connects saved Wi-Fi -> watches GitHub queue up to 15m -> generates visuals -> publishes -> sleeps/hibernates."""
+    if power_after not in {"none", "hibernate", "sleep", "shutdown"}:
+        typer.echo("Invalid --power-after; choose none, hibernate, sleep, or shutdown.", err=True)
+        raise typer.Exit(code=2)
+
     if not once:
         typer.echo(f"Starting low-power Watchtower loop (interval={interval}s, ac_only={not allow_on_battery})...")
         run_watchtower_loop(
@@ -1164,11 +1192,15 @@ def watchtower_run_cmd(
         )
         return
 
-    if git_pull:
-        git_sync_pull()
-
     try:
-        outcome = run_watchtower_once(
+        outcome = run_watchtower_bounded_window(
+            watch_window_minutes=watch_window_minutes,
+            poll_interval_seconds=poll_interval,
+            do_git_pull=git_pull,
+            do_git_push=git_push,
+            wait_for_wifi=wifi_wait,
+            wifi_profile=wifi_profile,
+            power_after=power_after,  # type: ignore[arg-type]
             queue_root=queue_root,
             history_path=history_path,
             state_path=state_path,
@@ -1190,22 +1222,65 @@ def watchtower_run_cmd(
 @app.command("watchtower-install")
 def watchtower_install_cmd(
     repo_dir: Path = typer.Option(Path("."), help="Local git repository directory"),
-    uv_bin: str = typer.Option("uv", help="Path or binary name for uv"),
-    times: str = typer.Option("08:45,09:05", help="Comma-separated HH:MM local Windows schedule times"),
-    apply: bool = typer.Option(False, help="Register daily Windows Task Scheduler jobs (`schtasks`) now; otherwise preview commands"),
+    uv_bin: Optional[str] = typer.Option(None, help="Path or binary name for uv (auto-detected if omitted)"),
+    times: str = typer.Option("08:45", help="Comma-separated HH:MM local Windows schedule times"),
+    watch_window_minutes: int = typer.Option(15, min=1, max=60, help="Active GitHub queue watch window (minutes) before auto power-off"),
+    poll_interval: int = typer.Option(60, min=10, help="Seconds between GitHub checks inside active window"),
+    power_after: str = typer.Option("hibernate", help="Auto power action after 15m window: hibernate | sleep | shutdown | none"),
+    allow_on_battery: bool = typer.Option(True, "--allow-on-battery/--ac-only", help="Allow scheduled 15m wake window on battery"),
+    use_powershell: bool = typer.Option(True, "--powershell/--schtasks", help="Use Register-ScheduledTask (enables WakeToRun + PT16M ceiling)"),
+    apply: bool = typer.Option(False, help="Register daily Windows Task Scheduler jobs & wake timers now; otherwise preview commands"),
 ) -> None:
-    """Configure zero-battery-drain Windows Task Scheduler (`schtasks`) triggers for local Watchtower."""
+    """Configure wake-from-hibernate Windows Task Scheduler triggers (15m max active window -> auto-hibernate) for Watchtower."""
+    if power_after not in {"none", "hibernate", "sleep", "shutdown"}:
+        typer.echo("Invalid --power-after; choose none, hibernate, sleep, or shutdown.", err=True)
+        raise typer.Exit(code=2)
+
+    resolved_uv = uv_bin or shutil.which("uv") or "uv"
     slot_times = tuple(t.strip() for t in times.split(",") if t.strip())
-    cmds = build_windows_schtasks_commands(repo_dir=repo_dir, uv_bin=uv_bin, times=slot_times)
+    if use_powershell:
+        cmds = build_windows_powershell_task_commands(
+            repo_dir=repo_dir,
+            uv_bin=resolved_uv,
+            times=slot_times,
+            watch_window_minutes=watch_window_minutes,
+            poll_interval_seconds=poll_interval,
+            power_after=power_after,  # type: ignore[arg-type]
+            allow_on_battery=allow_on_battery,
+        )
+    else:
+        cmds = build_windows_schtasks_commands(
+            repo_dir=repo_dir,
+            uv_bin=resolved_uv,
+            times=slot_times,
+            watch_window_minutes=watch_window_minutes,
+            poll_interval_seconds=poll_interval,
+            power_after=power_after,  # type: ignore[arg-type]
+            allow_on_battery=allow_on_battery,
+        )
+
+    wake_cmds = enable_windows_wake_timers_commands()
+    if apply:
+        # Remove stale secondary task if user consolidated to single bounded 15m window.
+        if len(slot_times) == 1:
+            subprocess.run(
+                ["schtasks", "/Delete", "/TN", "LinkedInAutopostWatchtower_2", "/F"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        for pcmd in wake_cmds:
+            subprocess.run(pcmd, capture_output=True, text=True, check=False)
+
     for cmd in cmds:
         typer.echo(subprocess.list2cmdline(cmd))
         if apply:
             proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
             if proc.returncode != 0:
-                typer.echo(f"schtasks failed: {proc.stderr or proc.stdout}", err=True)
+                typer.echo(f"Scheduler registration failed: {proc.stderr or proc.stdout}", err=True)
                 raise typer.Exit(code=1)
     if not apply:
-        typer.echo("Preview only. Pass `--apply` to register daily zero-drain Windows Scheduled Tasks.")
+        typer.echo("Preview only. Pass `--apply` to register WakeToRun Windows Scheduled Tasks.")
 
 
 if __name__ == "__main__":

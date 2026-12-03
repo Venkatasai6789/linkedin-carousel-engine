@@ -67,6 +67,8 @@ jobs:
           fi
           if [ "$FORCE_INPUT" = "true" ]; then
             ARGS+=(--force)
+          else
+            ARGS+=(--skip-if-published)
           fi
           uv run carousel-engine linkedin-autopost "${ARGS[@]}"
 

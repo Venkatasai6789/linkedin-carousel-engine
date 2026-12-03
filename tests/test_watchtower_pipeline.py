@@ -12,8 +12,12 @@ from carousel_engine.linkedin.watchtower import (
     DailyPrepBundle,
     PowerStatus,
     WatchtowerQuotaError,
+    WifiStatus,
+    build_windows_powershell_task_commands,
     build_windows_schtasks_commands,
+    parse_saved_wifi_profiles,
     prepare_daily_bundle,
+    run_watchtower_bounded_window,
     run_watchtower_once,
 )
 from carousel_engine.models import (
@@ -236,3 +240,106 @@ def test_build_windows_schtasks_commands_and_cli_watchtower_dry_run(tmp_path: Pa
     )
     assert res2.exit_code == 0, res2.output
     assert (q_dir / "2026-12-04" / "rendered" / "slide_01.png").exists()
+
+
+def test_watchtower_wifi_parser_bounded_window_and_powershell_wake_task(tmp_path: Path):
+    raw_netsh = """
+Profiles on interface Wi-Fi:
+
+User profiles
+-------------
+    All User Profile     : HomeFiber_5G
+    All User Profile     : BackupHotspot
+"""
+    assert parse_saved_wifi_profiles(raw_netsh) == ["HomeFiber_5G", "BackupHotspot"]
+
+    ps_cmds = build_windows_powershell_task_commands(
+        repo_dir=tmp_path,
+        uv_bin=r"C:\tools\uv.exe",
+        times=("08:45",),
+        watch_window_minutes=15,
+        poll_interval_seconds=60,
+        power_after="hibernate",
+        allow_on_battery=True,
+    )
+    assert len(ps_cmds) == 1
+    ps_script = ps_cmds[0][-1]
+    assert "-WakeToRun" in ps_script
+    assert "-AllowStartIfOnBatteries" in ps_script
+    assert "-ExecutionTimeLimit (New-TimeSpan -Minutes 17)" in ps_script
+    assert "--watch-window-minutes 15" in ps_script
+    assert "--power-after hibernate" in ps_script
+    assert "--allow-on-battery" in ps_script
+
+    # Simulated clock: polls GitHub twice while queue missing, then expires at 15m and calls hibernate!
+    clock = [0.0]
+    power_calls: list[str] = []
+    pulls = [0]
+
+    def fake_mono() -> float:
+        return clock[0]
+
+    def fake_sleep(sec: float) -> None:
+        clock[0] += sec
+
+    outcome = run_watchtower_bounded_window(
+        watch_window_minutes=15,
+        poll_interval_seconds=300,
+        do_git_pull=True,
+        do_git_push=False,
+        wait_for_wifi=True,
+        power_after="hibernate",
+        queue_root=tmp_path / "empty_queue",
+        history_path=tmp_path / "published_history.json",
+        state_path=tmp_path / "state.json",
+        target_date_str="2026-12-05",
+        verify_links=False,
+        dry_run=False,
+        offline=False,
+        ac_only=False,
+        power_status=PowerStatus(ac_online=False, battery_percent=65),
+        wifi_fn=lambda **_kw: WifiStatus(connected=True, ssid="HomeFiber_5G", internet_reachable=True),
+        pull_fn=lambda _dir: pulls.__setitem__(0, pulls[0] + 1),
+        push_fn=lambda **_kw: False,
+        sleep_fn=fake_sleep,
+        power_fn=lambda action, _delay: power_calls.append(action) or True,
+        monotonic_fn=fake_mono,
+    )
+    assert outcome.action == "window_expired"
+    assert pulls[0] >= 3
+    assert power_calls == ["hibernate"]
+
+
+def test_linkedin_autopost_skip_if_published_exits_zero(tmp_path: Path):
+    history_path = tmp_path / "published_history.json"
+    history_path.write_text(
+        json.dumps(
+            [
+                {
+                    "date_ist": "2026-12-04",
+                    "slot_kind": "rich_trend",
+                    "topic": "Existing Post",
+                    "post_urn": "urn:li:share:123",
+                    "comment_urn": None,
+                    "source_urls": [],
+                    "published_at_utc": "2026-12-04T03:00:00Z",
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+    runner = CliRunner()
+    res = runner.invoke(
+        app,
+        [
+            "linkedin-autopost",
+            "--date",
+            "2026-12-04",
+            "--offline",
+            "--skip-if-published",
+            "--history-path",
+            str(history_path),
+        ],
+    )
+    assert res.exit_code == 0, res.output
+    assert "Skipped cleanly" in res.output

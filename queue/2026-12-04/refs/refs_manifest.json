@@ -1,0 +1,62 @@
+{
+  "layout_pin_id": "layout_ref_e14f7d2a93",
+  "palette_pin_id": "palette_ref_fd948786a4",
+  "layout_ref_path": "queue\\2026-12-04\\refs\\layout_ref_4x5.png",
+  "layout_canny_path": "queue\\2026-12-04\\refs\\layout_canny.png",
+  "palette_ref_path": "queue\\2026-12-04\\refs\\palette_ref.jpg",
+  "design_analysis": {
+    "source_pin_id": "layout_ref_e14f7d2a93",
+    "is_collage": true,
+    "primary_card_box": {
+      "x_min": 0.1933,
+      "y_min": 0.0625,
+      "x_max": 0.3273,
+      "y_max": 0.1697
+    },
+    "design_archetype": "3d_minimal_tech_carousel",
+    "typography_style": "Geometric sans-serif, bold headlines in uppercase with tight tracking, sentence case body text, clear visual hierarchy with dark blue and gray accents",
+    "ui_elements": [
+      "Author avatar badge with name 'Hanzla Visuals' and title 'Designer'",
+      "Page number indicator '00/04'",
+      "Floating skill badges with icons ('Digital Marketing', 'Graphic Designer')",
+      "Swipe call-to-action text with arrow icon at the bottom"
+    ],
+    "surface_texture": "Subtle concentric circle ripple background pattern on soft light blue gradient surface with drop shadows on 3D elements",
+    "illustration_style": "Glossy high-end 3D metallic and glass render featuring a stylized question mark bust avatar",
+    "spatial_zones": {
+      "header": "Top row containing author profile info on left and page number 00/04 on right",
+      "headline": "Centered bold uppercase question 'WHO ARE YOU?' followed by subtitle 'Define your professional identity.'",
+      "visual_body": "Central 3D question mark bust render flanked by circular icon badges",
+      "footer": "Centered 'Swipe ->' navigation instruction"
+    },
+    "background_notes": "Isolated the top-right slide (00/04) from the 4-slide LinkedIn carousel presentation collage."
+  },
+  "palette": {
+    "pillar": "ai_engineering",
+    "name": "Palette Ref (dark)",
+    "polarity": "dark",
+    "source_pin_id": "palette_ref_fd948786a4",
+    "extracted_swatches": [
+      "#000000",
+      "#17171C",
+      "#C6FF34",
+      "#D4E1A3",
+      "#7F3AED",
+      "#3C2E64"
+    ],
+    "bg_canvas": "#000000",
+    "bg_surface": "#0D0D0F",
+    "bg_card": "#17171C",
+    "bg_glass": "rgba(23, 23, 28, 0.78)",
+    "text_primary": "#D4E1A3",
+    "text_secondary": "#8C946C",
+    "accent": "#C6FF34",
+    "accent_glow": "rgba(198, 255, 52, 0.28)",
+    "border_subtle": "#353732",
+    "code_theme": "tokyo-night",
+    "mood_keywords": [
+      "dark",
+      "pin:palette_ref_fd948786a4"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "date_ist": "2026-12-04",
+  "slot_kind": "rich_trend",
+  "topic": "wrong-nebula/forma: A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server",
+  "pillar": "ai_engineering",
+  "domain": "ai_tools",
+  "experimental_format": null,
+  "hook_line": "Spawning a full Blender instance inside an AI agent loop is an absolute memory hog.",
+  "post_body": "Spawning a full Blender instance inside an AI agent loop is an absolute memory hog.\n\nThat changes when you drop the GUI overhead entirely. A new pure-Rust B-rep modeling engine called forma strips headless Blender down to a compact 1.2 MB binary.\n\nIt ships with a clean CLI and an MCP server, letting LLMs generate and manipulate precise 3D geometry without wrestling with massive desktop runtimes.\n\nFor agentic workflows requiring rapid spatial iteration, removing heavy dependencies keeps the execution path lean and predictable.\n\nWhat constraints do you run into when deploying specialized binaries inside local agent toolchains?",
+  "first_comment": "Repo and architecture details: https://github.com/wrong-nebula/forma",
+  "source_urls": [
+    "https://github.com/wrong-nebula/forma"
+  ],
+  "hashtags": [
+    "#RustLang",
+    "#AIAgents",
+    "#SystemDesign",
+    "#DeveloperTooling"
+  ],
+  "pdf_path": null,
+  "image_path": "queue\\2026-12-04\\rendered\\slide_01.png",
+  "ai_disclosure": false
+}

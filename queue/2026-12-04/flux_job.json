@@ -1,0 +1,125 @@
+{
+  "topic": "wrong-nebula/forma: A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server",
+  "pillar": "ai_engineering",
+  "caption": "Headless Blender rewritten in pure Rust? forma brings 3D B-rep modeling and MCP servers directly to AI agents.\n\n• 1.2 MB binary footprint\n• Native CLI & MCP integration\n• High-performance 3D pipeline\n\nHow will you integrate AI agents into 3D CAD?",
+  "layout_ref_path": "queue\\2026-12-04\\layout_ref.png",
+  "layout_canny_path": "queue\\2026-12-04\\refs\\layout_canny.png",
+  "palette_ref_path": "queue\\2026-12-04\\refs\\palette_ref.jpg",
+  "design_analysis": {
+    "source_pin_id": "layout_ref_e14f7d2a93",
+    "is_collage": true,
+    "primary_card_box": {
+      "x_min": 0.1933,
+      "y_min": 0.0625,
+      "x_max": 0.3273,
+      "y_max": 0.1697
+    },
+    "design_archetype": "3d_minimal_tech_carousel",
+    "typography_style": "Geometric sans-serif, bold headlines in uppercase with tight tracking, sentence case body text, clear visual hierarchy with dark blue and gray accents",
+    "ui_elements": [
+      "Author avatar badge with name 'Hanzla Visuals' and title 'Designer'",
+      "Page number indicator '00/04'",
+      "Floating skill badges with icons ('Digital Marketing', 'Graphic Designer')",
+      "Swipe call-to-action text with arrow icon at the bottom"
+    ],
+    "surface_texture": "Subtle concentric circle ripple background pattern on soft light blue gradient surface with drop shadows on 3D elements",
+    "illustration_style": "Glossy high-end 3D metallic and glass render featuring a stylized question mark bust avatar",
+    "spatial_zones": {
+      "header": "Top row containing author profile info on left and page number 00/04 on right",
+      "headline": "Centered bold uppercase question 'WHO ARE YOU?' followed by subtitle 'Define your professional identity.'",
+      "visual_body": "Central 3D question mark bust render flanked by circular icon badges",
+      "footer": "Centered 'Swipe ->' navigation instruction"
+    },
+    "background_notes": "Isolated the top-right slide (00/04) from the 4-slide LinkedIn carousel presentation collage."
+  },
+  "palette": {
+    "pillar": "ai_engineering",
+    "name": "Palette Ref (dark)",
+    "polarity": "dark",
+    "source_pin_id": "palette_ref_fd948786a4",
+    "extracted_swatches": [
+      "#000000",
+      "#17171C",
+      "#C6FF34",
+      "#D4E1A3",
+      "#7F3AED",
+      "#3C2E64"
+    ],
+    "bg_canvas": "#000000",
+    "bg_surface": "#0D0D0F",
+    "bg_card": "#17171C",
+    "bg_glass": "rgba(23, 23, 28, 0.78)",
+    "text_primary": "#D4E1A3",
+    "text_secondary": "#8C946C",
+    "accent": "#C6FF34",
+    "accent_glow": "rgba(198, 255, 52, 0.28)",
+    "border_subtle": "#353732",
+    "code_theme": "tokyo-night",
+    "mood_keywords": [
+      "dark",
+      "pin:palette_ref_fd948786a4"
+    ]
+  },
+  "slides": [
+    {
+      "index": 1,
+      "kind": "cover",
+      "quoted_headline": "BLENDER IN RUST",
+      "quoted_body": "Headless 3D B-rep engine for AI agents.",
+      "tech_visual_prop": "glossy 3D metallic wireframe cube and geometric tokens floating in space",
+      "kontext_prompt": "LinkedIn carousel cover preserving exact layout, spatial geometry, and typography hierarchy from Image 1. Features author badge at top left and page number '01/04' at top right. Headline reads 'BLENDER IN RUST' and subtext reads 'Headless 3D B-rep engine for AI agents.' Central 3D element is a glossy metallic wireframe cube matching Image 1's high-end render style. Apply Image 2's dark polarity color palette with near-black obsidian background, vibrant lime chartreuse accents, and soft pastel lime chartreuse text. No hex codes.",
+      "dual_adapter_prompt": "Editorial 3D tech carousel cover, exact spatial layout of Image 1, featuring bold uppercase typography 'BLENDER IN RUST' and subtitle. Central glossy metallic wireframe cube illustration. Strictly apply Image 2 color harmony with near-black obsidian surfaces and vibrant lime chartreuse neon highlights, dark moody lighting.",
+      "negative_prompt": "blurry, low quality, distortion, incorrect layout, extra text, hex codes, bad typography"
+    },
+    {
+      "index": 2,
+      "kind": "body",
+      "quoted_headline": "PURE RUST CORE",
+      "quoted_body": "1.2 MB binary built for speed.",
+      "tech_visual_prop": "stylized 3D microchip render with glowing lime circuit lines",
+      "kontext_prompt": "LinkedIn carousel body slide preserving exact layout, card hierarchy, and font weight from Image 1. Headline reads 'PURE RUST CORE' and subtext reads '1.2 MB binary built for speed.' Central visual is a glossy 3D microchip with glowing lime accents. Apply Image 2's dark polarity color palette with near-black obsidian background and vibrant lime chartreuse highlights. No hex codes.",
+      "dual_adapter_prompt": "Editorial 3D tech carousel body slide, exact layout and margins of Image 1, headline 'PURE RUST CORE', subtext '1.2 MB binary built for speed.', central 3D microchip illustration. Apply Image 2 color palette featuring near-black obsidian surfaces and vibrant lime chartreuse highlights.",
+      "negative_prompt": "blurry, low quality, distortion, incorrect layout, extra text, hex codes"
+    },
+    {
+      "index": 3,
+      "kind": "code",
+      "quoted_headline": "MCP SERVER",
+      "quoted_body": "Direct tool calls for LLM agents.",
+      "tech_visual_prop": "3D terminal window and floating server nodes in glossy glass style",
+      "kontext_prompt": "LinkedIn carousel code slide preserving exact layout and typography from Image 1. Headline reads 'MCP SERVER' and subtext reads 'Direct tool calls for LLM agents.' Central visual is a glossy 3D terminal node interface. Apply Image 2's dark polarity color palette with near-black obsidian background and vibrant lime chartreuse highlights. No hex codes.",
+      "dual_adapter_prompt": "Editorial 3D tech carousel slide, exact layout of Image 1, headline 'MCP SERVER', subtext 'Direct tool calls for LLM agents.', central 3D terminal server graphic. Apply Image 2 color palette with near-black obsidian and vibrant lime chartreuse accents.",
+      "negative_prompt": "blurry, low quality, distortion, incorrect layout, extra text, hex codes"
+    },
+    {
+      "index": 4,
+      "kind": "comparison",
+      "quoted_headline": "B-REP MODELING",
+      "quoted_body": "Precise CAD geometry for generative pipelines.",
+      "tech_visual_prop": "smooth 3D CAD parametric curve render with vibrant lime guides",
+      "kontext_prompt": "LinkedIn carousel comparison slide preserving exact layout and typography scale from Image 1. Headline reads 'B-REP MODELING' and subtext reads 'Precise CAD geometry for generative pipelines.' Central visual is a glossy 3D parametric curve. Apply Image 2's dark polarity color palette with near-black obsidian background and vibrant lime chartreuse highlights. No hex codes.",
+      "dual_adapter_prompt": "Editorial 3D tech carousel slide, exact layout of Image 1, headline 'B-REP MODELING', subtext 'Precise CAD geometry for generative pipelines.', central 3D parametric curve render. Apply Image 2 color palette with near-black obsidian surfaces and vibrant lime chartreuse highlights.",
+      "negative_prompt": "blurry, low quality, distortion, incorrect layout, extra text, hex codes"
+    },
+    {
+      "index": 5,
+      "kind": "body",
+      "quoted_headline": "AGENT READY",
+      "quoted_body": "Automate 3D creation via CLI and API.",
+      "tech_visual_prop": "glossy 3D robot arm interacting with a holographic wireframe",
+      "kontext_prompt": "LinkedIn carousel body slide preserving exact layout and typography from Image 1. Headline reads 'AGENT READY' and subtext reads 'Automate 3D creation via CLI and API.' Central visual is a glossy 3D robotic arm render. Apply Image 2's dark polarity color palette with near-black obsidian background and vibrant lime chartreuse highlights. No hex codes.",
+      "dual_adapter_prompt": "Editorial 3D tech carousel slide, exact layout of Image 1, headline 'AGENT READY', subtext 'Automate 3D creation via CLI and API.', central 3D robotic arm graphic. Apply Image 2 color palette with near-black obsidian surfaces and vibrant lime chartreuse highlights.",
+      "negative_prompt": "blurry, low quality, distortion, incorrect layout, extra text, hex codes"
+    },
+    {
+      "index": 6,
+      "kind": "cta",
+      "quoted_headline": "FULL-STACK BUILDER",
+      "quoted_body": "Save this breakdown & follow for architecture notes.",
+      "tech_visual_prop": "author profile avatar badge with professional title and swipe arrow",
+      "kontext_prompt": "LinkedIn carousel CTA slide preserving exact layout, author badge 'Hanzla Visuals', and bottom swipe instruction from Image 1. Headline reads 'FULL-STACK BUILDER' and subtext reads 'Save this breakdown & follow for architecture notes.' Apply Image 2's dark polarity color palette with near-black obsidian background and vibrant lime chartreuse highlights. No hex codes.",
+      "dual_adapter_prompt": "Editorial 3D tech carousel CTA slide, exact layout of Image 1 including author avatar badge at top and bottom action prompt. Headline 'FULL-STACK BUILDER', subtext 'Save this breakdown & follow for architecture notes.' Apply Image 2 color palette with near-black obsidian and vibrant lime chartreuse accents.",
+      "negative_prompt": "blurry, low quality, distortion, incorrect layout, extra text, hex codes"
+    }
+  ]
+}

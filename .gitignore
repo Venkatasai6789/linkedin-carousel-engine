@@ -8,3 +8,6 @@ output/
 pins_index.json
 /templates/
 vendor/
+queue/*/scraped_pins/
+queue/*/offline_refs/
+

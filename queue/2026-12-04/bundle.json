@@ -1,0 +1,14 @@
+{
+  "date_ist": "2026-12-04",
+  "slot_kind": "rich_trend",
+  "topic": "wrong-nebula/forma: A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents — 3D B-rep modeling engine, CLI, and MCP server",
+  "status": "published",
+  "draft_path": "queue\\2026-12-04\\draft.json",
+  "flux_job_path": "queue\\2026-12-04\\flux_job.json",
+  "manifest_path": "queue\\2026-12-04\\gemini_manifest.json",
+  "layout_ref_path": "queue\\2026-12-04\\layout_ref.png",
+  "palette_ref_path": "queue\\2026-12-04\\palette_ref.jpg",
+  "expected_slides": 1,
+  "post_urn": "urn:li:share:7534365459094097920",
+  "comment_urn": null
+}

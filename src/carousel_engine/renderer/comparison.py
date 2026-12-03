@@ -69,7 +69,7 @@ def build_comparison_sheet(
     sheet_w, sheet_h = 1920, 1020
     canvas = Image.new("RGB", (sheet_w, sheet_h), (14, 17, 24))
     draw = ImageDraw.Draw(canvas)
-    title_font = _load_font(28)
+    title_font = _load_font(24)
     label_font = _load_font(19)
     small_font = _load_font(15)
 

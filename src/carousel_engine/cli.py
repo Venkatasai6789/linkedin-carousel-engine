@@ -1,0 +1,299 @@
+"""Typer CLI for Pinterest-driven carousel extraction, palette grounding, and rendering."""
+
+from datetime import datetime, timezone
+import hashlib
+import os
+from pathlib import Path
+from typing import Optional
+
+import typer
+
+from carousel_engine.config import load_brand_config, load_palettes, save_palettes
+from carousel_engine.content.writer import GeminiTextBackend, classify_topic_pillar, generate_carousel_deck
+from carousel_engine.models import (
+    BrandConfig,
+    CarouselDeck,
+    LayoutBlueprint,
+    PaletteSpec,
+    PillarId,
+    PinAsset,
+    Polarity,
+    SlideContent,
+    SlideKind,
+    TemplateEntry,
+)
+from carousel_engine.pinterest.client import PinterestClient, sync_local_inspirations
+from carousel_engine.pinterest.oauth import run_local_oauth_flow
+from carousel_engine.renderer.comparison import build_comparison_sheet
+from carousel_engine.renderer.slide_renderer import render_carousel
+from carousel_engine.renderer.visual_qa import run_visual_qa
+from carousel_engine.templates.analyzer import (
+    GeminiVisionBackend,
+    OfflineFallbackVisionBackend,
+    analyze_pin_to_blueprint,
+)
+from carousel_engine.templates.compiler import (
+    compile_blueprint_to_template,
+    load_verified_templates,
+    register_verified_template,
+    render_deck_html,
+)
+from carousel_engine.templates.palette_extractor import extract_palette_from_pin
+
+app = typer.Typer(help="Pinterest-driven LinkedIn carousel design & comparison engine.")
+
+
+def _pin_from_path(pin_path: Path, pin_id: str | None = None) -> PinAsset:
+    if not pin_path.exists():
+        raise typer.BadParameter(f"Pin image not found: {pin_path}")
+    digest = hashlib.sha256(pin_path.read_bytes()).hexdigest()[:10]
+    resolved_id = pin_id or f"{pin_path.stem}_{digest}"
+    return PinAsset(
+        pin_id=resolved_id,
+        source="local",
+        title=pin_path.stem.replace("_", " ").title(),
+        local_path=pin_path,
+    )
+
+
+def _qa_test_palette(polarity: Polarity, source_pin_id: str) -> PaletteSpec:
+    """Synthetic dual-polarity test palette used solely inside Playwright overflow QA."""
+    if polarity == Polarity.LIGHT:
+        return PaletteSpec(
+            pillar=PillarId.FRONTEND,
+            name="QA Light Fixture",
+            polarity=Polarity.LIGHT,
+            source_pin_id=source_pin_id,
+            extracted_swatches=["#F8FAFC", "#FFFFFF", "#5B46F6", "#0F172A"],
+            bg_canvas="#F8FAFC",
+            bg_surface="#EEF2FF",
+            bg_card="#FFFFFF",
+            bg_glass="rgba(255,255,255,0.82)",
+            text_primary="#0F172A",
+            text_secondary="#475569",
+            accent="#5B46F6",
+            accent_glow="rgba(91,70,246,0.22)",
+            border_subtle="#CBD5E1",
+            code_theme="github-light",
+        )
+    return PaletteSpec(
+        pillar=PillarId.BACKEND,
+        name="QA Dark Fixture",
+        polarity=Polarity.DARK,
+        source_pin_id=source_pin_id,
+        extracted_swatches=["#0D1117", "#161B22", "#B8FF2E", "#F8FAFC"],
+        bg_canvas="#0D1117",
+        bg_surface="#131922",
+        bg_card="#161B22",
+        bg_glass="rgba(22,27,34,0.82)",
+        text_primary="#F8FAFC",
+        text_secondary="#9CA3AF",
+        accent="#B8FF2E",
+        accent_glow="rgba(184,255,46,0.24)",
+        border_subtle="#263042",
+        code_theme="tokyo-night",
+    )
+
+
+def _qa_test_deck() -> CarouselDeck:
+    return CarouselDeck(
+        topic="Template QA Validation",
+        pillar=PillarId.BACKEND,
+        caption="QA check.",
+        slides=[
+            SlideContent(index=1, kind=SlideKind.COVER, badge="QA", headline="Full-Stack Architecture Blueprint", body="Layout and typography stress verification slide."),
+            SlideContent(index=2, kind=SlideKind.BODY, badge="01", headline="Clear Structural Hierarchy", body="Checks padding, surface radius, contrast, and text wrapping."),
+            SlideContent(index=3, kind=SlideKind.CODE, badge="02", headline="Syntax Highlight Block", body="Ensures monospace code snippets stay inside slide bounds.", code_snippet="SELECT id, status FROM jobs WHERE status = 'ready';", code_language="sql"),
+            SlideContent(index=4, kind=SlideKind.COMPARISON, badge="03", headline="Balanced Grid Comparison", body="Side-by-side comparison block alignment verification.", comparison_left="Unbounded request burst", comparison_right="Token bucket rate guard"),
+            SlideContent(index=5, kind=SlideKind.BODY, badge="04", headline="Consistent Slide Margins", body="Ensures footer progress bar never collides with content."),
+            SlideContent(index=6, kind=SlideKind.CTA, badge="SAVE", headline="Author Footer Verification", body="Validates CTA profile card geometry."),
+        ],
+    )
+
+
+@app.command("pinterest-auth")
+def pinterest_auth(
+    token_out: Path = typer.Option(Path("pinterest.token.json"), help="Where to save Pinterest OAuth token JSON"),
+    port: int = typer.Option(8765, help="Local callback port"),
+) -> None:
+    """Authorize Pinterest API v5 (boards:read, pins:read) via local browser OAuth."""
+    client_id = os.environ.get("PINTEREST_CLIENT_ID")
+    client_secret = os.environ.get("PINTEREST_CLIENT_SECRET")
+    if not client_id or not client_secret:
+        typer.echo("Set PINTEREST_CLIENT_ID and PINTEREST_CLIENT_SECRET first.", err=True)
+        raise typer.Exit(code=1)
+    token_data = run_local_oauth_flow(client_id, client_secret, token_out, port=port)
+    typer.echo(f"Pinterest OAuth connected. Token saved to {token_out} (expires {token_data.get('expires_at')}).")
+
+
+@app.command("sync-pins")
+def sync_pins(
+    board_id: Optional[str] = typer.Option(None, help="Pinterest Board ID to sync via API v5"),
+    inspirations_dir: Path = typer.Option(Path("assets/inspirations"), help="Directory for pin assets"),
+) -> None:
+    """Sync carousel pins from Pinterest API v5 board or local inspirations directory."""
+    token = os.environ.get("PINTEREST_ACCESS_TOKEN")
+    if board_id and token:
+        client = PinterestClient(access_token=token)
+        pins = client.sync_board(board_id, dest_dir=inspirations_dir)
+        typer.echo(f"Synced {len(pins)} new pins from Pinterest board {board_id}.")
+    else:
+        pins = sync_local_inspirations(inspirations_dir, index_path=inspirations_dir / "pins_index.json")
+        typer.echo(f"Synced {len(pins)} new local inspiration images from {inspirations_dir}.")
+
+
+@app.command("extract-palette")
+def extract_palette(
+    pin_path: Path = typer.Option(..., help="Path to Pinterest inspiration pin image"),
+    pillar: PillarId = typer.Option(..., help="Full-Stack pillar to assign extracted palette"),
+    palettes_file: Path = typer.Option(Path("config/topic_palettes.yaml"), help="YAML file storing grounded palettes"),
+    name: Optional[str] = typer.Option(None, help="Optional display name for palette"),
+) -> None:
+    """Extract a zero-hallucination color palette directly from a Pinterest pin's pixels."""
+    pin = _pin_from_path(pin_path)
+    palette = extract_palette_from_pin(pin, pillar=pillar, name=name)
+    existing = load_palettes(palettes_file) if palettes_file.exists() else {}
+    existing[pillar] = palette
+    save_palettes(existing, palettes_file)
+    typer.echo(
+        f"Extracted {palette.polarity.value} palette from {pin.pin_id} -> {pillar.value} "
+        f"[canvas={palette.bg_canvas}, card={palette.bg_card}, accent={palette.accent}]"
+    )
+
+
+@app.command("compile-template")
+def compile_template(
+    pin_path: Path = typer.Option(..., help="Path to Pinterest layout pin image"),
+    template_id: Optional[str] = typer.Option(None, help="Target template identifier"),
+    templates_dir: Path = typer.Option(Path("templates"), help="Root templates directory"),
+    brand_file: Path = typer.Option(Path("config/brand.yaml"), help="Brand config YAML"),
+    offline: bool = typer.Option(False, help="Use Pillow structural fallback instead of Gemini Vision API"),
+) -> None:
+    """Compile a Pinterest layout pin into a verified dual-polarity HTML/CSS template."""
+    pin = _pin_from_path(pin_path)
+    resolved_id = template_id or f"tpl_{pin.pin_id}"
+
+    if offline:
+        backend = OfflineFallbackVisionBackend()
+    else:
+        api_key = os.environ.get("GEMINI_API_KEY")
+        if not api_key:
+            typer.echo("Set GEMINI_API_KEY or pass --offline.", err=True)
+            raise typer.Exit(code=1)
+        backend = GeminiVisionBackend(api_key=api_key)
+
+    blueprint = analyze_pin_to_blueprint(pin, backend=backend, template_id=resolved_id)
+    tpl_dir = compile_blueprint_to_template(blueprint, templates_dir / "verified" / resolved_id)
+    brand = load_brand_config(brand_file)
+    qa_deck = _qa_test_deck()
+
+    for polarity in (Polarity.LIGHT, Polarity.DARK):
+        qa_html = render_deck_html(tpl_dir, qa_deck, _qa_test_palette(polarity, pin.pin_id), brand)
+        qa = run_visual_qa(qa_html, template_id=resolved_id, polarity=polarity, expected_slides=len(qa_deck.slides))
+        if not qa.passed:
+            typer.echo(f"Template {resolved_id} failed {polarity.value} QA: {qa.issues}", err=True)
+            raise typer.Exit(code=1)
+
+    entry = TemplateEntry(
+        template_id=resolved_id,
+        source_pin_id=pin.pin_id,
+        template_dir=tpl_dir,
+        verified_light=True,
+        verified_dark=True,
+        created_at=datetime.now(timezone.utc).isoformat(),
+    )
+    register_verified_template(entry, templates_dir / "verified" / "registry.json")
+    typer.echo(f"Verified and registered template '{resolved_id}' (archetype={blueprint.archetype}).")
+
+
+@app.command("generate-carousel")
+def generate_carousel(
+    topic: str = typer.Option(..., help="Full-Stack / SWE carousel topic"),
+    layout_pin_path: Path = typer.Option(..., help="Pinterest image providing layout inspiration"),
+    palette_pin_path: Optional[Path] = typer.Option(None, help="Pinterest image providing color palette mood"),
+    template_id: Optional[str] = typer.Option(None, help="Verified template ID to use"),
+    pillar: Optional[PillarId] = typer.Option(None, help="Override automatic topic pillar classification"),
+    templates_dir: Path = typer.Option(Path("templates"), help="Templates root directory"),
+    palettes_file: Path = typer.Option(Path("config/topic_palettes.yaml"), help="Grounded topic palettes YAML"),
+    brand_file: Path = typer.Option(Path("config/brand.yaml"), help="Brand config YAML"),
+    out_dir: Path = typer.Option(Path("output/latest"), help="Output directory for slides, PDF, and comparison"),
+    offline: bool = typer.Option(False, help="Run offline without Gemini API calls"),
+) -> None:
+    """Generate a Full-Stack carousel combining Pinterest layout + Pinterest color mood + side-by-side comparison."""
+    resolved_pillar = pillar or classify_topic_pillar(topic)
+    layout_pin = _pin_from_path(layout_pin_path)
+
+    # Resolve palette from explicit Pinterest pin or pre-extracted topic_palettes.yaml (never LLM-invented)
+    if palette_pin_path is not None:
+        palette_pin = _pin_from_path(palette_pin_path)
+        palette = extract_palette_from_pin(palette_pin, pillar=resolved_pillar)
+    else:
+        palettes = load_palettes(palettes_file) if palettes_file.exists() else {}
+        if resolved_pillar not in palettes:
+            typer.echo(
+                f"No extracted palette found for {resolved_pillar.value}. Pass --palette-pin-path or run `extract-palette`.",
+                err=True,
+            )
+            raise typer.Exit(code=1)
+        palette = palettes[resolved_pillar]
+        palette_pin = layout_pin
+        index_path = layout_pin_path.parent / "pins_index.json"
+        if index_path.exists():
+            import json
+            idx_data = json.loads(index_path.read_text(encoding="utf-8"))
+            if palette.source_pin_id in idx_data:
+                palette_pin = PinAsset.model_validate(idx_data[palette.source_pin_id])
+
+    registry = load_verified_templates(templates_dir / "verified" / "registry.json")
+    entry = next((e for e in registry if template_id and e.template_id == template_id), None)
+    if entry is None:
+        if template_id:
+            typer.echo(f"Verified template '{template_id}' not found in registry; compiling from {layout_pin_path}...")
+        compile_template(
+            pin_path=layout_pin_path,
+            template_id=template_id,
+            templates_dir=templates_dir,
+            brand_file=brand_file,
+            offline=offline,
+        )
+        registry = load_verified_templates(templates_dir / "verified" / "registry.json")
+        entry = registry[-1]
+
+    blueprint = LayoutBlueprint.model_validate_json((entry.template_dir / "blueprint.json").read_text(encoding="utf-8"))
+    brand: BrandConfig = load_brand_config(brand_file)
+
+    if offline:
+        text_backend = None
+    else:
+        api_key = os.environ.get("GEMINI_API_KEY")
+        if not api_key:
+            typer.echo("Set GEMINI_API_KEY or pass --offline.", err=True)
+            raise typer.Exit(code=1)
+        text_backend = GeminiTextBackend(api_key=api_key)
+    deck = generate_carousel_deck(topic=topic, pillar=resolved_pillar, backend=text_backend, offline=offline)
+    html = render_deck_html(entry.template_dir, deck, palette, brand)
+    qa = run_visual_qa(html, template_id=entry.template_id, polarity=palette.polarity, expected_slides=len(deck.slides))
+    if not qa.passed:
+        typer.echo(f"Generated carousel failed Visual QA: {qa.issues}", err=True)
+        raise typer.Exit(code=1)
+
+    rendered = render_carousel(html, out_dir=out_dir)
+    report = build_comparison_sheet(
+        layout_pin=layout_pin,
+        palette_pin=palette_pin,
+        blueprint=blueprint,
+        palette=palette,
+        slide_paths=rendered.slide_paths,
+        qa_passed=qa.passed,
+        out_dir=out_dir,
+    )
+    (out_dir / "caption.txt").write_text(deck.caption, encoding="utf-8")
+    typer.echo(
+        f"Generated {len(rendered.slide_paths)} slides -> {out_dir}\n"
+        f"PDF: {rendered.pdf_path}\n"
+        f"Comparison Sheet: {report.comparison_image_path} (Palette Match: {report.palette_match_ratio * 100:.0f}%)"
+    )
+
+
+if __name__ == "__main__":
+    app()

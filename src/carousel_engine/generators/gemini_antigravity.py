@@ -6,6 +6,8 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
+import tempfile
 from typing import Any, Protocol
 
 import httpx
@@ -13,7 +15,7 @@ from PIL import Image
 
 from carousel_engine.models import FluxCarouselJob, FluxSlidePrompt
 
-DEFAULT_GEMINI_IMAGE_MODEL = "gemini-2.5-flash-image"
+DEFAULT_GEMINI_IMAGE_MODEL = "gemini-nano-banana-2.1"
 LINKEDIN_SLIDE_SIZE = (1080, 1350)
 
 
@@ -30,7 +32,7 @@ class GeminiImageBackend(Protocol):
 
 
 class GoogleGenAIImageBackend:
-    """Calls Gemini multimodal image models (`gemini-2.5-flash-image`, `gemini-3-pro-image-preview`) with 3 inputs."""
+    """Calls current Gemini image models (`gemini-nano-banana-2.1`, `gemini-3-pro-image`) with 3 inputs."""
 
     def __init__(self, api_key: str, model: str = DEFAULT_GEMINI_IMAGE_MODEL) -> None:
         from google import genai
@@ -59,6 +61,57 @@ class GoogleGenAIImageBackend:
                 if inline and getattr(inline, "data", None):
                     return bytes(inline.data)
         raise GeminiImageError(f"Gemini model {self._model} returned no inline image bytes.")
+
+
+class GeminiApiCliImageBackend:
+    """Invokes the Gemini API plugin's `gemini-api image` CLI with two -i reference images."""
+
+    def __init__(
+        self,
+        layout_ref_path: Path,
+        palette_ref_path: Path,
+        model: str = DEFAULT_GEMINI_IMAGE_MODEL,
+        aspect_ratio: str = "4:5",
+        cli_bin: str | None = None,
+        runner=subprocess.run,
+    ) -> None:
+        self.layout_ref_path = layout_ref_path
+        self.palette_ref_path = palette_ref_path
+        self.model = model
+        self.aspect_ratio = aspect_ratio
+        self.cli_bin = cli_bin or shutil.which("gemini-api")
+        self.runner = runner
+
+    def generate_slide_image(self, prompt: str, layout_bytes: bytes, palette_bytes: bytes) -> bytes:
+        if not self.cli_bin:
+            raise GeminiImageError("`gemini-api` CLI is not installed on PATH.")
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            out_path = Path(tmp_dir) / "slide.png"
+            cmd = [
+                self.cli_bin,
+                "image",
+                prompt,
+                "-m",
+                self.model,
+                "-i",
+                str(self.layout_ref_path.resolve()),
+                "-i",
+                str(self.palette_ref_path.resolve()),
+                "--aspect-ratio",
+                self.aspect_ratio,
+                "--out",
+                str(out_path),
+            ]
+            proc = self.runner(cmd, capture_output=True, text=True, check=False)
+            if proc.returncode != 0:
+                detail = (proc.stderr or proc.stdout or "").strip()
+                raise GeminiImageError(f"`gemini-api image` failed: {detail}")
+            if out_path.exists():
+                return out_path.read_bytes()
+            reported = Path((proc.stdout or "").strip().splitlines()[-1]) if (proc.stdout or "").strip() else None
+            if reported and reported.exists():
+                return reported.read_bytes()
+            raise GeminiImageError("`gemini-api image` completed without writing an output image.")
 
 
 def load_image_generation_skills(skills_root: Path) -> str:

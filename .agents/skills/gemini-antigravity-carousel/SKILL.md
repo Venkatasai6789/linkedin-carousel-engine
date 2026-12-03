@@ -1,6 +1,6 @@
 ---
 name: gemini-antigravity-carousel
-description: Uses Gemini multimodal image models (gemini-2.5-flash-image, gemini-3-pro-image-preview) or Antigravity image-generator / ConversationService to generate studio-grade 4:5 LinkedIn carousels with crystal-clear text grounded in Layout Reference (Image 1), Color Palette Reference (Image 2), and loaded design skills. Use whenever switching from FLUX or automating Gemini carousel generation via Antigravity CLI/SDK.
+description: Uses Gemini multimodal image models (gemini-nano-banana-2.1, gemini-3-pro-image) or Antigravity image-generator / ConversationService to generate studio-grade 4:5 LinkedIn carousels with crystal-clear text grounded in Layout Reference (Image 1), Color Palette Reference (Image 2), and loaded design skills. Use whenever switching from FLUX or automating Gemini carousel generation via Antigravity or gemini-api CLI.
 ---
 
 # Gemini & Antigravity Image Carousel Pipeline
@@ -27,12 +27,12 @@ Task Progress:
 
 ## CLI Commands
 
-Direct Gemini multimodal image API (`gemini-2.5-flash-image` / `gemini-3-pro-image-preview`, requires `GEMINI_API_KEY`):
+Direct Gemini multimodal image generation (`gemini-nano-banana-2.1` or `gemini-3-pro-image`, uses `gemini-api` CLI or `GEMINI_API_KEY`):
 ```bash
 uv run carousel-engine generate-gemini \
   --flux-job output/flux_refs_hires/flux_job.json \
   --skills-dir .agents/skills \
-  --model gemini-2.5-flash-image \
+  --model gemini-nano-banana-2.1 \
   --out-dir output/gemini_run
 ```
 

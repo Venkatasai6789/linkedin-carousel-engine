@@ -12,6 +12,8 @@ from carousel_engine.extraction.layout_extractor import OfflineDesignAnalyzer, e
 from carousel_engine.generators.gemini_antigravity import (
     AntigravityAutomationError,
     AntigravityConversationClient,
+    DEFAULT_GEMINI_IMAGE_MODEL,
+    GeminiApiCliImageBackend,
     build_gemini_3input_prompt,
     export_gemini_antigravity_manifest,
     generate_gemini_carousel,
@@ -114,3 +116,39 @@ def test_antigravity_conversation_client_from_env_errors_when_unconfigured(monke
     monkeypatch.delenv("ANTIGRAVITY_CSRF_TOKEN", raising=False)
     with pytest.raises(AntigravityAutomationError):
         AntigravityConversationClient.from_env()
+
+
+def test_gemini_api_cli_backend_passes_two_refs_prompt_and_4_5_aspect(tmp_path: Path):
+    from types import SimpleNamespace
+
+    assert DEFAULT_GEMINI_IMAGE_MODEL == "gemini-nano-banana-2.1"
+    lpath = tmp_path / "layout_ref.png"
+    ppath = tmp_path / "palette_ref.jpg"
+    Image.new("RGB", (600, 750), (250, 250, 250)).save(lpath)
+    Image.new("RGB", (600, 750), (10, 12, 14)).save(ppath)
+
+    buf = io.BytesIO()
+    Image.new("RGB", (1080, 1350), (8, 12, 10)).save(buf, format="PNG")
+    out_png = buf.getvalue()
+
+    calls: list[list[str]] = []
+
+    def _fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        out_flag_idx = cmd.index("--out")
+        Path(cmd[out_flag_idx + 1]).write_bytes(out_png)
+        return SimpleNamespace(returncode=0, stdout=cmd[out_flag_idx + 1], stderr="")
+
+    backend = GeminiApiCliImageBackend(
+        layout_ref_path=lpath,
+        palette_ref_path=ppath,
+        model="gemini-3-pro-image",
+        cli_bin="gemini-api",
+        runner=_fake_run,
+    )
+    raw = backend.generate_slide_image("Render slide", lpath.read_bytes(), ppath.read_bytes())
+    assert raw == out_png
+    assert calls[0][:3] == ["gemini-api", "image", "Render slide"]
+    assert "-m" in calls[0] and "gemini-3-pro-image" in calls[0]
+    assert "--aspect-ratio" in calls[0] and "4:5" in calls[0]
+    assert calls[0].count("-i") == 2

@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import hashlib
 import os
 from pathlib import Path
+import shutil
 from typing import Optional
 
 import typer
@@ -19,6 +20,7 @@ from carousel_engine.generators.gemini_antigravity import (
     AntigravityAutomationError,
     AntigravityConversationClient,
     DEFAULT_GEMINI_IMAGE_MODEL,
+    GeminiApiCliImageBackend,
     GeminiImageError,
     GoogleGenAIImageBackend,
     detect_antigravity_cli,
@@ -536,11 +538,21 @@ def generate_gemini_cmd(
         return
 
     api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
+    cli_bin = shutil.which("gemini-api")
+    if cli_bin and not api_key:
+        backend = GeminiApiCliImageBackend(
+            layout_ref_path=job.layout_ref_path,
+            palette_ref_path=job.palette_ref_path,
+            model=model,
+            cli_bin=cli_bin,
+        )
+    elif api_key:
+        backend = GoogleGenAIImageBackend(api_key=api_key, model=model)
+    else:
         manifest_path = export_gemini_antigravity_manifest(job, out_dir=out_dir, model=model, skills_dir=resolved_skills)
         typer.echo(
-            f"GEMINI_API_KEY is not set. Exported manifest -> {manifest_path}. "
-            "Set GEMINI_API_KEY, enable the Gemini API plugin, or run `antigravity-automate`.",
+            f"Neither `gemini-api` CLI nor GEMINI_API_KEY is configured. Exported manifest -> {manifest_path}. "
+            "Configure the Gemini API CLI (`gemini-api configure --api-key ...`), set GEMINI_API_KEY, or run inside Antigravity.",
             err=True,
         )
         raise typer.Exit(code=1)
@@ -549,7 +561,7 @@ def generate_gemini_cmd(
         slide_paths, pdf_path = generate_gemini_carousel(
             job,
             out_dir=out_dir,
-            backend=GoogleGenAIImageBackend(api_key=api_key, model=model),
+            backend=backend,
             model=model,
             skills_dir=resolved_skills,
         )

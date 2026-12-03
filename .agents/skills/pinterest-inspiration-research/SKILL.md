@@ -26,12 +26,21 @@ Task Progress:
 
 ## Commands
 
-Download full-resolution inspiration pins directly (add `--browser` for interactive Chromium DOM fetching, `--allow-banner` for wide landscape collage banners):
+Download full-resolution inspiration pins from pin URLs (add `--browser` for interactive Chromium DOM fetching, `--allow-banner` for wide landscape collage banners):
 ```bash
 uv run carousel-engine download-pin \
   --pin-url https://www.pinterest.com/pin/<LAYOUT_PIN_ID>/ \
   --pin-url https://www.pinterest.com/pin/<PALETTE_PIN_ID>/ \
-  --out-dir assets/inspirations
+  --out-dir assets/inspirations_hires
+```
+
+Or scrape public Pinterest search results for full-resolution single-card portrait pins (`>= 700x700`, `height > width`, never blurry screenshots):
+```bash
+uv run carousel-engine scrape-pins \
+  --query "linkedin carousel ui design single slide" \
+  --query "dark ui glassmorphism green neon tech card" \
+  --limit-per-query 8 \
+  --out-dir assets/inspirations_hires
 ```
 
 Or sync pins from Pinterest API v5 board / local folder:

@@ -40,6 +40,7 @@ from carousel_engine.pinterest.downloader import (
     PinDownloadError,
     download_pin_from_url,
     download_pins_with_playwright,
+    scrape_pinterest_search_pins,
 )
 from carousel_engine.pinterest.oauth import run_local_oauth_flow
 from carousel_engine.prompt_engineer.engine import GeminiPromptEngineerBackend, engineer_flux_carousel_job
@@ -205,6 +206,42 @@ def download_pin_cmd(
         with Image.open(asset.local_path) as im:
             w, h = im.size
         typer.echo(f"Downloaded pin {asset.pin_id} ({w}x{h}) -> {asset.local_path} [source={asset.image_url}]")
+
+
+@app.command("scrape-pins")
+def scrape_pins_cmd(
+    query: list[str] = typer.Option(..., help="Public Pinterest search query (e.g. 'linkedin carousel ui design')"),
+    out_dir: Path = typer.Option(Path("assets/inspirations_hires"), help="Directory for full-res scraped pins"),
+    limit_per_query: int = typer.Option(8, help="Max high-res portrait pins saved per query"),
+    portrait_only: bool = typer.Option(True, help="Keep portrait (height > width) pins only"),
+    min_width: int = typer.Option(700, help="Minimum image width in pixels"),
+    min_height: int = typer.Option(700, help="Minimum image height in pixels"),
+    headed: bool = typer.Option(False, help="Run Chromium window visibly"),
+    profile_dir: Optional[Path] = typer.Option(None, help="Optional persistent Chromium profile directory"),
+) -> None:
+    """Scrape public Pinterest search results in Chromium DOM and download full-resolution original pins."""
+    try:
+        assets = scrape_pinterest_search_pins(
+            queries=query,
+            dest_dir=out_dir,
+            limit_per_query=limit_per_query,
+            portrait_only=portrait_only,
+            min_width=min_width,
+            min_height=min_height,
+            headed=headed,
+            profile_dir=profile_dir,
+        )
+    except PinDownloadError as exc:
+        typer.echo(f"Scrape failed: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    from PIL import Image
+
+    for asset in assets:
+        with Image.open(asset.local_path) as im:
+            w, h = im.size
+        typer.echo(f"Scraped {asset.pin_id} ({w}x{h}) -> {asset.local_path} [source={asset.image_url}]")
+    typer.echo(f"Total full-resolution pins saved: {len(assets)} -> {out_dir}")
 
 
 @app.command("extract-palette")

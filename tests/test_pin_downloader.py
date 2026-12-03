@@ -9,6 +9,8 @@ from carousel_engine.pinterest.downloader import (
     LowResolutionPinError,
     PinDownloadError,
     download_pin_from_url,
+    filter_portrait_seed_urls,
+    scrape_pinterest_search_pins,
     upgrade_pinimg_url,
 )
 
@@ -81,3 +83,45 @@ def test_download_pin_falls_back_to_1200x_or_736x_when_originals_404s_and_reject
 def test_download_pin_rejects_invalid_url(tmp_path: Path):
     with pytest.raises(PinDownloadError):
         download_pin_from_url("https://example.com/not-pinterest", dest_dir=tmp_path)
+
+
+def test_filter_portrait_seed_urls_drops_landscape_and_avatars():
+    items = [
+        {"src": "https://i.pinimg.com/75x75_RS/aa/bb/avatar.jpg", "w": 75, "h": 75},
+        {"src": "https://i.pinimg.com/236x/11/22/banner.jpg", "w": 236, "h": 140},
+        {"src": "https://i.pinimg.com/236x/33/44/portrait.jpg", "w": 236, "h": 295},
+        {"src": "https://i.pinimg.com/236x/33/44/portrait.jpg", "w": 236, "h": 295},
+    ]
+    assert filter_portrait_seed_urls(items, portrait_only=True) == [
+        "https://i.pinimg.com/236x/33/44/portrait.jpg"
+    ]
+
+
+@respx.mock
+def test_scrape_pinterest_search_pins_upgrades_to_originals_and_enforces_portrait_gate(tmp_path: Path):
+    respx.get("https://i.pinimg.com/originals/aa/11/slide_one.jpg").mock(
+        return_value=httpx.Response(200, content=_img_bytes((1080, 1350)), headers={"content-type": "image/jpeg"})
+    )
+    respx.get("https://i.pinimg.com/originals/bb/22/too_small.jpg").mock(
+        return_value=httpx.Response(200, content=_img_bytes((400, 500)), headers={"content-type": "image/jpeg"})
+    )
+
+    def _stub_collector(query: str) -> list[str]:
+        return [
+            "https://i.pinimg.com/236x/aa/11/slide_one.jpg",
+            "https://i.pinimg.com/236x/bb/22/too_small.jpg",
+        ]
+
+    assets = scrape_pinterest_search_pins(
+        queries=["tech carousel slide"],
+        dest_dir=tmp_path / "scraped",
+        limit_per_query=5,
+        portrait_only=True,
+        min_width=700,
+        min_height=700,
+        dom_collector=_stub_collector,
+    )
+    assert len(assets) == 1
+    assert assets[0].image_url == "https://i.pinimg.com/originals/aa/11/slide_one.jpg"
+    with Image.open(assets[0].local_path) as im:
+        assert im.size == (1080, 1350)

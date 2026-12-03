@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+import hashlib
 import html as html_lib
 import io
 import json
 from pathlib import Path
 import re
-from urllib.parse import urlparse
+from typing import Any, Callable
+from urllib.parse import quote_plus, urlparse
 
 import httpx
 from PIL import Image, UnidentifiedImageError
@@ -119,13 +122,33 @@ def _extract_seed_urls_from_html(html_text: str) -> list[str]:
     return seeds
 
 
+def filter_portrait_seed_urls(items: list[dict[str, Any]], portrait_only: bool = True) -> list[str]:
+    """Deduplicate DOM pin img candidates, filtering out avatars and non-portrait items when requested."""
+    urls: list[str] = []
+    seen: set[str] = set()
+    for item in items:
+        src = html_lib.unescape(str(item.get("src") or "").strip())
+        if "i.pinimg.com" not in src or _is_avatar_url(src) or src in seen:
+            continue
+        w = int(item.get("w") or 0)
+        h = int(item.get("h") or 0)
+        if portrait_only and not (h > w and w >= 180):
+            continue
+        seen.add(src)
+        urls.append(src)
+    return urls
+
+
 def _meets_resolution_gate(
     width: int,
     height: int,
     min_width: int,
     min_height: int,
     allow_banner: bool,
+    portrait_only: bool = False,
 ) -> bool:
+    if portrait_only and height <= width:
+        return False
     if allow_banner:
         return width >= min_width and height >= 250
     return width >= min_width and height >= min_height
@@ -191,6 +214,7 @@ def _download_best_candidate(
     min_width: int,
     min_height: int,
     allow_banner: bool,
+    portrait_only: bool = False,
 ) -> PinAsset:
     best_small: tuple[int, int, str] | None = None
     last_error: str | None = None
@@ -209,7 +233,14 @@ def _download_best_candidate(
             last_error = str(exc)
             continue
 
-        if _meets_resolution_gate(width, height, min_width=min_width, min_height=min_height, allow_banner=allow_banner):
+        if _meets_resolution_gate(
+            width,
+            height,
+            min_width=min_width,
+            min_height=min_height,
+            allow_banner=allow_banner,
+            portrait_only=portrait_only,
+        ):
             return _write_pin_asset(
                 raw=raw,
                 image_url=url,
@@ -304,6 +335,39 @@ def download_pin_from_url(
             client.close()
 
 
+@contextmanager
+def _open_chromium_context(profile_dir: Path | None, headed: bool):
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as p:
+        if profile_dir is not None:
+            profile_dir.mkdir(parents=True, exist_ok=True)
+            context = p.chromium.launch_persistent_context(
+                user_data_dir=str(profile_dir),
+                headless=not headed,
+                viewport={"width": 1440, "height": 900},
+            )
+            browser = None
+        else:
+            browser = p.chromium.launch(headless=not headed)
+            context = browser.new_context(viewport={"width": 1440, "height": 900})
+        try:
+            yield context
+        finally:
+            context.close()
+            if browser is not None:
+                browser.close()
+
+
+def _abort_on_verification_challenge(page, url: str) -> None:
+    page_text_lower = (page.locator("body").inner_text(timeout=3000) or "").lower()
+    if any(token in page_text_lower for token in ("verify you are human", "captcha", "security check")):
+        raise PinDownloadError(
+            f"Pinterest presented a verification challenge on {url}. "
+            "Complete verification manually in Chromium or download the image directly in your browser."
+        )
+
+
 def download_pins_with_playwright(
     pin_urls: list[str],
     dest_dir: Path,
@@ -318,80 +382,140 @@ def download_pins_with_playwright(
     if not pin_urls:
         return []
 
-    from playwright.sync_api import sync_playwright
-
     assets: list[PinAsset] = []
-    with sync_playwright() as p:
-        if profile_dir is not None:
-            profile_dir.mkdir(parents=True, exist_ok=True)
-            context = p.chromium.launch_persistent_context(
-                user_data_dir=str(profile_dir),
-                headless=not headed,
+    with _open_chromium_context(profile_dir=profile_dir, headed=headed) as context:
+        page = context.pages[0] if context.pages else context.new_page()
+        for raw_url in pin_urls:
+            pin_id = extract_pin_id(raw_url)
+            canonical_url = f"https://www.pinterest.com/pin/{pin_id}/"
+            page.goto(canonical_url, wait_until="domcontentloaded", timeout=timeout_ms)
+            try:
+                page.wait_for_selector('img[src*="i.pinimg.com"]', timeout=min(timeout_ms, 8000))
+            except Exception:
+                pass
+            _abort_on_verification_challenge(page, canonical_url)
+
+            dom_urls: list[str] = page.evaluate(
+                """() => {
+                    const imgs = Array.from(document.querySelectorAll('img[src*="i.pinimg.com"]'));
+                    imgs.sort((a, b) => (b.naturalWidth * b.naturalHeight) - (a.naturalWidth * a.naturalHeight));
+                    return imgs.map(img => img.src);
+                }"""
             )
-            browser = None
-        else:
-            browser = p.chromium.launch(headless=not headed)
-            context = browser.new_context()
-
-        try:
-            page = context.pages[0] if context.pages else context.new_page()
-            for raw_url in pin_urls:
-                pin_id = extract_pin_id(raw_url)
-                canonical_url = f"https://www.pinterest.com/pin/{pin_id}/"
-                page.goto(canonical_url, wait_until="domcontentloaded", timeout=timeout_ms)
-                try:
-                    page.wait_for_selector('img[src*="i.pinimg.com"]', timeout=min(timeout_ms, 8000))
-                except Exception:
-                    pass
-
-                page_text_lower = (page.locator("body").inner_text(timeout=3000) or "").lower()
-                if any(token in page_text_lower for token in ("verify you are human", "captcha", "security check")):
-                    raise PinDownloadError(
-                        f"Pinterest presented a verification challenge on {canonical_url}. "
-                        "Complete verification manually in Chromium or download the image directly in your browser."
-                    )
-
-                dom_urls: list[str] = page.evaluate(
-                    """() => {
-                        const imgs = Array.from(document.querySelectorAll('img[src*="i.pinimg.com"]'));
-                        imgs.sort((a, b) => (b.naturalWidth * b.naturalHeight) - (a.naturalWidth * a.naturalHeight));
-                        return imgs.map(img => img.src);
-                    }"""
+            dom_urls = [u for u in dom_urls if not _is_avatar_url(u)]
+            if not dom_urls:
+                dom_urls = _extract_seed_urls_from_html(page.content())
+            if not dom_urls:
+                raise PinDownloadError(
+                    f"No high-resolution pin <img> loaded for {canonical_url} in Chromium. "
+                    "Sign in manually if Pinterest gated the pin, then re-run."
                 )
-                dom_urls = [u for u in dom_urls if not _is_avatar_url(u)]
-                if not dom_urls:
-                    dom_urls = _extract_seed_urls_from_html(page.content())
-                if not dom_urls:
-                    raise PinDownloadError(
-                        f"No high-resolution pin <img> loaded for {canonical_url} in Chromium. "
-                        "Sign in manually if Pinterest gated the pin, then re-run."
-                    )
 
-                title = page.title() or ""
-                candidates = _candidate_pinimg_urls(dom_urls)
+            title = page.title() or ""
+            candidates = _candidate_pinimg_urls(dom_urls)
 
-                def _browser_fetch(url: str) -> bytes | None:
-                    resp = context.request.get(url)
-                    if not resp.ok:
-                        return None
-                    return resp.body()
+            def _browser_fetch(url: str) -> bytes | None:
+                resp = context.request.get(url)
+                if not resp.ok:
+                    return None
+                return resp.body()
 
-                assets.append(
-                    _download_best_candidate(
-                        candidates=candidates,
-                        fetch_bytes=_browser_fetch,
+            assets.append(
+                _download_best_candidate(
+                    candidates=candidates,
+                    fetch_bytes=_browser_fetch,
+                    pin_id=pin_id,
+                    title=title,
+                    description="",
+                    dest_dir=dest_dir,
+                    min_width=min_width,
+                    min_height=min_height,
+                    allow_banner=allow_banner,
+                )
+            )
+    return assets
+
+
+def scrape_pinterest_search_pins(
+    queries: list[str],
+    dest_dir: Path,
+    limit_per_query: int = 8,
+    portrait_only: bool = True,
+    min_width: int = 700,
+    min_height: int = 700,
+    headed: bool = False,
+    profile_dir: Path | None = None,
+    timeout_ms: int = 25000,
+    http_client: httpx.Client | None = None,
+    dom_collector: Callable[[str], list[str]] | None = None,
+) -> list[PinAsset]:
+    """Scrape public Pinterest search results via Chromium DOM and download full-resolution original pins."""
+    if not queries:
+        return []
+
+    def _collect_from_chromium(q: str) -> list[str]:
+        search_url = f"https://www.pinterest.com/search/pins/?q={quote_plus(q)}"
+        with _open_chromium_context(profile_dir=profile_dir, headed=headed) as context:
+            page = context.pages[0] if context.pages else context.new_page()
+            page.goto(search_url, wait_until="domcontentloaded", timeout=timeout_ms)
+            try:
+                page.wait_for_selector('img[src*="i.pinimg.com"]', timeout=min(timeout_ms, 8000))
+            except Exception:
+                pass
+            _abort_on_verification_challenge(page, search_url)
+            items = page.evaluate(
+                """() => Array.from(document.querySelectorAll('img[src*="i.pinimg.com"]')).map(img => ({
+                    src: img.src,
+                    w: img.naturalWidth,
+                    h: img.naturalHeight,
+                }))"""
+            )
+            return filter_portrait_seed_urls(items, portrait_only=portrait_only)
+
+    collector = dom_collector or _collect_from_chromium
+    client = http_client or httpx.Client(timeout=30.0, headers=DEFAULT_HEADERS, follow_redirects=True)
+    close_after = http_client is None
+    assets: list[PinAsset] = []
+    seen_seeds: set[str] = set()
+
+    def _http_fetch(url: str) -> bytes | None:
+        resp = client.get(url)
+        if resp.status_code >= 400:
+            return None
+        return resp.content
+
+    try:
+        for query in queries:
+            seeds = collector(query)
+            downloaded_for_query = 0
+            for seed_url in seeds:
+                if downloaded_for_query >= limit_per_query:
+                    break
+                if seed_url in seen_seeds:
+                    continue
+                seen_seeds.add(seed_url)
+
+                stem = Path(urlparse(seed_url).path).stem[:12] or hashlib.sha1(seed_url.encode()).hexdigest()[:12]
+                pin_id = f"search_{stem}"
+                try:
+                    asset = _download_best_candidate(
+                        candidates=_candidate_pinimg_urls([seed_url]),
+                        fetch_bytes=_http_fetch,
                         pin_id=pin_id,
-                        title=title,
+                        title=query,
                         description="",
                         dest_dir=dest_dir,
                         min_width=min_width,
                         min_height=min_height,
-                        allow_banner=allow_banner,
+                        allow_banner=False,
+                        portrait_only=portrait_only,
                     )
-                )
-        finally:
-            context.close()
-            if browser is not None:
-                browser.close()
+                except PinDownloadError:
+                    continue
+                assets.append(asset)
+                downloaded_for_query += 1
+    finally:
+        if close_after:
+            client.close()
 
     return assets

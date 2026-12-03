@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import secrets
 import shutil
+import subprocess
 import sys
 from typing import Optional
 
@@ -62,6 +63,9 @@ from carousel_engine.models import (
     VisualDesignAnalysis,
 )
 from carousel_engine.linkedin import (
+    DEFAULT_MAX_DAILY_IMAGES,
+    DEFAULT_QUEUE_ROOT,
+    DEFAULT_WATCHTOWER_STATE,
     DuplicateDayPublishError,
     GeminiLinkedInCopyBackend,
     LinkedInAPIError,
@@ -71,14 +75,20 @@ from carousel_engine.linkedin import (
     LinkedInOAuthError,
     LinkedInPartialPublishError,
     PublishGateError,
+    WatchtowerQuotaError,
     build_linkedin_auth_url,
     build_weekly_plan,
+    build_windows_schtasks_commands,
     capture_linkedin_callback,
     exchange_linkedin_code,
     generate_linkedin_post,
+    git_sync_pull,
     load_publish_history,
+    prepare_daily_bundle,
     record_published_post,
     resolve_day_slot,
+    run_watchtower_loop,
+    run_watchtower_once,
     today_ist,
     verify_publish_readiness,
 )
@@ -1079,6 +1089,136 @@ def linkedin_autopost_cmd(
     typer.echo(
         f"Published {date_ist} ({draft.slot_kind.value}): post={result.post_urn} comment={result.comment_urn or 'none'}"
     )
+
+
+@app.command("prepare-bundle")
+def prepare_bundle_cmd(
+    date_str: Optional[str] = typer.Option(None, "--date", help="Target date YYYY-MM-DD in Asia/Kolkata; defaults to today IST"),
+    trends_file: Optional[Path] = typer.Option(None, help="Optional pre-scraped vetted trends JSON"),
+    queue_root: Path = typer.Option(DEFAULT_QUEUE_ROOT, help="Directory to store portable cloud-prepped queue bundles"),
+    schedule: Path = typer.Option(Path("config/linkedin_schedule.yaml"), help="7-day cadence YAML"),
+    curriculum: Path = typer.Option(Path("config/curriculum.yaml"), help="Curriculum YAML"),
+    brand_profile: Path = typer.Option(Path("config/brand_profile.md"), help="Brand profile markdown"),
+    voice_guide: Path = typer.Option(Path("config/voice.md"), help="Brand voice guide markdown"),
+    brand_config: Path = typer.Option(Path("config/brand.yaml"), help="Visual footer brand config YAML"),
+    history_path: Path = typer.Option(Path("data/published_history.json"), help="IST idempotency ledger JSON"),
+    layout_ref: Optional[Path] = typer.Option(None, help="Optional explicit 4:5 layout reference image"),
+    palette_ref: Optional[Path] = typer.Option(None, help="Optional explicit color palette reference image"),
+    offline: bool = typer.Option(False, help="Skip network scraping and external LLM calls"),
+) -> None:
+    """Cloud/Prep step: scrape trends + Pinterest specs + build humanized copy & 3-input prompts into `queue/YYYY-MM-DD/`."""
+    target_date = date.fromisoformat(date_str) if date_str else today_ist()
+    _, used_urls, _ = _load_history_filters(history_path)
+    schedule_slots = load_schedule(schedule)
+    today_slot = schedule_slots[_WEEKDAY_NAMES[target_date.weekday()]]
+
+    if trends_file is not None and trends_file.exists():
+        raw_items = json.loads(trends_file.read_text(encoding="utf-8"))
+        trends = [TrendCandidate.model_validate(item) for item in raw_items]
+    elif offline or today_slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL:
+        trends = []
+    else:
+        try:
+            trends = vet_and_rank_trends(fetch_all_trends(), seen_urls=used_urls, verify_links=True)
+        except TrendScrapingError as exc:
+            typer.echo(f"Trend scraping failed during prepare-bundle: {exc}", err=True)
+            raise typer.Exit(code=1) from exc
+
+    bundle = prepare_daily_bundle(
+        target_date_str=target_date.isoformat(),
+        queue_root=queue_root,
+        schedule_path=schedule,
+        curriculum_path=curriculum,
+        brand_profile_path=brand_profile,
+        voice_path=voice_guide,
+        brand_config_path=brand_config,
+        history_path=history_path,
+        trends=trends,
+        layout_ref_path=layout_ref,
+        palette_ref_path=palette_ref,
+        offline=offline,
+    )
+    typer.echo(
+        f"Prepared 3-input bundle for {bundle.date_ist} ({bundle.slot_kind.value}, {bundle.expected_slides} slide(s)) -> {queue_root / bundle.date_ist}"
+    )
+
+
+@app.command("watchtower-run")
+def watchtower_run_cmd(
+    date_str: Optional[str] = typer.Option(None, "--date", help="Target date YYYY-MM-DD in Asia/Kolkata; defaults to today IST"),
+    once: bool = typer.Option(True, "--once/--loop", help="Run a single zero-drain check (Task Scheduler mode) or adaptive loop"),
+    interval: int = typer.Option(900, min=60, help="Sleep interval seconds when running in --loop mode"),
+    git_pull: bool = typer.Option(True, "--git-pull/--no-git-pull", help="Pull latest queue/ from origin before checking"),
+    allow_on_battery: bool = typer.Option(False, help="Allow image generation even when unplugged on Windows battery"),
+    max_daily_images: int = typer.Option(DEFAULT_MAX_DAILY_IMAGES, min=1, max=50, help="Maximum local Antigravity/Gemini images per IST day"),
+    dry_run: bool = typer.Option(False, help="Render & run QA without publishing to LinkedIn"),
+    offline: bool = typer.Option(False, help="Use offline specimen backend without external APIs"),
+    force: bool = typer.Option(False, help="Override existing published ledger entry"),
+    queue_root: Path = typer.Option(DEFAULT_QUEUE_ROOT, help="Queued bundles root"),
+    history_path: Path = typer.Option(Path("data/published_history.json"), help="IST idempotency ledger JSON"),
+    state_path: Path = typer.Option(DEFAULT_WATCHTOWER_STATE, help="Daily quota ledger JSON"),
+) -> None:
+    """Battery-aware local Watchtower: pulls queue/YYYY-MM-DD -> checks daily quota -> generates visuals -> publishes to LinkedIn."""
+    if not once:
+        typer.echo(f"Starting low-power Watchtower loop (interval={interval}s, ac_only={not allow_on_battery})...")
+        run_watchtower_loop(
+            interval_seconds=interval,
+            do_git_pull=git_pull,
+            queue_root=queue_root,
+            history_path=history_path,
+            state_path=state_path,
+            target_date_str=date_str,
+            max_daily_images=max_daily_images,
+            verify_links=not offline,
+            dry_run=dry_run,
+            offline=offline,
+            force=force,
+            ac_only=not allow_on_battery,
+        )
+        return
+
+    if git_pull:
+        git_sync_pull()
+
+    try:
+        outcome = run_watchtower_once(
+            queue_root=queue_root,
+            history_path=history_path,
+            state_path=state_path,
+            target_date_str=date_str,
+            max_daily_images=max_daily_images,
+            verify_links=not offline,
+            dry_run=dry_run,
+            offline=offline,
+            force=force,
+            ac_only=not allow_on_battery,
+        )
+    except (WatchtowerQuotaError, PublishGateError, LinkedInAuthError, LinkedInAPIError, RuntimeError) as exc:
+        typer.echo(f"Watchtower aborted: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    typer.echo(f"[{outcome.action.upper()}] {outcome.message}")
+
+
+@app.command("watchtower-install")
+def watchtower_install_cmd(
+    repo_dir: Path = typer.Option(Path("."), help="Local git repository directory"),
+    uv_bin: str = typer.Option("uv", help="Path or binary name for uv"),
+    times: str = typer.Option("08:45,09:05", help="Comma-separated HH:MM local Windows schedule times"),
+    apply: bool = typer.Option(False, help="Register daily Windows Task Scheduler jobs (`schtasks`) now; otherwise preview commands"),
+) -> None:
+    """Configure zero-battery-drain Windows Task Scheduler (`schtasks`) triggers for local Watchtower."""
+    slot_times = tuple(t.strip() for t in times.split(",") if t.strip())
+    cmds = build_windows_schtasks_commands(repo_dir=repo_dir, uv_bin=uv_bin, times=slot_times)
+    for cmd in cmds:
+        typer.echo(subprocess.list2cmdline(cmd))
+        if apply:
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            if proc.returncode != 0:
+                typer.echo(f"schtasks failed: {proc.stderr or proc.stdout}", err=True)
+                raise typer.Exit(code=1)
+    if not apply:
+        typer.echo("Preview only. Pass `--apply` to register daily zero-drain Windows Scheduled Tasks.")
 
 
 if __name__ == "__main__":

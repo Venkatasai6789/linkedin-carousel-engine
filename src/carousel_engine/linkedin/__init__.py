@@ -26,6 +26,22 @@ from carousel_engine.linkedin.writer import (
     LinkedInCopyError,
     generate_linkedin_post,
 )
+from carousel_engine.linkedin.watchtower import (
+    DEFAULT_MAX_DAILY_IMAGES,
+    DEFAULT_QUEUE_ROOT,
+    DEFAULT_WATCHTOWER_STATE,
+    DailyPrepBundle,
+    PowerStatus,
+    WatchtowerOutcome,
+    WatchtowerPowerError,
+    WatchtowerQuotaError,
+    build_windows_schtasks_commands,
+    get_windows_power_status,
+    git_sync_pull,
+    prepare_daily_bundle,
+    run_watchtower_loop,
+    run_watchtower_once,
+)
 
 __all__ = [
     "DailyPlannedSlot",

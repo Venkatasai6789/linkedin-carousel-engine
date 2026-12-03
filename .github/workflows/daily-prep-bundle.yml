@@ -1,0 +1,79 @@
+name: Daily LinkedIn Cloud Prep Bundle (08:30 AM IST)
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      date_ist:
+        description: "Optional YYYY-MM-DD in Asia/Kolkata (defaults to today IST)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-linkedin-prep-bundle
+  cancel-in-progress: false
+
+jobs:
+  prepare-bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.13
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Install Chromium for Playwright test suite gate
+        run: uv run playwright install --with-deps chromium
+
+      - name: Run test quality gate
+        run: uv run pytest -v
+
+      - name: Scrape live trends, Pinterest specs, humanized copy & 3-input prompts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TZ: Asia/Kolkata
+          DATE_IST_INPUT: ${{ inputs.date_ist }}
+        run: |
+          ARGS=()
+          if [ -n "$DATE_IST_INPUT" ]; then
+            ARGS+=(--date "$DATE_IST_INPUT")
+          fi
+          uv run carousel-engine prepare-bundle "${ARGS[@]}"
+
+      - name: Upload queued handoff bundle artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linkedin-queue-${{ github.run_id }}
+          path: queue/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Commit daily queue bundle for local Watchtower
+        if: ${{ success() }}
+        run: |
+          if [ -n "$(git status --porcelain queue/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add queue/
+            git commit -m "chore(queue): prepare daily 3-input LinkedIn bundle [skip ci]"
+            for attempt in 1 2 3; do
+              git pull --rebase origin "${{ github.ref_name }}"
+              if git push origin "HEAD:${{ github.ref_name }}"; then
+                exit 0
+              fi
+              sleep 2
+            done
+            exit 1
+          fi

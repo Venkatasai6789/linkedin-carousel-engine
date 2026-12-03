@@ -1,0 +1,567 @@
+"""Hybrid Cloud-to-Local Watchtower runner with zero-drain Windows scheduling and quota caps."""
+
+from __future__ import annotations
+
+import ctypes
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from carousel_engine.config import load_brand_config
+from carousel_engine.extraction.layout_extractor import (
+    GeminiDesignAnalyzer,
+    OfflineDesignAnalyzer,
+    extract_references,
+)
+from carousel_engine.generators.gemini_antigravity import (
+    DEFAULT_GEMINI_IMAGE_MODEL,
+    GeminiApiCliImageBackend,
+    GeminiImageBackend,
+    GoogleGenAIImageBackend,
+    OfflineGeminiSpecimenBackend,
+    generate_gemini_carousel,
+)
+from carousel_engine.linkedin.client import (
+    LinkedInClient,
+    LinkedInPartialPublishError,
+)
+from carousel_engine.linkedin.planner import DailyPlannedSlot, ist_zone, resolve_day_slot, today_ist
+from carousel_engine.linkedin.qa_gate import (
+    load_publish_history,
+    record_published_post,
+    verify_publish_readiness,
+)
+from carousel_engine.linkedin.writer import GeminiLinkedInCopyBackend, generate_linkedin_post
+from carousel_engine.models import (
+    BrandConfig,
+    DaySlotKind,
+    ExtractedReferences,
+    FluxCarouselJob,
+    LinkedInPostDraft,
+    PaletteSpec,
+    PillarId,
+    PinAsset,
+    PublishRecord,
+    TrendCandidate,
+    VisualDesignAnalysis,
+)
+from carousel_engine.prompt_engineer.engine import (
+    GeminiPromptEngineerBackend,
+    engineer_flux_carousel_job,
+)
+
+DEFAULT_QUEUE_ROOT = Path("queue")
+DEFAULT_WATCHTOWER_STATE = Path("data/watchtower_state.json")
+DEFAULT_MAX_DAILY_IMAGES = 7
+
+
+class WatchtowerQuotaError(RuntimeError):
+    """Raised when local daily Antigravity/Gemini image budget would be exceeded."""
+
+
+class WatchtowerPowerError(RuntimeError):
+    """Raised when strict AC power check blocks battery operation."""
+
+
+class PowerStatus(BaseModel):
+    ac_online: bool = True
+    battery_percent: int = 100
+
+
+class DailyPrepBundle(BaseModel):
+    date_ist: str
+    slot_kind: DaySlotKind
+    topic: str
+    status: Literal["pending", "rendered", "published", "failed"] = "pending"
+    draft_path: Path
+    flux_job_path: Path
+    manifest_path: Path
+    layout_ref_path: Path
+    palette_ref_path: Path
+    expected_slides: int = 1
+    post_urn: str | None = None
+    comment_urn: str | None = None
+
+
+class WatchtowerOutcome(BaseModel):
+    date_ist: str
+    action: Literal["published", "dry_run", "already_done", "no_bundle", "paused_battery"]
+    post_urn: str | None = None
+    comment_urn: str | None = None
+    asset_urn: str | None = None
+    images_generated: int = 0
+    message: str = ""
+
+
+class _SystemPowerStatusStruct(ctypes.Structure):
+    _fields_ = [
+        ("ACLineStatus", ctypes.c_ubyte),
+        ("BatteryFlag", ctypes.c_ubyte),
+        ("BatteryLifePercent", ctypes.c_ubyte),
+        ("SystemStatusFlag", ctypes.c_ubyte),
+        ("BatteryLifeTime", ctypes.c_ulong),
+        ("BatteryFullLifeTime", ctypes.c_ulong),
+    ]
+
+
+def get_windows_power_status() -> PowerStatus:
+    """Query Windows AC/battery state without waking GPU or polling subprocesses."""
+    if sys.platform != "win32":
+        return PowerStatus(ac_online=True, battery_percent=100)
+    try:
+        status = _SystemPowerStatusStruct()
+        ok = ctypes.windll.kernel32.GetSystemPowerStatus(ctypes.byref(status))
+        if not ok:
+            return PowerStatus(ac_online=True, battery_percent=100)
+        ac_online = status.ACLineStatus != 0
+        pct = 100 if status.BatteryLifePercent == 255 else int(status.BatteryLifePercent)
+        return PowerStatus(ac_online=ac_online, battery_percent=pct)
+    except Exception:
+        return PowerStatus(ac_online=True, battery_percent=100)
+
+
+def _atomic_write_json(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_suffix(".json.tmp")
+    text = json.dumps(payload, indent=2)
+    with tmp_path.open("w", encoding="utf-8") as handle:
+        handle.write(text)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(tmp_path, path)
+
+
+def _select_pinterest_refs(
+    date_ist: str,
+    explicit_layout: Path | None,
+    explicit_palette: Path | None,
+) -> tuple[Path, Path]:
+    default_layout = Path("carousels/postgres-connection-pooling/refs/layout_ref_4x5.png")
+    default_palette = Path("carousels/postgres-connection-pooling/refs/palette_ref.jpg")
+
+    layout_path = explicit_layout if (explicit_layout and explicit_layout.exists()) else default_layout
+    palette_path = explicit_palette if (explicit_palette and explicit_palette.exists()) else default_palette
+
+    if not explicit_layout and Path("assets/inspirations_hires").exists():
+        hires = sorted(Path("assets/inspirations_hires").glob("pin_*.jpg"))
+        if hires:
+            idx = int(hashlib.sha256(date_ist.encode("utf-8")).hexdigest(), 16) % len(hires)
+            layout_path = hires[idx]
+    return layout_path, palette_path
+
+
+def _local_pin(path: Path) -> PinAsset:
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+    return PinAsset(
+        pin_id=f"{path.stem}_{digest}",
+        source="local",
+        title=path.stem.replace("_", " ").title(),
+        local_path=path,
+    )
+
+
+def prepare_daily_bundle(
+    target_date_str: str | None = None,
+    queue_root: Path = DEFAULT_QUEUE_ROOT,
+    schedule_path: Path = Path("config/linkedin_schedule.yaml"),
+    curriculum_path: Path = Path("config/curriculum.yaml"),
+    brand_profile_path: Path = Path("config/brand_profile.md"),
+    voice_path: Path = Path("config/voice.md"),
+    brand_config_path: Path = Path("config/brand.yaml"),
+    history_path: Path = Path("data/published_history.json"),
+    trends: list[TrendCandidate] | None = None,
+    layout_ref_path: Path | None = None,
+    palette_ref_path: Path | None = None,
+    skills_dir: Path | None = Path(".agents/skills"),
+    offline: bool = False,
+) -> DailyPrepBundle:
+    """Prepare a portable cloud-built queue bundle (`queue/YYYY-MM-DD/`) ready for local Watchtower."""
+    from datetime import date as date_cls
+
+    target_date = date_cls.fromisoformat(target_date_str) if target_date_str else today_ist()
+    date_ist = target_date.isoformat()
+    day_q = queue_root / date_ist
+    day_q.mkdir(parents=True, exist_ok=True)
+
+    history = load_publish_history(history_path)
+    used_urls = {url.rstrip("/") for rec in history for url in rec.source_urls if url.strip()}
+    used_topics = {rec.topic for rec in history}
+
+    planned: DailyPlannedSlot = resolve_day_slot(
+        target_date=target_date,
+        schedule_path=schedule_path,
+        curriculum_path=curriculum_path,
+        trends=trends or [],
+        used_urls=used_urls,
+        used_topics=used_topics,
+    )
+
+    src_layout, src_palette = _select_pinterest_refs(date_ist, layout_ref_path, palette_ref_path)
+    local_layout = day_q / "layout_ref.png"
+    local_palette = day_q / "palette_ref.jpg"
+    shutil.copy2(src_layout, local_layout)
+    shutil.copy2(src_palette, local_palette)
+
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    text_model = os.environ.get("GEMINI_TEXT_MODEL", "gemini-4-hydrogen")
+    resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
+
+    brand = (
+        load_brand_config(brand_config_path)
+        if brand_config_path.exists()
+        else BrandConfig(
+            author_name="Full-Stack Builder",
+            author_title="Full-Stack & Software Engineering",
+            linkedin_handle="@fullstack.notes",
+            cta_text="Save & follow for daily architecture notes.",
+        )
+    )
+
+    spec_dir = src_layout.parent
+    if (spec_dir / "layout_spec.json").exists() and (src_palette.parent / "palette_spec.json").exists():
+        da = VisualDesignAnalysis.model_validate_json((spec_dir / "layout_spec.json").read_text(encoding="utf-8"))
+        palette = PaletteSpec.model_validate_json(
+            (src_palette.parent / "palette_spec.json").read_text(encoding="utf-8")
+        ).model_copy(update={"pillar": planned.pillar})
+        refs = ExtractedReferences(
+            layout_pin_id=da.source_pin_id,
+            palette_pin_id=palette.source_pin_id,
+            layout_ref_path=local_layout,
+            layout_canny_path=local_layout,
+            palette_ref_path=local_palette,
+            design_analysis=da,
+            palette=palette,
+        )
+    else:
+        analyzer = GeminiDesignAnalyzer(api_key=gemini_key) if (gemini_key and not offline) else OfflineDesignAnalyzer()
+        refs = extract_references(
+            layout_pin=_local_pin(local_layout),
+            palette_pin=_local_pin(local_palette),
+            pillar=planned.pillar,
+            out_dir=day_q / "refs",
+            backend=analyzer,
+        )
+
+    copy_backend = GeminiLinkedInCopyBackend(api_key=gemini_key, model=text_model) if (gemini_key and not offline) else None
+    draft = generate_linkedin_post(
+        planned=planned,
+        brand_profile_path=brand_profile_path,
+        voice_path=voice_path,
+        backend=copy_backend,
+        offline=(copy_backend is None),
+        skills_dir=resolved_skills,
+    )
+    draft_path = day_q / "draft.json"
+    draft_path.write_text(draft.model_dump_json(indent=2), encoding="utf-8")
+
+    prompt_backend = GeminiPromptEngineerBackend(api_key=gemini_key, model=text_model) if (gemini_key and not offline) else None
+    flux_job_path = day_q / "flux_job.json"
+    job = engineer_flux_carousel_job(
+        topic=planned.topic,
+        refs=refs,
+        brand=brand,
+        pillar=planned.pillar,
+        backend=prompt_backend,
+        offline=(prompt_backend is None),
+        out_file=flux_job_path,
+    )
+
+    is_carousel = planned.slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL
+    expected_slides = len(job.slides) if is_carousel else 1
+
+    from carousel_engine.generators.gemini_antigravity import export_gemini_antigravity_manifest
+
+    manifest_path = export_gemini_antigravity_manifest(
+        job=job,
+        out_dir=day_q,
+        model=DEFAULT_GEMINI_IMAGE_MODEL,
+        skills_dir=resolved_skills,
+        max_slides=expected_slides,
+    )
+
+    bundle = DailyPrepBundle(
+        date_ist=date_ist,
+        slot_kind=planned.slot.slot_kind,
+        topic=planned.topic,
+        status="pending",
+        draft_path=draft_path,
+        flux_job_path=flux_job_path,
+        manifest_path=manifest_path,
+        layout_ref_path=local_layout,
+        palette_ref_path=local_palette,
+        expected_slides=expected_slides,
+    )
+    (day_q / "bundle.json").write_text(bundle.model_dump_json(indent=2), encoding="utf-8")
+    return bundle
+
+
+def _load_daily_image_count(state_path: Path, date_ist: str) -> tuple[dict, int]:
+    if not state_path.exists():
+        return {}, 0
+    raw = json.loads(state_path.read_text(encoding="utf-8") or "{}")
+    day_entry = raw.get(date_ist, {})
+    return raw, int(day_entry.get("images_generated", 0))
+
+
+def _increment_daily_image_count(state_path: Path, date_ist: str, count: int) -> None:
+    raw, current = _load_daily_image_count(state_path, date_ist)
+    raw[date_ist] = {"images_generated": current + count}
+    _atomic_write_json(state_path, raw)
+
+
+def _resolve_local_image_backend(
+    job: FluxCarouselJob,
+    offline: bool,
+    dry_run: bool,
+) -> GeminiImageBackend:
+    cli_bin = shutil.which("gemini-api")
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not offline and cli_bin:
+        return GeminiApiCliImageBackend(
+            layout_ref_path=job.layout_ref_path,
+            palette_ref_path=job.palette_ref_path,
+            model=DEFAULT_GEMINI_IMAGE_MODEL,
+            cli_bin=cli_bin,
+        )
+    if not offline and gemini_key:
+        return GoogleGenAIImageBackend(api_key=gemini_key, model=DEFAULT_GEMINI_IMAGE_MODEL)
+    if offline or dry_run:
+        return OfflineGeminiSpecimenBackend()
+    raise RuntimeError(
+        "No local image backend ready (`gemini-api` CLI on PATH or billed GEMINI_API_KEY). "
+        "Install `gemini-api` CLI or pass --offline / --dry-run."
+    )
+
+
+def run_watchtower_once(
+    queue_root: Path = DEFAULT_QUEUE_ROOT,
+    history_path: Path = Path("data/published_history.json"),
+    state_path: Path = DEFAULT_WATCHTOWER_STATE,
+    target_date_str: str | None = None,
+    image_backend: GeminiImageBackend | None = None,
+    linkedin_access_token: str | None = None,
+    skills_dir: Path | None = Path(".agents/skills"),
+    max_daily_images: int = DEFAULT_MAX_DAILY_IMAGES,
+    verify_links: bool = True,
+    dry_run: bool = False,
+    offline: bool = False,
+    force: bool = False,
+    ac_only: bool = True,
+    power_status: PowerStatus | None = None,
+) -> WatchtowerOutcome:
+    """Process one pending queued bundle locally, guarding battery power and daily image quota."""
+    date_ist = target_date_str or today_ist().isoformat()
+
+    history = load_publish_history(history_path)
+    if not force and any(rec.date_ist == date_ist for rec in history):
+        return WatchtowerOutcome(
+            date_ist=date_ist,
+            action="already_done",
+            message=f"IST date {date_ist} already published in {history_path}.",
+        )
+
+    pwr = power_status or get_windows_power_status()
+    if ac_only and (not pwr.ac_online or pwr.battery_percent < 20):
+        return WatchtowerOutcome(
+            date_ist=date_ist,
+            action="paused_battery",
+            message=f"Paused on battery ({pwr.battery_percent}%) to protect battery life.",
+        )
+
+    day_q = queue_root / date_ist
+    bundle_file = day_q / "bundle.json"
+    if not bundle_file.exists():
+        return WatchtowerOutcome(
+            date_ist=date_ist,
+            action="no_bundle",
+            message=f"No queued bundle found at {bundle_file}.",
+        )
+
+    bundle = DailyPrepBundle.model_validate_json(bundle_file.read_text(encoding="utf-8"))
+    if bundle.status == "published" and not force:
+        return WatchtowerOutcome(
+            date_ist=date_ist,
+            action="already_done",
+            post_urn=bundle.post_urn,
+            comment_urn=bundle.comment_urn,
+            message=f"Bundle {bundle_file} already marked published.",
+        )
+
+    draft = LinkedInPostDraft.model_validate_json((day_q / "draft.json").read_text(encoding="utf-8"))
+    raw_job = FluxCarouselJob.model_validate_json((day_q / "flux_job.json").read_text(encoding="utf-8"))
+    # Rebind paths relative to the local queue directory across cloud -> Windows sync.
+    local_layout = day_q / "layout_ref.png"
+    local_palette = day_q / "palette_ref.jpg"
+    job = raw_job.model_copy(
+        update={
+            "layout_ref_path": local_layout if local_layout.exists() else raw_job.layout_ref_path,
+            "palette_ref_path": local_palette if local_palette.exists() else raw_job.palette_ref_path,
+        }
+    )
+
+    is_carousel = bundle.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL
+    rendered_dir = day_q / "rendered"
+    expected = bundle.expected_slides
+
+    already_rendered_slides = [
+        rendered_dir / f"slide_{i:02d}.png"
+        for i in range(1, expected + 1)
+        if (rendered_dir / f"slide_{i:02d}.png").exists()
+    ]
+    needs_generation = len(already_rendered_slides) < expected or (is_carousel and not (rendered_dir / "carousel.pdf").exists())
+
+    images_count = 0
+    if needs_generation:
+        _, used_today = _load_daily_image_count(state_path, date_ist)
+        if used_today + expected > max_daily_images:
+            raise WatchtowerQuotaError(
+                f"Daily image cap exceeded for {date_ist}: used={used_today}, needed={expected}, max={max_daily_images}."
+            )
+        backend = image_backend or _resolve_local_image_backend(job, offline=offline, dry_run=dry_run)
+        resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
+        slide_paths, pdf_path = generate_gemini_carousel(
+            job=job,
+            out_dir=rendered_dir,
+            backend=backend,
+            model=DEFAULT_GEMINI_IMAGE_MODEL,
+            skills_dir=resolved_skills,
+            max_slides=(None if is_carousel else 1),
+        )
+        images_count = len(slide_paths)
+        _increment_daily_image_count(state_path, date_ist, images_count)
+    else:
+        slide_paths = already_rendered_slides
+        pdf_path = rendered_dir / "carousel.pdf"
+
+    draft = draft.model_copy(
+        update={
+            "pdf_path": pdf_path if is_carousel else None,
+            "image_path": slide_paths[0] if not is_carousel else None,
+        }
+    )
+    (day_q / "draft.json").write_text(draft.model_dump_json(indent=2), encoding="utf-8")
+
+    verify_publish_readiness(
+        draft=draft,
+        history_path=history_path,
+        verify_links=verify_links,
+        force=force,
+    )
+
+    if dry_run:
+        updated = bundle.model_copy(update={"status": "rendered"})
+        bundle_file.write_text(updated.model_dump_json(indent=2), encoding="utf-8")
+        return WatchtowerOutcome(
+            date_ist=date_ist,
+            action="dry_run",
+            images_generated=images_count,
+            message=f"Dry run rendered ({images_count} images) and passed QA for {date_ist}.",
+        )
+
+    token = (linkedin_access_token or os.environ.get("LINKEDIN_ACCESS_TOKEN", "")).strip()
+    if not token:
+        raise RuntimeError("LINKEDIN_ACCESS_TOKEN is required to publish from Watchtower.")
+
+    from datetime import datetime, timezone
+
+    try:
+        with LinkedInClient(access_token=token, poll_media_status=True) as client:
+            result = client.publish_bundle(draft, dry_run=False)
+        post_urn = result.post_urn or ""
+        comment_urn = result.comment_urn
+        asset_urn = result.asset_urn
+    except LinkedInPartialPublishError as exc:
+        post_urn = exc.post_urn
+        comment_urn = None
+        asset_urn = exc.asset_urn
+
+    record_published_post(
+        history_path,
+        PublishRecord(
+            date_ist=date_ist,
+            slot_kind=draft.slot_kind,
+            topic=draft.topic,
+            post_urn=post_urn,
+            comment_urn=comment_urn,
+            source_urls=draft.source_urls,
+            published_at_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        ),
+    )
+    updated = bundle.model_copy(
+        update={"status": "published", "post_urn": post_urn, "comment_urn": comment_urn}
+    )
+    bundle_file.write_text(updated.model_dump_json(indent=2), encoding="utf-8")
+    return WatchtowerOutcome(
+        date_ist=date_ist,
+        action="published",
+        post_urn=post_urn,
+        comment_urn=comment_urn,
+        asset_urn=asset_urn,
+        images_generated=images_count,
+        message=f"Watchtower published {date_ist}: {post_urn}",
+    )
+
+
+def git_sync_pull(repo_dir: Path = Path(".")) -> None:
+    """Pull queued bundles cleanly from origin without overwriting local working files."""
+    subprocess.run(
+        ["git", "-C", str(repo_dir), "pull", "--rebase", "--autostash"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+
+def run_watchtower_loop(
+    interval_seconds: int = 900,
+    max_ticks: int | None = None,
+    do_git_pull: bool = True,
+    **once_kwargs,
+) -> None:
+    """Zero-CPU adaptive sleep loop respecting AC power and daily quotas."""
+    tick = 0
+    while max_ticks is None or tick < max_ticks:
+        tick += 1
+        if do_git_pull:
+            git_sync_pull()
+        outcome = run_watchtower_once(**once_kwargs)
+        if outcome.action in {"published", "already_done", "paused_battery"}:
+            time.sleep(interval_seconds)
+            continue
+        time.sleep(interval_seconds)
+
+
+def build_windows_schtasks_commands(
+    repo_dir: Path,
+    uv_bin: str = "uv",
+    times: tuple[str, ...] = ("08:45", "09:05"),
+) -> list[list[str]]:
+    """Build native zero-battery-drain Windows Task Scheduler commands (`schtasks`)."""
+    repo_str = str(repo_dir.resolve())
+    tr_cmd = f'cmd /c "cd /d {repo_str} && {uv_bin} run carousel-engine watchtower-run --once"'
+    cmds: list[list[str]] = []
+    for idx, hhmm in enumerate(times, start=1):
+        cmds.append(
+            [
+                "schtasks",
+                "/Create",
+                "/F",
+                "/SC",
+                "DAILY",
+                "/ST",
+                hhmm,
+                "/TN",
+                f"LinkedInAutopostWatchtower_{idx}",
+                "/TR",
+                tr_cmd,
+            ]
+        )
+    return cmds

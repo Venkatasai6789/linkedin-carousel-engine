@@ -1,0 +1,242 @@
+import io
+import json
+from pathlib import Path
+from PIL import Image
+import httpx
+import pytest
+import respx
+from typer.testing import CliRunner
+
+from carousel_engine.cli import app
+from carousel_engine.linkedin.watchtower import (
+    DailyPrepBundle,
+    PowerStatus,
+    WatchtowerQuotaError,
+    build_windows_schtasks_commands,
+    prepare_daily_bundle,
+    run_watchtower_once,
+)
+from carousel_engine.models import (
+    DaySlotKind,
+    PillarId,
+    TrendCandidate,
+    TrendDomain,
+)
+
+
+def _sample_trends() -> list[TrendCandidate]:
+    return [
+        TrendCandidate(
+            trend_id="t1",
+            title="wrong-nebula/forma: Pure Rust 3D B-rep Engine & MCP Server for Agents",
+            url="https://github.com/wrong-nebula/forma",
+            source="github_trending",
+            domain=TrendDomain.AI_TOOLS,
+            pillar=PillarId.AI_ENGINEERING,
+            summary="A 1.2 MB pure-Rust rewrite of headless Blender built for AI agents.",
+            fit_score=0.98,
+            safety_passed=True,
+            link_verified=True,
+        )
+    ]
+
+
+def _make_stub_image_backend():
+    buf = io.BytesIO()
+    Image.new("RGB", (1080, 1350), (7, 7, 7)).save(buf, format="PNG")
+    raw_png = buf.getvalue()
+
+    class _StubBackend:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def generate_slide_image(self, prompt: str, layout_bytes: bytes, palette_bytes: bytes) -> bytes:
+            self.calls += 1
+            assert len(layout_bytes) > 0
+            assert len(palette_bytes) > 0
+            return raw_png
+
+    return _StubBackend()
+
+
+def test_prepare_daily_bundle_creates_queue_with_refs_prompts_and_humanized_draft(tmp_path: Path):
+    queue_root = tmp_path / "queue"
+    history_path = tmp_path / "published_history.json"
+
+    bundle = prepare_daily_bundle(
+        target_date_str="2026-12-04",
+        queue_root=queue_root,
+        schedule_path=Path("config/linkedin_schedule.yaml"),
+        curriculum_path=Path("config/curriculum.yaml"),
+        brand_profile_path=Path("config/brand_profile.md"),
+        voice_path=Path("config/voice.md"),
+        brand_config_path=Path("config/brand.yaml"),
+        history_path=history_path,
+        trends=_sample_trends(),
+        layout_ref_path=Path("carousels/postgres-connection-pooling/refs/layout_ref_4x5.png"),
+        palette_ref_path=Path("carousels/postgres-connection-pooling/refs/palette_ref.jpg"),
+        offline=True,
+    )
+    assert isinstance(bundle, DailyPrepBundle)
+    assert bundle.date_ist == "2026-12-04"
+    assert bundle.status == "pending"
+
+    day_q = queue_root / "2026-12-04"
+    assert (day_q / "draft.json").exists()
+    assert (day_q / "flux_job.json").exists()
+    assert (day_q / "gemini_manifest.json").exists()
+    assert (day_q / "layout_ref.png").exists()
+    assert (day_q / "palette_ref.jpg").exists()
+    assert (day_q / "bundle.json").exists()
+
+
+def test_watchtower_enforces_daily_image_quota_power_guard_and_publishes(tmp_path: Path):
+    queue_root = tmp_path / "queue"
+    history_path = tmp_path / "published_history.json"
+    state_path = tmp_path / "watchtower_state.json"
+
+    prepare_daily_bundle(
+        target_date_str="2026-12-04",
+        queue_root=queue_root,
+        schedule_path=Path("config/linkedin_schedule.yaml"),
+        curriculum_path=Path("config/curriculum.yaml"),
+        brand_profile_path=Path("config/brand_profile.md"),
+        voice_path=Path("config/voice.md"),
+        brand_config_path=Path("config/brand.yaml"),
+        history_path=history_path,
+        trends=_sample_trends(),
+        layout_ref_path=Path("carousels/postgres-connection-pooling/refs/layout_ref_4x5.png"),
+        palette_ref_path=Path("carousels/postgres-connection-pooling/refs/palette_ref.jpg"),
+        offline=True,
+    )
+
+    backend = _make_stub_image_backend()
+
+    # Low battery on DC power skips without touching quota or publishing.
+    paused = run_watchtower_once(
+        queue_root=queue_root,
+        history_path=history_path,
+        state_path=state_path,
+        target_date_str="2026-12-04",
+        image_backend=backend,
+        verify_links=False,
+        dry_run=True,
+        ac_only=True,
+        power_status=PowerStatus(ac_online=False, battery_percent=18),
+    )
+    assert paused.action == "paused_battery"
+    assert backend.calls == 0
+
+    # Quota exceeded (> max_daily_images) aborts safely before image generation.
+    state_path.write_text(
+        json.dumps({"2026-12-04": {"images_generated": 7}}),
+        encoding="utf-8",
+    )
+    with pytest.raises(WatchtowerQuotaError):
+        run_watchtower_once(
+            queue_root=queue_root,
+            history_path=history_path,
+            state_path=state_path,
+            target_date_str="2026-12-04",
+            image_backend=backend,
+            verify_links=False,
+            dry_run=True,
+            max_daily_images=7,
+            power_status=PowerStatus(ac_online=True, battery_percent=100),
+        )
+
+    # Fresh daily budget + AC power -> generates image, passes QA, publishes via REST, locks ledger!
+    state_path.write_text("{}", encoding="utf-8")
+    with respx.mock(assert_all_called=True) as mock_http:
+        mock_http.get("https://api.linkedin.com/v2/userinfo").mock(
+            return_value=httpx.Response(200, json={"sub": "member42"})
+        )
+        mock_http.post("https://api.linkedin.com/rest/images?action=initializeUpload").mock(
+            return_value=httpx.Response(
+                200,
+                json={"value": {"uploadUrl": "https://upload.linkedin.example/img", "image": "urn:li:image:wt1"}},
+            )
+        )
+        mock_http.put("https://upload.linkedin.example/img").mock(return_value=httpx.Response(201))
+        mock_http.get("https://api.linkedin.com/rest/images/urn%3Ali%3Aimage%3Awt1").mock(
+            return_value=httpx.Response(200, json={"status": "AVAILABLE"})
+        )
+        mock_http.post("https://api.linkedin.com/rest/posts").mock(
+            return_value=httpx.Response(201, headers={"x-restli-id": "urn:li:ugcPost:wtpost1"})
+        )
+        mock_http.post(
+            "https://api.linkedin.com/rest/socialActions/urn%3Ali%3AugcPost%3Awtpost1/comments"
+        ).mock(return_value=httpx.Response(201, json={"id": "wtcomment1"}))
+
+        res = run_watchtower_once(
+            queue_root=queue_root,
+            history_path=history_path,
+            state_path=state_path,
+            target_date_str="2026-12-04",
+            image_backend=backend,
+            linkedin_access_token="wt-token",
+            verify_links=False,
+            dry_run=False,
+            max_daily_images=7,
+            power_status=PowerStatus(ac_online=True, battery_percent=100),
+        )
+    assert res.action == "published"
+    assert res.post_urn == "urn:li:ugcPost:wtpost1"
+    assert backend.calls == 1
+    assert json.loads(state_path.read_text(encoding="utf-8"))["2026-12-04"]["images_generated"] == 1
+    updated_bundle = DailyPrepBundle.model_validate_json((queue_root / "2026-12-04" / "bundle.json").read_text(encoding="utf-8"))
+    assert updated_bundle.status == "published"
+
+
+def test_build_windows_schtasks_commands_and_cli_watchtower_dry_run(tmp_path: Path):
+    cmds = build_windows_schtasks_commands(
+        repo_dir=tmp_path,
+        uv_bin="uv",
+        times=("08:45", "09:05"),
+    )
+    assert len(cmds) == 2
+    assert "schtasks" in cmds[0][0].lower()
+    assert "08:45" in cmds[0]
+    assert "09:05" in cmds[1]
+
+    runner = CliRunner()
+    q_dir = tmp_path / "queue"
+    h_path = tmp_path / "history.json"
+    s_path = tmp_path / "state.json"
+
+    res1 = runner.invoke(
+        app,
+        [
+            "prepare-bundle",
+            "--date",
+            "2026-12-04",
+            "--offline",
+            "--queue-root",
+            str(q_dir),
+            "--history-path",
+            str(h_path),
+        ],
+    )
+    assert res1.exit_code == 0, res1.output
+
+    res2 = runner.invoke(
+        app,
+        [
+            "watchtower-run",
+            "--date",
+            "2026-12-04",
+            "--once",
+            "--dry-run",
+            "--offline",
+            "--allow-on-battery",
+            "--no-git-pull",
+            "--queue-root",
+            str(q_dir),
+            "--history-path",
+            str(h_path),
+            "--state-path",
+            str(s_path),
+        ],
+    )
+    assert res2.exit_code == 0, res2.output
+    assert (q_dir / "2026-12-04" / "rendered" / "slide_01.png").exists()

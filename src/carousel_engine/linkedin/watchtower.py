@@ -337,6 +337,9 @@ def prepare_daily_bundle(
             out_dir=day_q / "refs",
             backend=analyzer,
         )
+        if refs.layout_ref_path.exists() and refs.layout_ref_path.resolve() != local_layout.resolve():
+            shutil.copy2(refs.layout_ref_path, local_layout)
+            refs = refs.model_copy(update={"layout_ref_path": local_layout})
 
     copy_backend = GeminiLinkedInCopyBackend(api_key=gemini_key, model=text_model) if (gemini_key and not offline) else None
     draft = generate_linkedin_post(

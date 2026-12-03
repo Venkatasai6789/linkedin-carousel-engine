@@ -39,6 +39,7 @@ class GeminiDesignAnalyzer:
     def analyze_image(self, image_bytes: bytes, mime_type: str, prompt: str) -> str:
         from google.genai import types
 
+        cfg = types.GenerateContentConfig(response_mime_type="application/json")
         response = generate_with_model_fallback(
             self._client,
             (self._model, "gemini-3.8-flash", "gemini-2.5-flash"),
@@ -46,6 +47,7 @@ class GeminiDesignAnalyzer:
                 types.Part.from_bytes(data=image_bytes, mime_type=mime_type),
                 prompt,
             ],
+            config=cfg,
             error_cls=DesignExtractionError,
         )
         return response.text or ""
@@ -283,6 +285,40 @@ def _build_design_analysis_prompt(pin_id: str) -> str:
     )
 
 
+def _normalize_vision_payload(parsed: dict, img_w: int, img_h: int) -> dict:
+    """Normalize Vision bounding boxes (0..1000 or pixel coords -> 0..1) and string zone values."""
+    box = parsed.get("primary_card_box")
+    if isinstance(box, dict):
+        x0 = float(box.get("x_min", 0.0))
+        y0 = float(box.get("y_min", 0.0))
+        x1 = float(box.get("x_max", 1.0))
+        y1 = float(box.get("y_max", 1.0))
+        if max(x0, y0, x1, y1) > 1.0:
+            if max(x0, x1) <= img_w and max(y0, y1) <= img_h:
+                sx, sy = float(max(1, img_w)), float(max(1, img_h))
+            else:
+                sx = sy = 1000.0
+            x0, y0, x1, y1 = x0 / sx, y0 / sy, x1 / sx, y1 / sy
+        x0 = max(0.0, min(0.95, x0))
+        y0 = max(0.0, min(0.95, y0))
+        x1 = max(x0 + 0.04, min(1.0, x1))
+        y1 = max(y0 + 0.04, min(1.0, y1))
+        parsed["primary_card_box"] = {
+            "x_min": round(x0, 4),
+            "y_min": round(y0, 4),
+            "x_max": round(x1, 4),
+            "y_max": round(y1, 4),
+        }
+
+    zones = parsed.get("spatial_zones")
+    if isinstance(zones, dict):
+        parsed["spatial_zones"] = {
+            str(k): (v if isinstance(v, str) else json.dumps(v))
+            for k, v in zones.items()
+        }
+    return parsed
+
+
 def isolate_and_analyze_layout(
     pin: PinAsset,
     out_dir: Path,
@@ -298,6 +334,9 @@ def isolate_and_analyze_layout(
     mime = "image/jpeg" if ext in {"jpg", "jpeg"} else f"image/{ext or 'png'}"
     raw_bytes = pin.local_path.read_bytes()
 
+    with Image.open(pin.local_path) as dim_img:
+        img_w, img_h = dim_img.size
+
     raw_output = backend.analyze_image(raw_bytes, mime, _build_design_analysis_prompt(pin.pin_id))
     cleaned = _strip_code_fences(raw_output)
     try:
@@ -305,8 +344,9 @@ def isolate_and_analyze_layout(
         if not isinstance(parsed, dict):
             raise DesignExtractionError("Vision layout analysis JSON must be an object")
         parsed["source_pin_id"] = pin.pin_id
+        parsed = _normalize_vision_payload(parsed, img_w=img_w, img_h=img_h)
         analysis = VisualDesignAnalysis.model_validate(parsed)
-    except (json.JSONDecodeError, ValidationError) as exc:
+    except (json.JSONDecodeError, ValidationError, TypeError, ValueError) as exc:
         raise DesignExtractionError(f"Invalid VisualDesignAnalysis JSON: {exc}") from exc
 
     with Image.open(pin.local_path) as raw_img:

@@ -116,6 +116,7 @@ class GeminiPromptEngineerBackend:
     ) -> str:
         from google.genai import types
 
+        cfg = types.GenerateContentConfig(response_mime_type="application/json")
         resp = generate_with_model_fallback(
             self._client,
             (self._model, "gemini-3.8-flash", "gemini-2.5-flash"),
@@ -124,6 +125,7 @@ class GeminiPromptEngineerBackend:
                 types.Part.from_bytes(data=palette_image_bytes, mime_type="image/png"),
                 prompt,
             ],
+            config=cfg,
             error_cls=PromptEngineeringError,
         )
         return resp.text or ""

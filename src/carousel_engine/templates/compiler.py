@@ -65,7 +65,11 @@ DECK_TEMPLATE_SOURCE = """<!DOCTYPE html>
       {% else %}
         <span></span>
       {% endif %}
-      <span class="slide-counter">{{ "%02d" % slide.index }} / {{ "%02d" % total_slides }}</span>
+      {% if not single_visual %}
+        <span class="slide-counter">{{ "%02d" % slide.index }} / {{ "%02d" % total_slides }}</span>
+      {% else %}
+        <span></span>
+      {% endif %}
     </header>
 
     <main class="slide-content {% if slide.kind.value == 'cover' and blueprint.artwork_slot == 'right_split' %}split-layout{% endif %}">
@@ -134,6 +138,8 @@ DECK_TEMPLATE_SOURCE = """<!DOCTYPE html>
             <span class="progress-dot {% if i == slide.index %}active{% endif %}"></span>
           {% endfor %}
         </div>
+      {% elif single_visual %}
+        <span class="swipe-pill">Brief &darr;</span>
       {% elif slide.kind.value == 'cover' %}
         <span class="swipe-pill">Swipe &rarr;</span>
       {% else %}
@@ -208,6 +214,7 @@ def render_deck_html(
     deck: CarouselDeck,
     palette: PaletteSpec,
     brand: BrandConfig,
+    single_visual: bool = False,
 ) -> str:
     blueprint = LayoutBlueprint.model_validate_json(
         (template_dir / "blueprint.json").read_text(encoding="utf-8")
@@ -220,8 +227,9 @@ def render_deck_html(
     template = env.get_template("deck.html.j2")
 
     initials = "".join(part[0].upper() for part in brand.author_name.split()[:2]) or "DB"
+    selected_slides = deck.slides[:1] if single_visual else deck.slides
     enriched_slides: list[dict[str, Any]] = []
-    for s in deck.slides:
+    for s in selected_slides:
         item = s.model_dump()
         item["kind"] = s.kind
         item["code_html"] = (
@@ -235,11 +243,12 @@ def render_deck_html(
     return template.render(
         deck=deck,
         slides=enriched_slides,
-        total_slides=len(deck.slides),
+        total_slides=len(selected_slides),
         palette=palette,
         blueprint=blueprint,
         brand=brand,
         author_initials=initials,
+        single_visual=single_visual,
         css_text=Markup(css_text),
     )
 

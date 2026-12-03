@@ -198,3 +198,69 @@ def test_cli_linkedin_autopost_aborts_on_duplicate_ist_date_and_publishes_on_new
     saved = json.loads(history_path.read_text(encoding="utf-8"))
     assert [r["date_ist"] for r in saved] == ["2026-12-07", "2026-12-09"]
     assert saved[1]["post_urn"] == "urn:li:share:new999"
+
+
+def test_cli_linkedin_autopost_fails_fast_without_gemini_on_live_and_records_partial_publish(
+    tmp_path: Path, monkeypatch
+):
+    history_path = tmp_path / "published_history.json"
+    trends_file = tmp_path / "trends.json"
+    trends_file.write_text(
+        json.dumps([t.model_dump(mode="json") for t in _sample_trends()]),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setenv("LINKEDIN_ACCESS_TOKEN", "live-test-token")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+    # Without --dry-run and --offline, missing GEMINI_API_KEY aborts before posting.
+    no_llm = runner.invoke(
+        app,
+        [
+            "linkedin-autopost",
+            "--date",
+            "2026-12-08",
+            "--trends-file",
+            str(trends_file),
+            "--history-path",
+            str(history_path),
+            "--out-dir",
+            str(tmp_path / "out"),
+        ],
+    )
+    assert no_llm.exit_code != 0
+    assert "GEMINI_API_KEY" in no_llm.output
+
+    # Partial publish (post succeeds, first comment fails) MUST still record post_urn to lock day.
+    with respx.mock(assert_all_called=True) as mock_http:
+        mock_http.get("https://api.linkedin.com/v2/userinfo").mock(
+            return_value=httpx.Response(200, json={"sub": "member42"})
+        )
+        mock_http.post("https://api.linkedin.com/rest/posts").mock(
+            return_value=httpx.Response(201, headers={"x-restli-id": "urn:li:share:partial555"})
+        )
+        mock_http.post(
+            "https://api.linkedin.com/rest/socialActions/urn%3Ali%3Ashare%3Apartial555/comments"
+        ).mock(return_value=httpx.Response(503, text="Comment service down"))
+
+        partial_res = runner.invoke(
+            app,
+            [
+                "linkedin-autopost",
+                "--date",
+                "2026-12-10",
+                "--offline",
+                "--skip-render",
+                "--trends-file",
+                str(trends_file),
+                "--history-path",
+                str(history_path),
+                "--out-dir",
+                str(tmp_path / "out"),
+            ],
+        )
+        assert partial_res.exit_code == 0, partial_res.output
+
+    saved = json.loads(history_path.read_text(encoding="utf-8"))
+    assert [r["post_urn"] for r in saved] == ["urn:li:share:partial555"]
+    assert saved[0]["comment_urn"] is None

@@ -8,6 +8,7 @@ from carousel_engine.linkedin.client import (
     LinkedInAPIError,
     LinkedInAuthError,
     LinkedInClient,
+    LinkedInPartialPublishError,
 )
 from carousel_engine.linkedin.oauth import (
     build_linkedin_auth_url,
@@ -189,3 +190,42 @@ def test_linkedin_client_raises_auth_error_on_401_and_403():
         client = LinkedInClient(access_token="valid-token", http_client=httpx.Client())
         with pytest.raises(LinkedInAPIError):
             client.get_member_urn()
+
+
+def test_linkedin_client_polls_document_status_and_reports_partial_publish_on_comment_failure(tmp_path: Path):
+    pdf_file = _make_pdf(tmp_path / "carousel.pdf", pages=2)
+    draft = _draft(pdf_path=pdf_file)
+
+    with respx.mock(assert_all_called=True) as mock_http:
+        mock_http.get("https://api.linkedin.com/v2/userinfo").mock(
+            return_value=httpx.Response(200, json={"sub": "member42"})
+        )
+        mock_http.post("https://api.linkedin.com/rest/documents?action=initializeUpload").mock(
+            return_value=httpx.Response(
+                200,
+                json={"value": {"uploadUrl": "https://upload.linkedin.example/put", "document": "urn:li:document:d1"}},
+            )
+        )
+        mock_http.put("https://upload.linkedin.example/put").mock(return_value=httpx.Response(201))
+        mock_http.get("https://api.linkedin.com/rest/documents/urn%3Ali%3Adocument%3Ad1").mock(
+            side_effect=[
+                httpx.Response(200, json={"status": "PROCESSING"}),
+                httpx.Response(200, json={"status": "AVAILABLE"}),
+            ]
+        )
+        mock_http.post("https://api.linkedin.com/rest/posts").mock(
+            return_value=httpx.Response(201, headers={"x-restli-id": "urn:li:share:live1"})
+        )
+        mock_http.post("https://api.linkedin.com/rest/socialActions/urn%3Ali%3Ashare%3Alive1/comments").mock(
+            return_value=httpx.Response(500, text="Comment service unavailable")
+        )
+
+        client = LinkedInClient(
+            access_token="valid-token",
+            http_client=httpx.Client(),
+            poll_media_status=True,
+            poll_interval_seconds=0.0,
+        )
+        with pytest.raises(LinkedInPartialPublishError) as exc_info:
+            client.publish_bundle(draft, dry_run=False)
+        assert exc_info.value.post_urn == "urn:li:share:live1"

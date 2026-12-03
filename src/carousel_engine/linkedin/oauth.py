@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import secrets
+import time
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import httpx
@@ -60,11 +61,13 @@ def exchange_linkedin_code(
             headers={"Content-Type": "application/x-www-form-urlencoded"},
         )
         if resp.status_code >= 400:
-            raise LinkedInOAuthError(f"LinkedIn token exchange failed ({resp.status_code}): {resp.text}")
+            raise LinkedInOAuthError(f"LinkedIn token exchange failed ({resp.status_code}): {resp.text[:250]}")
         payload = resp.json()
         if "access_token" not in payload:
             raise LinkedInOAuthError("LinkedIn token response omitted access_token")
         return payload
+    except httpx.HTTPError as exc:
+        raise LinkedInOAuthError(f"LinkedIn token request network error: {type(exc).__name__}") from exc
     finally:
         if close_client:
             client.close()
@@ -76,7 +79,7 @@ def capture_linkedin_callback(
     timeout_seconds: int = 180,
 ) -> str:
     """Listen locally on 127.0.0.1:<port>/callback for the LinkedIn OAuth code."""
-    captured: dict[str, str | None] = {"code": None, "state": None, "error": None}
+    captured: dict[str, str | None] = {"code": None, "state": None, "error": None, "done": None}
 
     class _CallbackHandler(BaseHTTPRequestHandler):
         def do_GET(self) -> None:
@@ -89,6 +92,7 @@ def capture_linkedin_callback(
             captured["code"] = (params.get("code") or [None])[0]
             captured["state"] = (params.get("state") or [None])[0]
             captured["error"] = (params.get("error_description") or params.get("error") or [None])[0]
+            captured["done"] = "1"
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
@@ -102,18 +106,23 @@ def capture_linkedin_callback(
             return
 
     server = HTTPServer(("127.0.0.1", port), _CallbackHandler)
-    server.timeout = timeout_seconds
+    deadline = time.monotonic() + timeout_seconds
     try:
-        server.handle_request()
+        while not captured["done"] and time.monotonic() < deadline:
+            remaining = max(0.5, deadline - time.monotonic())
+            server.timeout = min(5.0, remaining)
+            server.handle_request()
     finally:
         server.server_close()
 
-    if captured["error"]:
-        raise LinkedInOAuthError(f"LinkedIn OAuth denied: {captured['error']}")
-    if not captured["code"]:
-        raise LinkedInOAuthError("Timed out or did not receive an authorization code on localhost callback")
+    if not captured["done"]:
+        raise LinkedInOAuthError("Timed out waiting for LinkedIn OAuth callback on localhost")
     if expected_state is not None:
         got_state = captured["state"] or ""
         if not hmac.compare_digest(got_state, expected_state):
             raise LinkedInOAuthError("LinkedIn OAuth callback state mismatch")
+    if captured["error"]:
+        raise LinkedInOAuthError(f"LinkedIn OAuth denied: {captured['error']}")
+    if not captured["code"]:
+        raise LinkedInOAuthError("Did not receive an authorization code on localhost callback")
     return captured["code"]

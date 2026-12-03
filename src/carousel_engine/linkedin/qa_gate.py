@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+
 from PIL import Image, UnidentifiedImageError
 import httpx
 
@@ -13,10 +14,11 @@ from carousel_engine.models import (
     DaySlotKind,
     LinkedInPostDraft,
     PublishRecord,
+    URL_RE,
+    extract_clean_urls,
 )
 from carousel_engine.trends.vetter import verify_primary_url
 
-URL_RE = re.compile(r"https?://[^\s)\]>\"']+")
 _PDF_PAGE_OBJ_RE = re.compile(rb"/Type\s*/Page(?!s)\b")
 _PDF_PAGES_COUNT_RE = re.compile(rb"/Count\s+(\d+)")
 _ENGAGEMENT_BAIT_PATTERNS = (
@@ -63,10 +65,12 @@ def record_published_post(history_path: Path, record: PublishRecord) -> list[Pub
 
 
 def _count_pdf_pages(pdf_path: Path) -> int:
-    """Inspect a PDF binary header and estimate page count strictly without guessing."""
+    """Inspect a PDF binary header/trailer and count pages reliably without third-party PDF libs."""
     raw = pdf_path.read_bytes()
     if not raw.startswith(b"%PDF-") or len(raw) < 128:
         raise PublishGateError(f"Invalid or corrupt PDF artifact at {pdf_path}")
+    if b"%%EOF" not in raw[-2048:]:
+        raise PublishGateError(f"Truncated PDF artifact (missing %%EOF) at {pdf_path}")
 
     leaf_matches = len(_PDF_PAGE_OBJ_RE.findall(raw))
     count_matches = [int(m) for m in _PDF_PAGES_COUNT_RE.findall(raw)]
@@ -118,6 +122,13 @@ def verify_publish_readiness(
     if len(body_stripped) < 80 or len(body_stripped) > 3000:
         raise PublishGateError(f"QA failed: post_body length {len(body_stripped)} outside [80, 3000] chars.")
 
+    missing_tags = [tag for tag in draft.hashtags if tag.lower() not in body_stripped.lower()]
+    commentary_total = len(body_stripped) + (2 + len(" ".join(missing_tags)) if missing_tags else 0)
+    if commentary_total > 3000:
+        raise PublishGateError(
+            f"QA failed: combined post_body + hashtags length {commentary_total} exceeds LinkedIn 3000-char limit."
+        )
+
     first_line = body_stripped.splitlines()[0].strip()
     if len(first_line) > 145 or len(draft.hook_line.strip()) > 145:
         raise PublishGateError("QA failed: opening hook exceeds 145-character LinkedIn mobile cutoff.")
@@ -133,7 +144,7 @@ def verify_publish_readiness(
         raise PublishGateError("QA failed: source_urls must be cited inside first_comment (FACTS discipline).")
 
     if verify_links:
-        urls_to_check = list(dict.fromkeys([*draft.source_urls, *URL_RE.findall(draft.first_comment)]))
+        urls_to_check = list(dict.fromkeys([*draft.source_urls, *extract_clean_urls(draft.first_comment)]))
         client = http_client or httpx.Client(
             timeout=12.0,
             headers={"User-Agent": "carousel-engine/1.0 (+https://github.com/)"},

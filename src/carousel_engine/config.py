@@ -1,9 +1,19 @@
 """Configuration loaders and WCAG contrast verification."""
 
 from pathlib import Path
+import re
 import yaml
 
 from carousel_engine.models import BrandConfig, PaletteSpec, PillarId, Polarity
+
+CODE_FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", flags=re.DOTALL | re.IGNORECASE)
+
+
+def strip_code_fences(raw: str) -> str:
+    """Extract inner payload from optional Markdown ```json ... ``` fences."""
+    text = (raw or "").strip()
+    match = CODE_FENCE_RE.search(text)
+    return match.group(1).strip() if match else text
 
 MIN_WCAG_AA_CONTRAST = 4.5
 LIGHT_CODE_THEMES = {"github-light", "catppuccin-latte", "friendly", "default"}

@@ -193,3 +193,40 @@ def test_classify_domain_and_pillar_routes_cybersec_ai_fullstack_and_swe():
     assert (d2, p2) == (TrendDomain.AI_TOOLS, PillarId.AI_ENGINEERING)
     d3, p3 = classify_domain_and_pillar("React Server Components streaming hydration performance")
     assert (d3, p3) == (TrendDomain.FULL_STACK, PillarId.FRONTEND)
+    # Boundary regression: "open-source" must NOT trigger "rce" -> cybersecurity
+    d4, p4 = classify_domain_and_pillar("New open-source Postgres migration tool with clean API")
+    assert (d4, p4) == (TrendDomain.FULL_STACK, PillarId.BACKEND)
+
+
+@respx.mock
+def test_cisa_kev_sorts_by_newest_date_added_and_timing_drops_stale():
+    respx.get("https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "vulnerabilities": [
+                    {
+                        "cveID": "CVE-2026-8888",
+                        "vendorProject": "Acme",
+                        "product": "Gateway",
+                        "vulnerabilityName": "Recent Gateway Auth Bypass",
+                        "shortDescription": "Actively exploited in edge gateways.",
+                        "dateAdded": "2026-12-03",
+                    },
+                    {
+                        "cveID": "CVE-2021-1111",
+                        "vendorProject": "OldVendor",
+                        "product": "Legacy",
+                        "vulnerabilityName": "Old 2021 Vulnerability",
+                        "shortDescription": "Old advisory.",
+                        "dateAdded": "2021-11-03",
+                    },
+                ]
+            },
+        )
+    )
+    items = fetch_cisa_kev_trends(httpx.Client(), limit=2)
+    assert [i.trend_id for i in items] == ["cisa_CVE-2026-8888", "cisa_CVE-2021-1111"]
+
+    vetted = vet_and_rank_trends(items, verify_links=False, max_age_days=30)
+    assert [v.trend_id for v in vetted] == ["cisa_CVE-2026-8888"]

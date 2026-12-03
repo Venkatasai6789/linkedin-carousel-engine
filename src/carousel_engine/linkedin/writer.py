@@ -7,15 +7,17 @@ from typing import Protocol
 
 from pydantic import ValidationError
 
+from carousel_engine.config import strip_code_fences
 from carousel_engine.linkedin.planner import DailyPlannedSlot
 from carousel_engine.models import (
-    DaySlotKind,
     ExperimentalFormat,
     LinkedInPostDraft,
     TrendDomain,
+    URL_RE,
+    extract_clean_urls,
 )
 
-URL_RE = re.compile(r"https?://[^\s)\]>\"']+")
+_MARKDOWN_LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", re.IGNORECASE)
 
 _DOMAIN_HASHTAGS: dict[TrendDomain, list[str]] = {
     TrendDomain.AI_TOOLS: ["#AIEngineering", "#SoftwareEngineering", "#DeveloperTools"],
@@ -49,31 +51,37 @@ class GeminiLinkedInCopyBackend:
         self._model = model
 
     def generate_post_json(self, prompt: str) -> str:
-        resp = self._client.models.generate_content(model=self._model, contents=prompt)
+        from google.genai import types
+
+        cfg = types.GenerateContentConfig(response_mime_type="application/json")
+        resp = self._client.models.generate_content(
+            model=self._model,
+            contents=prompt,
+            config=cfg,
+        )
         text = (resp.text or "").strip()
         if not text:
             raise LinkedInCopyError("Gemini copywriter returned an empty response")
         return text
 
 
-def _strip_code_fences(raw: str) -> str:
-    text = raw.strip()
-    match = re.search(r"```(?:json)?\s*(.*?)\s*```", text, flags=re.DOTALL | re.IGNORECASE)
-    return match.group(1).strip() if match else text
-
-
 def _sanitize_body_urls(raw_body: str) -> tuple[str, list[str]]:
-    """Strip all external URLs out of post copy while keeping clean prose."""
-    found = URL_RE.findall(raw_body)
+    """Strip all external URLs out of post copy cleanly (including Markdown links)."""
+    found = extract_clean_urls(raw_body)
     cleaned_lines: list[str] = []
     for line in raw_body.splitlines():
-        scrubbed = URL_RE.sub("", line)
-        scrubbed = re.sub(r"\b(?:read|see|check|source|link)\s*(?:the\s+\w+\s*)?(?:at|here)?\s*[:\-]?\s*$", "", scrubbed, flags=re.IGNORECASE)
+        scrubbed = _MARKDOWN_LINK_RE.sub(r"\1", line)
+        scrubbed = URL_RE.sub("", scrubbed)
+        scrubbed = re.sub(
+            r"\b(?:read|see|check|source|link)\s*(?:the\s+\w+\s*)?(?:at|here)?\s*[:\-]?\s*$",
+            "",
+            scrubbed,
+            flags=re.IGNORECASE,
+        )
         scrubbed = re.sub(r"\s{2,}", " ", scrubbed).strip()
         scrubbed = re.sub(r"\s+([,.;!?])", r"\1", scrubbed)
         cleaned_lines.append(scrubbed)
 
-    # Collapse runs of multiple blank lines into clean single blank separators.
     normalized_lines: list[str] = []
     prev_blank = False
     for line in cleaned_lines:
@@ -86,19 +94,26 @@ def _sanitize_body_urls(raw_body: str) -> tuple[str, list[str]]:
     return "\n".join(normalized_lines).strip(), found
 
 
-def _clamp_hook(line: str, limit: int = 140) -> str:
-    clean = " ".join(line.strip().split())
+def _clamp_hook(line: str, fallback: str = "Production Engineering Note", limit: int = 140) -> str:
+    clean = " ".join((line or "").strip().split())
+    if len(clean) < 8:
+        clean = " ".join(f"{clean} — {fallback}".strip(" —").split())
+    if len(clean) < 8:
+        clean = "Practical engineering breakdown for builders."
     if len(clean) <= limit:
         return clean
-    truncated = clean[: limit - 3].rsplit(" ", 1)[0].rstrip(" ,;:-")
-    return f"{truncated}..."
+    head = clean[: limit - 3]
+    word_cut = head.rsplit(" ", 1)[0].rstrip(" ,;:-")
+    chosen = word_cut if len(word_cut) >= 8 else head.rstrip(" ,;:-")
+    return f"{chosen}..."
 
 
-def _normalize_hashtags(raw_tags: list[str], domain: TrendDomain) -> list[str]:
+def _normalize_hashtags(raw_tags: object, domain: TrendDomain) -> list[str]:
+    tag_candidates = raw_tags if isinstance(raw_tags, list) else []
     cleaned: list[str] = []
     seen: set[str] = set()
-    for tag in [*raw_tags, *_DOMAIN_HASHTAGS.get(domain, ["#SoftwareEngineering"])]:
-        token = tag.strip().lstrip("#")
+    for tag in [*tag_candidates, *_DOMAIN_HASHTAGS.get(domain, ["#SoftwareEngineering"])]:
+        token = str(tag).strip().lstrip("#")
         token = re.sub(r"[^A-Za-z0-9_]", "", token)
         if not token:
             continue
@@ -158,16 +173,23 @@ def _build_prompt(planned: DailyPlannedSlot, brand_profile: str, voice_guide: st
         "4. ZERO URLs (no http:// or https://) anywhere inside post_body.\n"
         "5. Put primary reference URL(s) in first_comment.\n"
         "6. Use 3-4 clean hashtags.\n"
-        "7. Return strictly valid JSON with keys: hook_line, post_body, first_comment, hashtags.\n"
+        "7. Return strictly valid JSON object with keys: hook_line, post_body, first_comment, hashtags.\n"
     )
 
 
 def _offline_copy(planned: DailyPlannedSlot) -> dict:
     if planned.trend is not None:
-        hook = _clamp_hook(planned.trend.title, 138)
-        summary = planned.trend.summary.strip() or (
-            f"Teams building across {planned.domain.value.replace('_', ' ')} are watching how this changes real production defaults."
-        )
+        hook = _clamp_hook(planned.trend.title, fallback=planned.topic, limit=138)
+        raw_summary = planned.trend.summary.strip()
+        summary_in_hook = raw_summary and raw_summary.lower() in hook.lower()
+        if not raw_summary or summary_in_hook:
+            domain_label = planned.domain.value.replace("_", " ")
+            summary = (
+                f"Published on {planned.trend.source.replace('_', ' ')}: engineers shipping across "
+                f"{domain_label} workflows are paying close attention to what this shifts in day-to-day stacks."
+            )
+        else:
+            summary = raw_summary
         takeaway = (
             "Why this reaches beyond one niche:\n"
             "- Reliability, latency, and security boundaries now intersect in everyday web services.\n"
@@ -178,7 +200,7 @@ def _offline_copy(planned: DailyPlannedSlot) -> dict:
         comment = f"Primary source from {planned.trend.source}: {planned.trend.url}"
     else:
         raw_hook = (planned.curriculum_topic or {}).get("hook") or f"Most teams hit scaling limits earlier on {planned.topic}."
-        hook = _clamp_hook(str(raw_hook), 138)
+        hook = _clamp_hook(str(raw_hook), fallback=planned.topic, limit=138)
         lead = f"{planned.topic} decides whether traffic spikes stay boring or page everyone on call."
         checklist = (
             "What separates resilient production setups from fragile ones:\n"
@@ -225,23 +247,28 @@ def generate_linkedin_post(
         prompt = _build_prompt(planned, brand_profile, voice_guide)
         raw = backend.generate_post_json(prompt)
         try:
-            payload = json.loads(_strip_code_fences(raw))
+            payload = json.loads(strip_code_fences(raw))
         except json.JSONDecodeError as exc:
             raise LinkedInCopyError(f"Failed to parse LinkedIn copy JSON: {exc}") from exc
+        if not isinstance(payload, dict):
+            raise LinkedInCopyError("LinkedIn copy JSON payload must be a JSON object")
 
     raw_body = str(payload.get("post_body", "")).strip()
-    cleaned_body, leaked_urls = _sanitize_body_urls(raw_body)
+    cleaned_body, leaked_body_urls = _sanitize_body_urls(raw_body)
     if not cleaned_body:
         raise LinkedInCopyError("Generated LinkedIn post_body is empty after sanitization")
 
     lines = cleaned_body.splitlines()
-    lines[0] = _clamp_hook(lines[0], limit=140)
+    lines[0] = _clamp_hook(lines[0], fallback=planned.topic, limit=140)
     normalized_body = "\n".join(lines).strip()
 
-    hook_line = _clamp_hook(str(payload.get("hook_line") or lines[0]), limit=140)
-    merged_urls = list(dict.fromkeys([*planned.source_urls, *leaked_urls]))
+    raw_hook = str(payload.get("hook_line") or lines[0])
+    sanitized_hook, leaked_hook_urls = _sanitize_body_urls(raw_hook)
+    hook_line = _clamp_hook(sanitized_hook or lines[0], fallback=planned.topic, limit=140)
+
+    merged_urls = list(dict.fromkeys([*planned.source_urls, *leaked_body_urls, *leaked_hook_urls]))
     first_comment = _ensure_first_comment(str(payload.get("first_comment", "")), merged_urls)
-    hashtags = _normalize_hashtags(list(payload.get("hashtags") or []), planned.domain)
+    hashtags = _normalize_hashtags(payload.get("hashtags"), planned.domain)
 
     try:
         return LinkedInPostDraft(

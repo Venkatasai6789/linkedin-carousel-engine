@@ -236,7 +236,19 @@ class FluxCarouselJob(BaseModel):
         return self
 
 
-URL_RE = re.compile(r"https?://\S+", re.IGNORECASE)
+URL_RE = re.compile(r"https?://[^\s)\]>\"']+", re.IGNORECASE)
+
+
+def extract_clean_urls(text: str) -> list[str]:
+    """Extract normalized HTTP(S) URLs from text, stripping trailing prose punctuation."""
+    urls: list[str] = []
+    seen: set[str] = set()
+    for match in URL_RE.findall(text or ""):
+        cleaned = match.rstrip(".,;!?:'\")]} ")
+        if cleaned.lower().startswith(("http://", "https://")) and cleaned not in seen:
+            seen.add(cleaned)
+            urls.append(cleaned)
+    return urls
 
 
 class DaySlotKind(StrEnum):

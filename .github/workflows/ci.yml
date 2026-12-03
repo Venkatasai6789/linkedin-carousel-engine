@@ -30,4 +30,4 @@ jobs:
         run: uv run pytest -v
 
       - name: Verify offline end-to-end autopost dry run
-        run: uv run carousel-engine linkedin-autopost --dry-run --offline --date 2026-12-08 --out-dir output/ci_dry_run --history-path data/published_history.json
+        run: uv run carousel-engine linkedin-autopost --dry-run --offline --date 2026-12-08 --out-dir output/ci_dry_run --history-path output/ci_dry_run/published_history.json

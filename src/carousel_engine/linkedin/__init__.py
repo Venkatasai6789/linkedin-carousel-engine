@@ -4,6 +4,7 @@ from carousel_engine.linkedin.client import (
     LinkedInAPIError,
     LinkedInAuthError,
     LinkedInClient,
+    LinkedInPartialPublishError,
 )
 from carousel_engine.linkedin.oauth import (
     LinkedInOAuthError,
@@ -36,6 +37,7 @@ __all__ = [
     "LinkedInCopyBackend",
     "LinkedInCopyError",
     "LinkedInOAuthError",
+    "LinkedInPartialPublishError",
     "PublishGateError",
     "build_linkedin_auth_url",
     "build_weekly_plan",

@@ -16,6 +16,16 @@ from carousel_engine.models import (
     WeeklyScheduleSlot,
 )
 
+_WEEKDAY_NAMES = (
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+)
+
 
 def ist_zone() -> tzinfo:
     """Return Asia/Kolkata timezone with fixed +05:30 fallback on minimal Windows images."""
@@ -76,7 +86,9 @@ def _pick_trend(
     eligible = [
         t
         for t in trends
-        if t.safety_passed and t.url not in used_urls and t.title.strip().lower() not in used_topics
+        if t.safety_passed
+        and t.url.rstrip("/") not in used_urls
+        and t.title.strip().lower() not in used_topics
     ]
     if not eligible:
         return None
@@ -115,6 +127,51 @@ def _sunday_experimental_format(slot: WeeklyScheduleSlot, target_date: date) -> 
     return rotation[(iso_year * 53 + iso_week) % len(rotation)]
 
 
+def _slot_from_curriculum(
+    date_str: str,
+    slot: WeeklyScheduleSlot,
+    chosen_topic: dict,
+    exp_format: ExperimentalFormat | None = None,
+) -> DailyPlannedSlot:
+    ref = str(chosen_topic.get("reference_source", "")).strip()
+    return DailyPlannedSlot(
+        date_ist=date_str,
+        slot=slot,
+        topic=str(chosen_topic["topic"]),
+        pillar=PillarId(chosen_topic["pillar"]),
+        domain=TrendDomain(chosen_topic["domain"]),
+        curriculum_topic=chosen_topic,
+        experimental_format=exp_format,
+        source_urls=[ref] if ref else [],
+    )
+
+
+def _resolve_trend_or_curriculum(
+    date_str: str,
+    target_date: date,
+    slot: WeeklyScheduleSlot,
+    trends: list[TrendCandidate],
+    curriculum: list[dict],
+    blocked_urls: set[str],
+    blocked_topics: set[str],
+    exp_format: ExperimentalFormat | None = None,
+) -> DailyPlannedSlot:
+    chosen = _pick_trend(trends, slot.preferred_domains, blocked_urls, blocked_topics)
+    if chosen is not None:
+        return DailyPlannedSlot(
+            date_ist=date_str,
+            slot=slot,
+            topic=chosen.title,
+            pillar=chosen.pillar,
+            domain=chosen.domain,
+            trend=chosen,
+            experimental_format=exp_format,
+            source_urls=[chosen.url],
+        )
+    fallback = _pick_curriculum_topic(curriculum, slot.preferred_domains, blocked_topics, target_date)
+    return _slot_from_curriculum(date_str, slot, fallback, exp_format=exp_format)
+
+
 def resolve_day_slot(
     target_date: date,
     schedule_path: Path,
@@ -127,74 +184,30 @@ def resolve_day_slot(
     slots = load_schedule(schedule_path)
     curriculum = load_curriculum(curriculum_path)
 
-    weekday_name = target_date.strftime("%A").lower()
+    weekday_name = _WEEKDAY_NAMES[target_date.weekday()]
     slot = slots[weekday_name]
-    blocked_urls = set(used_urls or set())
+    blocked_urls = {u.rstrip("/") for u in (used_urls or set()) if u.strip()}
     blocked_topics = {item.strip().lower() for item in (used_topics or set()) if item.strip()}
     date_str = target_date.isoformat()
 
-    if slot.slot_kind == DaySlotKind.RICH_TREND:
-        chosen = _pick_trend(trends, slot.preferred_domains, blocked_urls, blocked_topics)
-        if chosen is not None:
-            return DailyPlannedSlot(
-                date_ist=date_str,
-                slot=slot,
-                topic=chosen.title,
-                pillar=chosen.pillar,
-                domain=chosen.domain,
-                trend=chosen,
-                source_urls=[chosen.url],
-            )
-        fallback = _pick_curriculum_topic(curriculum, slot.preferred_domains, blocked_topics, target_date)
-        ref = str(fallback.get("reference_source", "")).strip()
-        return DailyPlannedSlot(
-            date_ist=date_str,
-            slot=slot,
-            topic=str(fallback["topic"]),
-            pillar=PillarId(fallback["pillar"]),
-            domain=TrendDomain(fallback["domain"]),
-            curriculum_topic=fallback,
-            source_urls=[ref] if ref else [],
-        )
-
     if slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL:
         chosen_topic = _pick_curriculum_topic(curriculum, slot.preferred_domains, blocked_topics, target_date)
-        ref = str(chosen_topic.get("reference_source", "")).strip()
-        return DailyPlannedSlot(
-            date_ist=date_str,
-            slot=slot,
-            topic=str(chosen_topic["topic"]),
-            pillar=PillarId(chosen_topic["pillar"]),
-            domain=TrendDomain(chosen_topic["domain"]),
-            curriculum_topic=chosen_topic,
-            source_urls=[ref] if ref else [],
-        )
+        return _slot_from_curriculum(date_str, slot, chosen_topic)
 
-    exp_format = _sunday_experimental_format(slot, target_date)
-    chosen_trend = _pick_trend(trends, slot.preferred_domains, blocked_urls, blocked_topics)
-    if chosen_trend is not None:
-        return DailyPlannedSlot(
-            date_ist=date_str,
-            slot=slot,
-            topic=chosen_trend.title,
-            pillar=chosen_trend.pillar,
-            domain=chosen_trend.domain,
-            trend=chosen_trend,
-            experimental_format=exp_format,
-            source_urls=[chosen_trend.url],
-        )
-
-    fallback = _pick_curriculum_topic(curriculum, slot.preferred_domains, blocked_topics, target_date)
-    ref = str(fallback.get("reference_source", "")).strip()
-    return DailyPlannedSlot(
-        date_ist=date_str,
+    exp_format = (
+        _sunday_experimental_format(slot, target_date)
+        if slot.slot_kind == DaySlotKind.EXPERIMENTAL
+        else None
+    )
+    return _resolve_trend_or_curriculum(
+        date_str=date_str,
+        target_date=target_date,
         slot=slot,
-        topic=str(fallback["topic"]),
-        pillar=PillarId(fallback["pillar"]),
-        domain=TrendDomain(fallback["domain"]),
-        curriculum_topic=fallback,
-        experimental_format=exp_format,
-        source_urls=[ref] if ref else [],
+        trends=trends,
+        curriculum=curriculum,
+        blocked_urls=blocked_urls,
+        blocked_topics=blocked_topics,
+        exp_format=exp_format,
     )
 
 
@@ -207,7 +220,7 @@ def build_weekly_plan(
     used_topics: set[str] | None = None,
 ) -> list[DailyPlannedSlot]:
     """Generate a 7-day non-repeating content plan starting at `start_date`."""
-    tracked_urls = set(used_urls or set())
+    tracked_urls = {u.rstrip("/") for u in (used_urls or set()) if u.strip()}
     tracked_topics = {item.strip().lower() for item in (used_topics or set()) if item.strip()}
     plan: list[DailyPlannedSlot] = []
 
@@ -223,8 +236,8 @@ def build_weekly_plan(
         )
         plan.append(planned)
         tracked_topics.add(planned.topic.strip().lower())
-        tracked_urls.update(planned.source_urls)
+        tracked_urls.update(u.rstrip("/") for u in planned.source_urls)
         if planned.trend is not None:
-            tracked_urls.add(planned.trend.url)
+            tracked_urls.add(planned.trend.url.rstrip("/"))
 
     return plan

@@ -5,7 +5,8 @@ from __future__ import annotations
 import mimetypes
 import os
 from pathlib import Path
-from urllib.parse import quote
+import time
+from urllib.parse import quote, urlparse
 
 import httpx
 
@@ -23,6 +24,20 @@ class LinkedInAuthError(LinkedInAPIError):
     """Raised when LinkedIn rejects credentials or scopes (HTTP 401/403)."""
 
 
+class LinkedInPartialPublishError(LinkedInAPIError):
+    """Raised when the main post succeeded live on LinkedIn, but attaching the first comment failed."""
+
+    def __init__(self, post_urn: str, asset_urn: str | None, message: str) -> None:
+        super().__init__(message)
+        self.post_urn = post_urn
+        self.asset_urn = asset_urn
+
+
+def _redact_url(url: str) -> str:
+    parsed = urlparse(url)
+    return f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
+
+
 class LinkedInClient:
     """Thin typed wrapper over LinkedIn's versioned REST API (/rest/* and /v2/userinfo)."""
 
@@ -32,6 +47,9 @@ class LinkedInClient:
         author_urn: str | None = None,
         api_version: str = DEFAULT_LINKEDIN_API_VERSION,
         http_client: httpx.Client | None = None,
+        poll_media_status: bool = False,
+        poll_interval_seconds: float = 2.0,
+        max_poll_attempts: int = 8,
     ) -> None:
         if not access_token.strip():
             raise LinkedInAuthError("LINKEDIN_ACCESS_TOKEN is empty or unset")
@@ -40,6 +58,9 @@ class LinkedInClient:
         self.api_version = api_version
         self._owns_client = http_client is None
         self._client = http_client or httpx.Client(timeout=30.0)
+        self.poll_media_status = poll_media_status
+        self.poll_interval_seconds = poll_interval_seconds
+        self.max_poll_attempts = max_poll_attempts
 
     def __enter__(self) -> "LinkedInClient":
         return self
@@ -72,13 +93,24 @@ class LinkedInClient:
                 f"LinkedIn API error during {action} (HTTP {resp.status_code}): {resp.text[:300]}"
             )
 
+    def _send(self, method: str, url: str, action: str, **kwargs) -> httpx.Response:
+        try:
+            resp = self._client.request(method, url, **kwargs)
+        except httpx.HTTPError as exc:
+            raise LinkedInAPIError(
+                f"Network error during {action} ({_redact_url(url)}): {type(exc).__name__}"
+            ) from exc
+        self._raise_for_status(resp, action)
+        return resp
+
     def get_member_urn(self) -> str:
         """Resolve `urn:li:person:<sub>` via OpenID /v2/userinfo."""
-        resp = self._client.get(
+        resp = self._send(
+            "GET",
             f"{LINKEDIN_API_BASE}/v2/userinfo",
+            "GET /v2/userinfo",
             headers={"Authorization": f"Bearer {self._access_token}"},
         )
-        self._raise_for_status(resp, "GET /v2/userinfo")
         data = resp.json()
         sub = str(data.get("sub", "")).strip()
         if not sub:
@@ -87,21 +119,42 @@ class LinkedInClient:
         self.author_urn = urn
         return urn
 
+    def _wait_for_media_available(self, resource_path: str, asset_urn: str) -> None:
+        encoded = quote(asset_urn, safe="")
+        url = f"{LINKEDIN_API_BASE}{resource_path}/{encoded}"
+        for attempt in range(self.max_poll_attempts):
+            resp = self._send(
+                "GET",
+                url,
+                f"GET {resource_path}/{{urn}}",
+                headers=self._headers(json_body=False),
+            )
+            status = str(resp.json().get("status", "")).upper()
+            if status == "AVAILABLE":
+                return
+            if status == "PROCESSING_FAILED":
+                raise LinkedInAPIError(f"LinkedIn rejected uploaded asset {asset_urn}: status=PROCESSING_FAILED")
+            if attempt + 1 < self.max_poll_attempts:
+                time.sleep(self.poll_interval_seconds)
+        raise LinkedInAPIError(f"Timed out waiting for LinkedIn asset processing: {asset_urn}")
+
     def _upload_media(
         self,
         init_path: str,
+        status_resource_path: str,
         owner_urn: str,
         file_path: Path,
         urn_field: str,
         default_mime: str,
     ) -> str:
-        """Initialize a LinkedIn media upload and PUT raw bytes to the pre-signed URL."""
-        init_resp = self._client.post(
+        """Initialize a LinkedIn media upload, PUT raw bytes, and optionally wait until AVAILABLE."""
+        init_resp = self._send(
+            "POST",
             f"{LINKEDIN_API_BASE}{init_path}",
+            f"POST {init_path}",
             headers=self._headers(json_body=True),
             json={"initializeUploadRequest": {"owner": owner_urn}},
         )
-        self._raise_for_status(init_resp, f"POST {init_path}")
         value = init_resp.json().get("value", {})
         upload_url = str(value.get("uploadUrl", "")).strip()
         asset_urn = str(value.get(urn_field, "")).strip()
@@ -111,18 +164,22 @@ class LinkedInClient:
         guessed_mime, _ = mimetypes.guess_type(file_path.name)
         mime_type = guessed_mime or default_mime
         raw_bytes = file_path.read_bytes()
-        put_resp = self._client.put(
+        self._send(
+            "PUT",
             upload_url,
+            f"PUT upload {urn_field}",
             content=raw_bytes,
             headers={"Content-Type": mime_type},
         )
-        self._raise_for_status(put_resp, f"PUT upload {urn_field}")
+        if self.poll_media_status:
+            self._wait_for_media_available(status_resource_path, asset_urn)
         return asset_urn
 
     def upload_document_pdf(self, owner_urn: str, pdf_path: Path) -> str:
         """Upload a carousel PDF via /rest/documents?action=initializeUpload."""
         return self._upload_media(
             init_path="/rest/documents?action=initializeUpload",
+            status_resource_path="/rest/documents",
             owner_urn=owner_urn,
             file_path=pdf_path,
             urn_field="document",
@@ -133,6 +190,7 @@ class LinkedInClient:
         """Upload a single visual PNG/JPEG via /rest/images?action=initializeUpload."""
         return self._upload_media(
             init_path="/rest/images?action=initializeUpload",
+            status_resource_path="/rest/images",
             owner_urn=owner_urn,
             file_path=image_path,
             urn_field="image",
@@ -169,12 +227,13 @@ class LinkedInClient:
                 media_block["title"] = draft.topic[:120]
             payload["content"] = {"media": media_block}
 
-        resp = self._client.post(
+        resp = self._send(
+            "POST",
             f"{LINKEDIN_API_BASE}/rest/posts",
+            "POST /rest/posts",
             headers=self._headers(json_body=True),
             json=payload,
         )
-        self._raise_for_status(resp, "POST /rest/posts")
         post_urn = resp.headers.get("x-restli-id") or resp.headers.get("X-RestLi-Id")
         if not post_urn and resp.content:
             post_urn = resp.json().get("id")
@@ -185,8 +244,10 @@ class LinkedInClient:
     def create_first_comment(self, author_urn: str, post_urn: str, comment_text: str) -> str:
         """Attach source URLs in the first comment so the main post stays link-free."""
         encoded_urn = quote(post_urn, safe="")
-        resp = self._client.post(
+        resp = self._send(
+            "POST",
             f"{LINKEDIN_API_BASE}/rest/socialActions/{encoded_urn}/comments",
+            "POST /rest/socialActions/{urn}/comments",
             headers=self._headers(json_body=True),
             json={
                 "actor": author_urn,
@@ -194,7 +255,6 @@ class LinkedInClient:
                 "message": {"text": comment_text},
             },
         )
-        self._raise_for_status(resp, "POST /rest/socialActions/{urn}/comments")
         comment_urn = resp.headers.get("x-restli-id") or resp.headers.get("X-RestLi-Id")
         if not comment_urn and resp.content:
             comment_urn = resp.json().get("id")
@@ -220,7 +280,14 @@ class LinkedInClient:
         post_urn = self.create_post(owner_urn, draft, asset_urn=asset_urn)
         comment_urn: str | None = None
         if draft.first_comment.strip():
-            comment_urn = self.create_first_comment(owner_urn, post_urn, draft.first_comment.strip()) or None
+            try:
+                comment_urn = self.create_first_comment(owner_urn, post_urn, draft.first_comment.strip()) or None
+            except LinkedInAPIError as exc:
+                raise LinkedInPartialPublishError(
+                    post_urn=post_urn,
+                    asset_urn=asset_urn,
+                    message=f"Main post {post_urn} is LIVE, but first_comment failed: {exc}",
+                ) from exc
 
         return PublishResult(
             published=True,

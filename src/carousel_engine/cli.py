@@ -12,7 +12,12 @@ from typing import Optional
 import typer
 
 from carousel_engine.config import load_brand_config, load_palettes, save_palettes, validate_palette_accessibility
-from carousel_engine.content.writer import GeminiTextBackend, classify_topic_pillar, generate_carousel_deck
+from carousel_engine.content.writer import (
+    DeckGenerationError,
+    GeminiTextBackend,
+    classify_topic_pillar,
+    generate_carousel_deck,
+)
 from carousel_engine.extraction.layout_extractor import (
     GeminiDesignAnalyzer,
     OfflineDesignAnalyzer,
@@ -61,6 +66,7 @@ from carousel_engine.linkedin import (
     LinkedInClient,
     LinkedInCopyError,
     LinkedInOAuthError,
+    LinkedInPartialPublishError,
     PublishGateError,
     build_linkedin_auth_url,
     build_weekly_plan,
@@ -73,7 +79,8 @@ from carousel_engine.linkedin import (
     today_ist,
     verify_publish_readiness,
 )
-from carousel_engine.trends.sources import fetch_all_trends
+from carousel_engine.linkedin.planner import _WEEKDAY_NAMES, load_schedule
+from carousel_engine.trends.sources import TrendScrapingError, fetch_all_trends
 from carousel_engine.trends.vetter import vet_and_rank_trends
 from carousel_engine.pinterest.client import PinterestClient, sync_local_inspirations
 from carousel_engine.pinterest.downloader import (
@@ -638,6 +645,22 @@ def _load_autopost_palette(palettes_path: Path, pillar: PillarId) -> PaletteSpec
     return _qa_test_palette(Polarity.DARK, "autopost_default")
 
 
+def _smart_headline(topic: str, max_len: int = 72) -> str:
+    clean = " ".join(topic.strip().split())
+    if len(clean) <= max_len:
+        return clean
+    head = clean[: max_len - 3]
+    cut = head.rsplit(" ", 1)[0].rstrip(" ,;:-")
+    return (cut if len(cut) >= 12 else head.rstrip(" ,;:-")) + "..."
+
+
+def _load_history_filters(history_path: Path) -> tuple[list[PublishRecord], set[str], set[str]]:
+    history = load_publish_history(history_path)
+    used_urls = {url.rstrip("/") for rec in history for url in rec.source_urls if url.strip()}
+    used_topics = {rec.topic for rec in history}
+    return history, used_urls, used_topics
+
+
 def _render_autopost_media(
     planned,
     draft: LinkedInPostDraft,
@@ -658,16 +681,18 @@ def _render_autopost_media(
         )
     )
 
+    is_carousel = planned.slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL
     template_dir: Path | None = None
-    registry_path = Path("templates/verified/registry.json")
-    if registry_path.exists():
-        for entry in load_verified_templates(registry_path):
-            matches_polarity = (
-                entry.verified_dark if palette.polarity == Polarity.DARK else entry.verified_light
-            )
-            if matches_polarity and entry.template_dir.exists():
-                template_dir = entry.template_dir
-                break
+    if is_carousel:
+        registry_path = Path("templates/verified/registry.json")
+        if registry_path.exists():
+            for entry in load_verified_templates(registry_path):
+                matches_polarity = (
+                    entry.verified_dark if palette.polarity == Polarity.DARK else entry.verified_light
+                )
+                if matches_polarity and entry.template_dir.exists():
+                    template_dir = entry.template_dir
+                    break
 
     if template_dir is None:
         blueprint = LayoutBlueprint(
@@ -693,29 +718,44 @@ def _render_autopost_media(
         offline=(text_backend is None),
     )
 
-    if planned.slot.slot_kind != DaySlotKind.KNOWLEDGE_CAROUSEL:
+    if not is_carousel:
         slides = list(deck.slides)
+        headline = _smart_headline(planned.topic, max_len=72)
+        card_body = draft.hook_line
+        if ":" in planned.topic:
+            prefix, rest = planned.topic.split(":", 1)
+            if 6 <= len(prefix.strip()) <= 56 and rest.strip():
+                headline = prefix.strip()
+                card_body = _smart_headline(rest.strip(), max_len=135)
         slides[0] = SlideContent(
             index=1,
             kind=SlideKind.COVER,
             badge=planned.slot.series_title.upper()[:20],
-            headline=planned.topic[:95],
-            body=draft.hook_line,
+            headline=headline,
+            body=card_body,
         )
         deck = deck.model_copy(update={"slides": slides})
 
-    html = render_deck_html(template_dir=template_dir, deck=deck, palette=palette, brand=brand)
+    single_visual = not is_carousel
+    html = render_deck_html(
+        template_dir=template_dir,
+        deck=deck,
+        palette=palette,
+        brand=brand,
+        single_visual=single_visual,
+    )
+    expected_count = 1 if single_visual else len(deck.slides)
     qa_report = run_visual_qa(
         html=html,
         template_id=template_dir.name,
         polarity=palette.polarity,
-        expected_slides=len(deck.slides),
+        expected_slides=expected_count,
     )
     if not qa_report.passed:
         raise PublishGateError(f"Playwright Visual QA failed: {'; '.join(qa_report.issues)}")
 
     rendered = render_carousel(html=html, out_dir=day_dir / "rendered")
-    if planned.slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL:
+    if is_carousel:
         return draft.model_copy(update={"pdf_path": rendered.pdf_path})
     return draft.model_copy(update={"image_path": rendered.slide_paths[0]})
 
@@ -728,11 +768,15 @@ def scrape_trends_cmd(
     offline: bool = typer.Option(False, help="Skip network scraping and emit empty vetted list"),
 ) -> None:
     """Scrape AI, software engineering, full-stack, and cybersecurity trends and vet through 3 gates."""
-    if offline:
-        vetted: list[TrendCandidate] = []
-    else:
-        raw = fetch_all_trends()
-        vetted = vet_and_rank_trends(raw, verify_links=verify_links)[:limit]
+    try:
+        if offline:
+            vetted: list[TrendCandidate] = []
+        else:
+            raw = fetch_all_trends()
+            vetted = vet_and_rank_trends(raw, verify_links=verify_links)[:limit]
+    except TrendScrapingError as exc:
+        typer.echo(f"Trend scraping failed: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
 
     out_file.parent.mkdir(parents=True, exist_ok=True)
     out_file.write_text(
@@ -754,9 +798,7 @@ def plan_week_cmd(
 ) -> None:
     """Build a 7-day 3-rich / 3-knowledge / 1-experimental LinkedIn editorial plan."""
     resolved_start = date.fromisoformat(start_date) if start_date else today_ist()
-    history = load_publish_history(history_path)
-    used_urls = {url for rec in history for url in rec.source_urls}
-    used_topics = {rec.topic for rec in history}
+    _, used_urls, used_topics = _load_history_filters(history_path)
 
     if trends_file is not None and trends_file.exists():
         raw_items = json.loads(trends_file.read_text(encoding="utf-8"))
@@ -764,7 +806,11 @@ def plan_week_cmd(
     elif offline:
         trends = []
     else:
-        trends = vet_and_rank_trends(fetch_all_trends(), seen_urls=used_urls, verify_links=True)
+        try:
+            trends = vet_and_rank_trends(fetch_all_trends(), seen_urls=used_urls, verify_links=True)
+        except TrendScrapingError as exc:
+            typer.echo(f"Trend scraping failed during plan-week: {exc}", err=True)
+            raise typer.Exit(code=1) from exc
 
     plan = build_weekly_plan(
         start_date=resolved_start,
@@ -821,7 +867,12 @@ def linkedin_auth_cmd(
         typer.echo(f"LinkedIn OAuth failed: {exc}", err=True)
         raise typer.Exit(code=1) from exc
 
+    token_out.parent.mkdir(parents=True, exist_ok=True)
     token_out.write_text(json.dumps(token_payload, indent=2), encoding="utf-8")
+    try:
+        os.chmod(token_out, 0o600)
+    except OSError:
+        pass
     typer.echo(
         f"Saved OAuth token payload -> {token_out} (expires_in={token_payload.get('expires_in', 'unknown')}s). "
         "Copy `access_token` into GitHub Secrets as LINKEDIN_ACCESS_TOKEN."
@@ -848,13 +899,8 @@ def linkedin_autopost_cmd(
     """Execute daily fail-safe LinkedIn auto-post pipeline (Scrape -> Plan -> Copy -> QA -> Publish -> First Comment)."""
     target_date = date.fromisoformat(date_str) if date_str else today_ist()
     date_ist = target_date.isoformat()
-    day_dir = out_dir / date_ist
-    day_dir.mkdir(parents=True, exist_ok=True)
 
-    history = load_publish_history(history_path)
-    used_urls = {url for rec in history for url in rec.source_urls}
-    used_topics = {rec.topic for rec in history}
-
+    history, used_urls, used_topics = _load_history_filters(history_path)
     if not force and any(rec.date_ist == date_ist for rec in history):
         typer.echo(
             f"Aborted: IST date {date_ist} already recorded in {history_path}. Pass --force to override.",
@@ -862,13 +908,36 @@ def linkedin_autopost_cmd(
         )
         raise typer.Exit(code=1)
 
+    token = os.environ.get("LINKEDIN_ACCESS_TOKEN", "").strip()
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not dry_run and not token:
+        typer.echo("LINKEDIN_ACCESS_TOKEN is required for live publishing (or pass --dry-run).", err=True)
+        raise typer.Exit(code=1)
+    if not dry_run and not offline and not gemini_key:
+        typer.echo(
+            "GEMINI_API_KEY is required for live LinkedIn copy/carousel generation "
+            "(pass --dry-run or --offline for deterministic preview).",
+            err=True,
+        )
+        raise typer.Exit(code=1)
+
+    day_dir = out_dir / date_ist
+    day_dir.mkdir(parents=True, exist_ok=True)
+
+    schedule_slots = load_schedule(schedule)
+    today_slot = schedule_slots[_WEEKDAY_NAMES[target_date.weekday()]]
+
     if trends_file is not None and trends_file.exists():
         raw_items = json.loads(trends_file.read_text(encoding="utf-8"))
         trends = [TrendCandidate.model_validate(item) for item in raw_items]
-    elif offline:
+    elif offline or today_slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL:
         trends = []
     else:
-        trends = vet_and_rank_trends(fetch_all_trends(), seen_urls=used_urls, verify_links=True)
+        try:
+            trends = vet_and_rank_trends(fetch_all_trends(), seen_urls=used_urls, verify_links=True)
+        except TrendScrapingError as exc:
+            typer.echo(f"Trend scraping failed for {date_ist}: {exc}", err=True)
+            raise typer.Exit(code=1) from exc
 
     planned = resolve_day_slot(
         target_date=target_date,
@@ -879,7 +948,6 @@ def linkedin_autopost_cmd(
         used_topics=used_topics,
     )
 
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     use_offline_copy = offline or not gemini_key
     copy_backend = (
         GeminiLinkedInCopyBackend(
@@ -917,7 +985,7 @@ def linkedin_autopost_cmd(
             verify_links=not offline,
             force=force,
         )
-    except (LinkedInCopyError, DuplicateDayPublishError, PublishGateError) as exc:
+    except (LinkedInCopyError, DeckGenerationError, DuplicateDayPublishError, PublishGateError) as exc:
         typer.echo(f"Pre-publish gate aborted for {date_ist}: {exc}", err=True)
         raise typer.Exit(code=1) from exc
 
@@ -927,14 +995,25 @@ def linkedin_autopost_cmd(
         )
         return
 
-    token = os.environ.get("LINKEDIN_ACCESS_TOKEN", "").strip()
-    if not token:
-        typer.echo("LINKEDIN_ACCESS_TOKEN is required for live publishing (or pass --dry-run).", err=True)
-        raise typer.Exit(code=1)
-
     try:
-        with LinkedInClient(access_token=token) as client:
+        with LinkedInClient(access_token=token, poll_media_status=True) as client:
             result = client.publish_bundle(draft, dry_run=False)
+    except LinkedInPartialPublishError as exc:
+        # Main post is LIVE on LinkedIn; lock the date immediately so retries never double-post.
+        record_published_post(
+            history_path,
+            PublishRecord(
+                date_ist=date_ist,
+                slot_kind=draft.slot_kind,
+                topic=draft.topic,
+                post_urn=exc.post_urn,
+                comment_urn=None,
+                source_urls=draft.source_urls,
+                published_at_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            ),
+        )
+        typer.echo(f"WARNING: {exc} (ledger recorded to prevent duplicate posts)", err=True)
+        return
     except (LinkedInAuthError, LinkedInAPIError) as exc:
         typer.echo(f"LinkedIn publish failed for {date_ist}: {exc}", err=True)
         raise typer.Exit(code=1) from exc

@@ -143,3 +143,40 @@ def test_generate_linkedin_post_strips_body_links_from_llm_output():
     )
     assert "https://" not in draft.post_body
     assert "https://nvd.nist.gov/vuln/detail/CVE-2026-9999" in draft.first_comment
+
+
+def test_generate_linkedin_post_handles_uppercase_urls_markdown_and_short_first_word():
+    import json
+
+    class _WeirdUrlBackend:
+        def generate_post_json(self, prompt: str) -> str:
+            return json.dumps(
+                {
+                    "hook_line": "Read [advisory](HTTPS://nvd.nist.gov/vuln/detail/CVE-2026-7777.) now.",
+                    "post_body": (
+                        "A "
+                        + ("x" * 150)
+                        + "\n\nVisit HTTPS://nvd.nist.gov/vuln/detail/CVE-2026-7777. before updating dependencies today for safety."
+                        + "\n\nHow do you gate critical patches?"
+                    ),
+                    "first_comment": "",
+                    "hashtags": ["#Security", "#AppSec"],
+                }
+            )
+
+    slot = resolve_day_slot(
+        date(2026, 12, 9),
+        Path("config/linkedin_schedule.yaml"),
+        Path("config/curriculum.yaml"),
+        _sample_trends(),
+    )
+    draft = generate_linkedin_post(
+        slot,
+        brand_profile_path=Path("config/brand_profile.md"),
+        voice_path=Path("config/voice.md"),
+        backend=_WeirdUrlBackend(),
+    )
+    assert "https://" not in draft.post_body.lower()
+    assert "https://" not in draft.hook_line.lower()
+    assert 8 <= len(draft.hook_line) <= 145
+    assert "HTTPS://nvd.nist.gov/vuln/detail/CVE-2026-7777" in draft.first_comment

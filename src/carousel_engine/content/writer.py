@@ -6,6 +6,7 @@ from typing import Protocol
 
 from pydantic import ValidationError
 
+from carousel_engine.config import strip_code_fences
 from carousel_engine.models import CarouselDeck, PillarId, SlideContent, SlideKind
 
 
@@ -18,13 +19,21 @@ class TextLLMBackend(Protocol):
 
 
 class GeminiTextBackend:
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash") -> None:
+    def __init__(self, api_key: str, model: str = "gemini-4-hydrogen") -> None:
         from google import genai
+
         self._client = genai.Client(api_key=api_key)
         self._model = model
 
     def generate_text(self, prompt: str) -> str:
-        resp = self._client.models.generate_content(model=self._model, contents=prompt)
+        from google.genai import types
+
+        cfg = types.GenerateContentConfig(response_mime_type="application/json")
+        resp = self._client.models.generate_content(
+            model=self._model,
+            contents=prompt,
+            config=cfg,
+        )
         return resp.text or ""
 
 
@@ -61,12 +70,6 @@ def classify_topic_pillar(topic: str) -> PillarId:
                 scores[pillar] += 2 if " " in term else 1
     best_pillar = max(scores, key=lambda p: scores[p])
     return best_pillar if scores[best_pillar] > 0 else PillarId.ENGINEERING_CRAFT
-
-
-def _strip_code_fences(raw: str) -> str:
-    text = raw.strip()
-    match = re.search(r"```(?:json)?\s*(.*?)\s*```", text, flags=re.DOTALL | re.IGNORECASE)
-    return match.group(1).strip() if match else text
 
 
 def _offline_deck(topic: str, pillar: PillarId) -> CarouselDeck:
@@ -137,8 +140,13 @@ def _build_deck_prompt(topic: str, pillar: PillarId) -> str:
         "Constraints:\n"
         "- Short punchy copy so nothing overflows 1080x1350 slides: headline <= 56 chars, body <= 155 chars.\n"
         "- Include Slide 1 (cover), Slide 2 (body), Slide 3 (code, <= 6 lines), Slide 4 (comparison), Slide 5 (body), Slide 6 (cta).\n"
-        "- Caption must have a hook <180 chars before the first line break, 3 concise bullets, and 1 question.\n"
-        "Return ONLY valid JSON matching CarouselDeck schema."
+        "- Caption must have a hook <140 chars before the first line break, 3 concise bullets, 1 question, and ZERO URLs.\n"
+        "Return ONLY valid JSON matching this exact shape:\n"
+        '{"topic": str, "pillar": "'
+        + pillar.value
+        + '", "caption": str, "slides": ['
+        '{"index": 1..6, "kind": "cover|body|code|comparison|cta", "badge": str, "headline": str, "body": str, '
+        '"code_snippet": str|null, "code_language": str|null, "comparison_left": str|null, "comparison_right": str|null}]}\n'
     )
 
 
@@ -153,7 +161,7 @@ def generate_carousel_deck(
         return _offline_deck(topic, resolved_pillar)
 
     raw = backend.generate_text(_build_deck_prompt(topic, resolved_pillar))
-    cleaned = _strip_code_fences(raw)
+    cleaned = strip_code_fences(raw)
     try:
         data = json.loads(cleaned)
         if not isinstance(data, dict):

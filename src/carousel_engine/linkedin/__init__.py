@@ -1,6 +1,24 @@
 """LinkedIn weekly planning, broad-reach copywriting, QA gate, and REST publishing."""
 
+from carousel_engine.linkedin.client import (
+    LinkedInAPIError,
+    LinkedInAuthError,
+    LinkedInClient,
+)
+from carousel_engine.linkedin.oauth import (
+    LinkedInOAuthError,
+    build_linkedin_auth_url,
+    capture_linkedin_callback,
+    exchange_linkedin_code,
+)
 from carousel_engine.linkedin.planner import DailyPlannedSlot, build_weekly_plan, resolve_day_slot, today_ist
+from carousel_engine.linkedin.qa_gate import (
+    DuplicateDayPublishError,
+    PublishGateError,
+    load_publish_history,
+    record_published_post,
+    verify_publish_readiness,
+)
 from carousel_engine.linkedin.writer import (
     GeminiLinkedInCopyBackend,
     LinkedInCopyBackend,
@@ -10,11 +28,23 @@ from carousel_engine.linkedin.writer import (
 
 __all__ = [
     "DailyPlannedSlot",
+    "DuplicateDayPublishError",
     "GeminiLinkedInCopyBackend",
+    "LinkedInAPIError",
+    "LinkedInAuthError",
+    "LinkedInClient",
     "LinkedInCopyBackend",
     "LinkedInCopyError",
+    "LinkedInOAuthError",
+    "PublishGateError",
+    "build_linkedin_auth_url",
     "build_weekly_plan",
+    "capture_linkedin_callback",
+    "exchange_linkedin_code",
     "generate_linkedin_post",
+    "load_publish_history",
+    "record_published_post",
     "resolve_day_slot",
     "today_ist",
+    "verify_publish_readiness",
 ]

@@ -1,9 +1,11 @@
 """Typer CLI for Pinterest-driven carousel extraction, palette grounding, and rendering."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import hashlib
+import json
 import os
 from pathlib import Path
+import secrets
 import shutil
 from typing import Optional
 
@@ -36,17 +38,43 @@ from carousel_engine.generators.inference_sh import (
 from carousel_engine.models import (
     BrandConfig,
     CarouselDeck,
+    DaySlotKind,
     ExtractedReferences,
     FluxCarouselJob,
     LayoutBlueprint,
+    LinkedInPostDraft,
     PaletteSpec,
     PillarId,
     PinAsset,
     Polarity,
+    PublishRecord,
     SlideContent,
     SlideKind,
     TemplateEntry,
+    TrendCandidate,
 )
+from carousel_engine.linkedin import (
+    DuplicateDayPublishError,
+    GeminiLinkedInCopyBackend,
+    LinkedInAPIError,
+    LinkedInAuthError,
+    LinkedInClient,
+    LinkedInCopyError,
+    LinkedInOAuthError,
+    PublishGateError,
+    build_linkedin_auth_url,
+    build_weekly_plan,
+    capture_linkedin_callback,
+    exchange_linkedin_code,
+    generate_linkedin_post,
+    load_publish_history,
+    record_published_post,
+    resolve_day_slot,
+    today_ist,
+    verify_publish_readiness,
+)
+from carousel_engine.trends.sources import fetch_all_trends
+from carousel_engine.trends.vetter import vet_and_rank_trends
 from carousel_engine.pinterest.client import PinterestClient, sync_local_inspirations
 from carousel_engine.pinterest.downloader import (
     PinDownloadError,
@@ -598,6 +626,334 @@ def antigravity_automate_cmd(
         agy_bin = detect_antigravity_cli()
         typer.echo(f"{exc} (`agy` on PATH: {agy_bin or 'not installed'}). Manifest ready at {manifest_path}.", err=True)
         raise typer.Exit(code=1) from exc
+
+
+def _load_autopost_palette(palettes_path: Path, pillar: PillarId) -> PaletteSpec:
+    if palettes_path.exists():
+        palettes = load_palettes(palettes_path)
+        if pillar in palettes:
+            return palettes[pillar]
+        if palettes:
+            return next(iter(palettes.values()))
+    return _qa_test_palette(Polarity.DARK, "autopost_default")
+
+
+def _render_autopost_media(
+    planned,
+    draft: LinkedInPostDraft,
+    day_dir: Path,
+    brand_config_path: Path,
+    palettes_path: Path,
+    offline: bool,
+) -> LinkedInPostDraft:
+    palette = _load_autopost_palette(palettes_path, planned.pillar)
+    brand = (
+        load_brand_config(brand_config_path)
+        if brand_config_path.exists()
+        else BrandConfig(
+            author_name="Full-Stack Builder",
+            author_title="Full-Stack & Software Engineering",
+            linkedin_handle="@fullstack.notes",
+            cta_text="Save this breakdown & follow for daily architecture notes.",
+        )
+    )
+
+    template_dir: Path | None = None
+    registry_path = Path("templates/verified/registry.json")
+    if registry_path.exists():
+        for entry in load_verified_templates(registry_path):
+            matches_polarity = (
+                entry.verified_dark if palette.polarity == Polarity.DARK else entry.verified_light
+            )
+            if matches_polarity and entry.template_dir.exists():
+                template_dir = entry.template_dir
+                break
+
+    if template_dir is None:
+        blueprint = LayoutBlueprint(
+            template_id="tpl_autopost_navy",
+            archetype="navy_case_study",
+            source_pin_id=palette.source_pin_id,
+        )
+        template_dir = compile_blueprint_to_template(blueprint, day_dir / "_template")
+
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    text_backend = (
+        GeminiTextBackend(
+            api_key=gemini_key,
+            model=os.environ.get("GEMINI_TEXT_MODEL", "gemini-4-hydrogen"),
+        )
+        if (gemini_key and not offline)
+        else None
+    )
+    deck = generate_carousel_deck(
+        topic=planned.topic,
+        pillar=planned.pillar,
+        backend=text_backend,
+        offline=(text_backend is None),
+    )
+
+    if planned.slot.slot_kind != DaySlotKind.KNOWLEDGE_CAROUSEL:
+        slides = list(deck.slides)
+        slides[0] = SlideContent(
+            index=1,
+            kind=SlideKind.COVER,
+            badge=planned.slot.series_title.upper()[:20],
+            headline=planned.topic[:95],
+            body=draft.hook_line,
+        )
+        deck = deck.model_copy(update={"slides": slides})
+
+    html = render_deck_html(template_dir=template_dir, deck=deck, palette=palette, brand=brand)
+    qa_report = run_visual_qa(
+        html=html,
+        template_id=template_dir.name,
+        polarity=palette.polarity,
+        expected_slides=len(deck.slides),
+    )
+    if not qa_report.passed:
+        raise PublishGateError(f"Playwright Visual QA failed: {'; '.join(qa_report.issues)}")
+
+    rendered = render_carousel(html=html, out_dir=day_dir / "rendered")
+    if planned.slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL:
+        return draft.model_copy(update={"pdf_path": rendered.pdf_path})
+    return draft.model_copy(update={"image_path": rendered.slide_paths[0]})
+
+
+@app.command("scrape-trends")
+def scrape_trends_cmd(
+    out_file: Path = typer.Option(Path("output/trends_latest.json"), help="JSON output path for vetted trends"),
+    limit: int = typer.Option(25, min=1, max=100, help="Maximum vetted trends to keep"),
+    verify_links: bool = typer.Option(True, "--verify-links/--no-verify-links", help="Run live HTTP link verification"),
+    offline: bool = typer.Option(False, help="Skip network scraping and emit empty vetted list"),
+) -> None:
+    """Scrape AI, software engineering, full-stack, and cybersecurity trends and vet through 3 gates."""
+    if offline:
+        vetted: list[TrendCandidate] = []
+    else:
+        raw = fetch_all_trends()
+        vetted = vet_and_rank_trends(raw, verify_links=verify_links)[:limit]
+
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text(
+        json.dumps([item.model_dump(mode="json") for item in vetted], indent=2),
+        encoding="utf-8",
+    )
+    typer.echo(f"Vetted {len(vetted)} trends -> {out_file}")
+
+
+@app.command("plan-week")
+def plan_week_cmd(
+    start_date: Optional[str] = typer.Option(None, help="Start YYYY-MM-DD in Asia/Kolkata; defaults to today IST"),
+    trends_file: Optional[Path] = typer.Option(None, help="Optional pre-scraped trends JSON file"),
+    schedule: Path = typer.Option(Path("config/linkedin_schedule.yaml"), help="7-day cadence YAML"),
+    curriculum: Path = typer.Option(Path("config/curriculum.yaml"), help="Evergreen curriculum topics YAML"),
+    history_path: Path = typer.Option(Path("data/published_history.json"), help="Published ledger JSON to prevent repeats"),
+    out_file: Path = typer.Option(Path("output/weekly_plan.json"), help="Output path for the 7-day plan JSON"),
+    offline: bool = typer.Option(False, help="Skip network trend fetching when trends_file is absent"),
+) -> None:
+    """Build a 7-day 3-rich / 3-knowledge / 1-experimental LinkedIn editorial plan."""
+    resolved_start = date.fromisoformat(start_date) if start_date else today_ist()
+    history = load_publish_history(history_path)
+    used_urls = {url for rec in history for url in rec.source_urls}
+    used_topics = {rec.topic for rec in history}
+
+    if trends_file is not None and trends_file.exists():
+        raw_items = json.loads(trends_file.read_text(encoding="utf-8"))
+        trends = [TrendCandidate.model_validate(item) for item in raw_items]
+    elif offline:
+        trends = []
+    else:
+        trends = vet_and_rank_trends(fetch_all_trends(), seen_urls=used_urls, verify_links=True)
+
+    plan = build_weekly_plan(
+        start_date=resolved_start,
+        schedule_path=schedule,
+        curriculum_path=curriculum,
+        trends=trends,
+        used_urls=used_urls,
+        used_topics=used_topics,
+    )
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    out_file.write_text(
+        json.dumps([slot.model_dump(mode="json") for slot in plan], indent=2),
+        encoding="utf-8",
+    )
+    for item in plan:
+        typer.echo(f"{item.date_ist} ({item.slot.day_of_week[:3].upper()}) [{item.slot.slot_kind.value}] {item.topic}")
+    typer.echo(f"Saved 7-day plan -> {out_file}")
+
+
+@app.command("linkedin-auth")
+def linkedin_auth_cmd(
+    client_id: Optional[str] = typer.Option(None, envvar="LINKEDIN_CLIENT_ID", help="LinkedIn OAuth Client ID"),
+    client_secret: Optional[str] = typer.Option(None, envvar="LINKEDIN_CLIENT_SECRET", help="LinkedIn OAuth Client Secret"),
+    redirect_uri: str = typer.Option("http://127.0.0.1:8765/callback", help="Registered OAuth callback URI"),
+    port: int = typer.Option(8765, help="Localhost callback listener port"),
+    code: Optional[str] = typer.Option(None, help="Authorization code if pasting manually"),
+    listen: bool = typer.Option(True, help="Wait on local HTTP callback server for redirect"),
+    token_out: Path = typer.Option(Path("linkedin.token.json"), help="Gitignored file to save OAuth token JSON"),
+) -> None:
+    """Authenticate a LinkedIn developer app via OAuth 2.0 + OpenID Connect."""
+    if not client_id or not client_secret:
+        typer.echo("Set LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET before running linkedin-auth.", err=True)
+        raise typer.Exit(code=1)
+
+    state = secrets.token_urlsafe(16)
+    auth_url = build_linkedin_auth_url(client_id=client_id, redirect_uri=redirect_uri, state=state)
+    typer.echo(f"Open in browser to authorize LinkedIn (openid profile w_member_social):\n{auth_url}")
+
+    resolved_code = code
+    try:
+        if not resolved_code and listen:
+            typer.echo(f"Listening on http://127.0.0.1:{port}/callback ...")
+            resolved_code = capture_linkedin_callback(port=port, expected_state=state)
+        if not resolved_code:
+            resolved_code = typer.prompt("Paste LinkedIn authorization code")
+
+        token_payload = exchange_linkedin_code(
+            client_id=client_id,
+            client_secret=client_secret,
+            code=resolved_code.strip(),
+            redirect_uri=redirect_uri,
+        )
+    except LinkedInOAuthError as exc:
+        typer.echo(f"LinkedIn OAuth failed: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    token_out.write_text(json.dumps(token_payload, indent=2), encoding="utf-8")
+    typer.echo(
+        f"Saved OAuth token payload -> {token_out} (expires_in={token_payload.get('expires_in', 'unknown')}s). "
+        "Copy `access_token` into GitHub Secrets as LINKEDIN_ACCESS_TOKEN."
+    )
+
+
+@app.command("linkedin-autopost")
+def linkedin_autopost_cmd(
+    date_str: Optional[str] = typer.Option(None, "--date", help="Target date YYYY-MM-DD in Asia/Kolkata; defaults to today IST"),
+    dry_run: bool = typer.Option(False, help="Run scrape, copy, render, and FACTS/Visual QA without calling LinkedIn publish endpoints"),
+    offline: bool = typer.Option(False, help="Use offline copy/deck synthesis and skip network calls"),
+    force: bool = typer.Option(False, help="Allow overriding same-day Asia/Kolkata duplicate protection"),
+    skip_render: bool = typer.Option(False, help="Skip Playwright PDF/PNG slide rendering (text-only mode)"),
+    trends_file: Optional[Path] = typer.Option(None, help="Optional pre-scraped vetted trends JSON"),
+    schedule: Path = typer.Option(Path("config/linkedin_schedule.yaml"), help="7-day cadence config"),
+    curriculum: Path = typer.Option(Path("config/curriculum.yaml"), help="Evergreen curriculum YAML"),
+    brand_profile: Path = typer.Option(Path("config/brand_profile.md"), help="Brand profile markdown"),
+    voice_guide: Path = typer.Option(Path("config/voice.md"), help="Brand voice guide markdown"),
+    brand_config: Path = typer.Option(Path("config/brand.yaml"), help="Visual footer brand config YAML"),
+    palettes_path: Path = typer.Option(Path("config/topic_palettes.yaml"), help="WCAG topic palette YAML"),
+    history_path: Path = typer.Option(Path("data/published_history.json"), help="IST idempotency ledger JSON"),
+    out_dir: Path = typer.Option(Path("output/autopost"), help="Output directory for draft and rendered assets"),
+) -> None:
+    """Execute daily fail-safe LinkedIn auto-post pipeline (Scrape -> Plan -> Copy -> QA -> Publish -> First Comment)."""
+    target_date = date.fromisoformat(date_str) if date_str else today_ist()
+    date_ist = target_date.isoformat()
+    day_dir = out_dir / date_ist
+    day_dir.mkdir(parents=True, exist_ok=True)
+
+    history = load_publish_history(history_path)
+    used_urls = {url for rec in history for url in rec.source_urls}
+    used_topics = {rec.topic for rec in history}
+
+    if not force and any(rec.date_ist == date_ist for rec in history):
+        typer.echo(
+            f"Aborted: IST date {date_ist} already recorded in {history_path}. Pass --force to override.",
+            err=True,
+        )
+        raise typer.Exit(code=1)
+
+    if trends_file is not None and trends_file.exists():
+        raw_items = json.loads(trends_file.read_text(encoding="utf-8"))
+        trends = [TrendCandidate.model_validate(item) for item in raw_items]
+    elif offline:
+        trends = []
+    else:
+        trends = vet_and_rank_trends(fetch_all_trends(), seen_urls=used_urls, verify_links=True)
+
+    planned = resolve_day_slot(
+        target_date=target_date,
+        schedule_path=schedule,
+        curriculum_path=curriculum,
+        trends=trends,
+        used_urls=used_urls,
+        used_topics=used_topics,
+    )
+
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    use_offline_copy = offline or not gemini_key
+    copy_backend = (
+        GeminiLinkedInCopyBackend(
+            api_key=gemini_key,
+            model=os.environ.get("GEMINI_TEXT_MODEL", "gemini-4-hydrogen"),
+        )
+        if not use_offline_copy
+        else None
+    )
+
+    try:
+        draft = generate_linkedin_post(
+            planned=planned,
+            brand_profile_path=brand_profile,
+            voice_path=voice_guide,
+            backend=copy_backend,
+            offline=use_offline_copy,
+        )
+        if not skip_render:
+            draft = _render_autopost_media(
+                planned=planned,
+                draft=draft,
+                day_dir=day_dir,
+                brand_config_path=brand_config,
+                palettes_path=palettes_path,
+                offline=offline,
+            )
+
+        draft_path = day_dir / "draft.json"
+        draft_path.write_text(draft.model_dump_json(indent=2), encoding="utf-8")
+
+        verify_publish_readiness(
+            draft=draft,
+            history_path=history_path,
+            verify_links=not offline,
+            force=force,
+        )
+    except (LinkedInCopyError, DuplicateDayPublishError, PublishGateError) as exc:
+        typer.echo(f"Pre-publish gate aborted for {date_ist}: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    if dry_run:
+        typer.echo(
+            f"[DRY RUN] Passed QA for {date_ist} ({draft.slot_kind.value}): {draft.topic} -> {day_dir / 'draft.json'}"
+        )
+        return
+
+    token = os.environ.get("LINKEDIN_ACCESS_TOKEN", "").strip()
+    if not token:
+        typer.echo("LINKEDIN_ACCESS_TOKEN is required for live publishing (or pass --dry-run).", err=True)
+        raise typer.Exit(code=1)
+
+    try:
+        with LinkedInClient(access_token=token) as client:
+            result = client.publish_bundle(draft, dry_run=False)
+    except (LinkedInAuthError, LinkedInAPIError) as exc:
+        typer.echo(f"LinkedIn publish failed for {date_ist}: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    record_published_post(
+        history_path,
+        PublishRecord(
+            date_ist=date_ist,
+            slot_kind=draft.slot_kind,
+            topic=draft.topic,
+            post_urn=result.post_urn or "",
+            comment_urn=result.comment_urn,
+            source_urls=draft.source_urls,
+            published_at_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        ),
+    )
+    typer.echo(
+        f"Published {date_ist} ({draft.slot_kind.value}): post={result.post_urn} comment={result.comment_urn or 'none'}"
+    )
 
 
 if __name__ == "__main__":

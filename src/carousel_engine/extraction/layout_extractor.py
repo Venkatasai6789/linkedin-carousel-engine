@@ -65,7 +65,7 @@ class OfflineDesignAnalyzer:
         # Detect wide promo mockup banners (like 3x2 mockup on purple canvas) vs 3x3 square grid vs single card
         if aspect > 1.35:
             is_collage = True
-            box = {"x_min": 0.46, "y_min": 0.19, "x_max": 0.60, "y_max": 0.52}
+            box = {"x_min": 0.47, "y_min": 0.20, "x_max": 0.59, "y_max": 0.50}
             archetype = "soft_aura_minimal_card"
             typography = "Bold condensed geometric sans-serif title on clean frosted surface with tiny bottom handle"
             ui_elements = [
@@ -78,7 +78,7 @@ class OfflineDesignAnalyzer:
             illustration = "clean minimalist abstract accent without clutter"
         elif 0.72 <= aspect <= 0.85 and mean_lum < 120:
             is_collage = True
-            box = {"x_min": 0.34, "y_min": 0.33, "x_max": 0.66, "y_max": 0.66}
+            box = {"x_min": 0.35, "y_min": 0.35, "x_max": 0.65, "y_max": 0.61}
             archetype = "obsidian_editorial_grid"
             typography = "Oversized tight-tracked uppercase condensed sans headline with small pill CTA"
             ui_elements = [
@@ -138,12 +138,22 @@ class OfflineDesignAnalyzer:
 
 def extract_canny_edges(img: Image.Image) -> Image.Image:
     """Produce a crisp black-background white-edge structural map via Pillow."""
-    gray = img.convert("L")
-    blurred = gray.filter(ImageFilter.GaussianBlur(radius=1.0))
-    edges = blurred.filter(ImageFilter.FIND_EDGES)
-    boosted = ImageEnhance.Contrast(edges).enhance(2.8)
-    # Threshold faint texture noise while preserving sharp card, text, and UI borders
-    clean = boosted.point(lambda p: 255 if p > 55 else 0)
+    # Downscale briefly to normalize upscaled soft thumbnails before edge pass
+    gray = ImageOps.autocontrast(img.convert("L"))
+    norm = gray.resize((224, 280), Image.Resampling.BILINEAR)
+    edges = norm.filter(ImageFilter.FIND_EDGES)
+    boosted = ImageOps.autocontrast(edges)
+    # Keep top structural contours (headline blocks, cards, buttons) cleanly visible
+    hist = boosted.histogram()
+    total = sum(hist)
+    cutoff = 28
+    acc = 0
+    for val in range(255, -1, -1):
+        acc += hist[val]
+        if acc >= total * 0.12:
+            cutoff = max(18, val)
+            break
+    clean = boosted.point(lambda p: 255 if p >= cutoff else 0).resize(img.size, Image.Resampling.NEAREST)
     return clean.convert("RGB")
 
 

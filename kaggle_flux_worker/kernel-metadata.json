@@ -1,5 +1,5 @@
 {
-  "id": "your-kaggle-username/flux-carousel-generator",
+  "id": "pvenkatasaii07/flux-carousel-generator",
   "title": "FLUX Carousel Generator",
   "code_file": "run_flux_carousel.py",
   "language": "python",
@@ -7,7 +7,10 @@
   "is_private": true,
   "enable_gpu": true,
   "enable_internet": true,
-  "dataset_sources": [],
+  "machine_shape": "NvidiaTeslaT4",
+  "dataset_sources": [
+    "pvenkatasaii07/flux-carousel-inputs"
+  ],
   "competition_sources": [],
   "kernel_sources": []
 }

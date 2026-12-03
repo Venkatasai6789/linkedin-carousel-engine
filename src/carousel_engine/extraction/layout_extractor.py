@@ -223,13 +223,16 @@ def isolate_and_analyze_layout(
             max(int(round(box.y_max * h)), int(round(box.y_min * h)) + 8),
         )
         isolated = rgb.crop(crop_coords)
-        # Fit cleanly to 4:5 (896x1120) using LANCZOS (pad edges seamlessly if aspect varies slightly)
-        fitted = ImageOps.contain(isolated, target_size, method=Image.Resampling.LANCZOS)
-        edge_bg = isolated.resize((1, 1), Image.Resampling.BILINEAR).getpixel((0, 0))
-        canvas = Image.new("RGB", target_size, edge_bg)
-        ox = (target_size[0] - fitted.width) // 2
-        oy = (target_size[1] - fitted.height) // 2
-        canvas.paste(fitted, (ox, oy))
+        iso_aspect = isolated.width / max(1, isolated.height)
+        if abs(iso_aspect - (target_size[0] / target_size[1])) <= 0.35:
+            canvas = ImageOps.fit(isolated, target_size, method=Image.Resampling.LANCZOS)
+        else:
+            fitted = ImageOps.contain(isolated, target_size, method=Image.Resampling.LANCZOS)
+            edge_bg = isolated.resize((1, 1), Image.Resampling.BILINEAR).getpixel((0, 0))
+            canvas = Image.new("RGB", target_size, edge_bg)
+            ox = (target_size[0] - fitted.width) // 2
+            oy = (target_size[1] - fitted.height) // 2
+            canvas.paste(fitted, (ox, oy))
 
     ref_path = out_dir / "layout_ref_4x5.png"
     canny_path = out_dir / "layout_canny.png"

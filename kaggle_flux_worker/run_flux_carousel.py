@@ -21,6 +21,14 @@ def _find_local_model_dir() -> Path | None:
     return None
 
 
+def _find_work_dir() -> Path:
+    input_root = Path("/kaggle/input")
+    if input_root.exists():
+        for job_file in input_root.rglob("flux_job.json"):
+            return job_file.parent
+    return Path(".")
+
+
 def _export_pdf(slide_paths: list[Path], pdf_path: Path) -> None:
     images = [Image.open(p).convert("RGB") for p in slide_paths]
     if not images:
@@ -95,8 +103,7 @@ def main() -> None:
     print(f"Has Flux2KleinPipeline: {hasattr(diffusers, 'Flux2KleinPipeline')}", flush=True)
     print(f"Has FluxKontextPipeline: {hasattr(diffusers, 'FluxKontextPipeline')}", flush=True)
 
-    kaggle_input_dir = Path("/kaggle/input/flux-carousel-inputs")
-    default_work = kaggle_input_dir if kaggle_input_dir.exists() else Path(".")
+    default_work = _find_work_dir()
     default_out = Path("/kaggle/working/flux_slides") if Path("/kaggle/working").exists() else Path("flux_slides")
 
     parser = argparse.ArgumentParser(description="Run FLUX.2-klein multi-ref carousel on Kaggle GPU.")

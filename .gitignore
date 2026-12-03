@@ -6,4 +6,4 @@ output/
 .env
 *.token.json
 pins_index.json
-templates/
+/templates/

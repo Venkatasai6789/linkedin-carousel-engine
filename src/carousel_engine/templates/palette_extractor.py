@@ -1,0 +1,177 @@
+"""Deterministic pixel-quantization color palette extractor for Pinterest pins."""
+
+import colorsys
+from pathlib import Path
+
+from PIL import Image
+
+from carousel_engine.config import contrast_ratio, hex_to_rgb, relative_luminance
+from carousel_engine.models import PaletteSpec, PillarId, PinAsset, Polarity
+
+
+def _rgb_to_hex(rgb: tuple[int, int, int]) -> str:
+    r, g, b = (max(0, min(255, int(c))) for c in rgb)
+    return f"#{r:02X}{g:02X}{b:02X}"
+
+
+def _rgb_distance(a: tuple[int, int, int], b: tuple[int, int, int]) -> float:
+    return sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
+
+
+def _shift_rgb(rgb: tuple[int, int, int], delta: int) -> tuple[int, int, int]:
+    return tuple(max(0, min(255, c + delta)) for c in rgb)  # type: ignore[return-value]
+
+
+def _blend_rgb(a: tuple[int, int, int], b: tuple[int, int, int], t: float) -> tuple[int, int, int]:
+    return tuple(int(round(x * (1.0 - t) + y * t)) for x, y in zip(a, b))  # type: ignore[return-value]
+
+
+def _crop_uniform_outer_frame(img: Image.Image) -> Image.Image:
+    """Trim uniform outer browser/mockup margin when inner card contrasts strongly."""
+    w, h = img.size
+    if w < 100 or h < 100:
+        return img
+    border_px = max(4, int(min(w, h) * 0.04))
+    top_strip = list(img.crop((0, 0, w, border_px)).getdata())
+    avg_border = tuple(sum(p[i] for p in top_strip) // len(top_strip) for i in range(3))
+    border_var = sum(_rgb_distance(p, avg_border) for p in top_strip) / len(top_strip)
+
+    inset_x, inset_y = int(w * 0.12), int(h * 0.12)
+    center = img.crop((inset_x, inset_y, w - inset_x, h - inset_y))
+    center_px = list(center.resize((60, 60), Image.Resampling.NEAREST).getdata())
+    avg_center = tuple(sum(p[i] for p in center_px) // len(center_px) for i in range(3))
+
+    if border_var < 12.0 and _rgb_distance(avg_border, avg_center) > 45.0:
+        margin_x, margin_y = int(w * 0.09), int(h * 0.09)
+        return img.crop((margin_x, margin_y, w - margin_x, h - margin_y))
+    return img
+
+
+def _quantize_clusters(img: Image.Image, n_colors: int = 16) -> list[tuple[int, tuple[int, int, int]]]:
+    sample = img.convert("RGB")
+    sample.thumbnail((240, 240), Image.Resampling.NEAREST)
+    quantized = sample.quantize(colors=n_colors, method=Image.Quantize.MEDIANCUT)
+    palette_data = quantized.getpalette() or []
+    counts = quantized.getcolors() or []
+    clusters: list[tuple[int, tuple[int, int, int]]] = []
+    for count, idx in sorted(counts, reverse=True):
+        base = idx * 3
+        if base + 2 < len(palette_data):
+            rgb = (palette_data[base], palette_data[base + 1], palette_data[base + 2])
+            clusters.append((count, rgb))
+    return clusters
+
+
+def extract_palette_from_pin(
+    pin: PinAsset,
+    pillar: PillarId,
+    name: str | None = None,
+) -> PaletteSpec:
+    """Extract a WCAG-verified color palette directly from a Pinterest pin's pixels."""
+    if not pin.local_path.exists():
+        raise FileNotFoundError(f"Pin image not found: {pin.local_path}")
+
+    with Image.open(pin.local_path) as raw:
+        cropped = _crop_uniform_outer_frame(raw.convert("RGB"))
+        clusters = _quantize_clusters(cropped, n_colors=16)
+
+    if not clusters:
+        raise ValueError(f"Could not extract pixel clusters from {pin.local_path}")
+
+    total_pixels = sum(c for c, _ in clusters)
+    # Dominant canvas cluster: favor high coverage and lower saturation so small neon accents don't become canvas
+    canvas_rgb = max(
+        clusters,
+        key=lambda item: (item[0] / total_pixels) * (1.15 - 0.55 * colorsys.rgb_to_hsv(*(x / 255.0 for x in item[1]))[1]),
+    )[1]
+    bg_canvas = _rgb_to_hex(canvas_rgb)
+    polarity = Polarity.LIGHT if relative_luminance(bg_canvas) > 0.35 else Polarity.DARK
+
+    # Secondary surface / card cluster near the same polarity
+    surface_candidates = [
+        rgb
+        for count, rgb in clusters
+        if (count / total_pixels) >= 0.03
+        and 12.0 <= _rgb_distance(rgb, canvas_rgb) <= 95.0
+        and ((relative_luminance(_rgb_to_hex(rgb)) > 0.35) == (polarity == Polarity.LIGHT))
+    ]
+    if surface_candidates:
+        card_rgb = surface_candidates[0]
+        surface_rgb = _blend_rgb(canvas_rgb, card_rgb, 0.55)
+    else:
+        delta = -10 if polarity == Polarity.LIGHT else 12
+        surface_rgb = _shift_rgb(canvas_rgb, delta // 2)
+        card_rgb = (255, 255, 255) if polarity == Polarity.LIGHT and sum(canvas_rgb) < 730 else _shift_rgb(canvas_rgb, delta)
+
+    bg_surface = _rgb_to_hex(surface_rgb)
+    bg_card = _rgb_to_hex(card_rgb)
+
+    # Vibrant accent: highest saturation * contrast score among distinct pin clusters
+    def _accent_score(item: tuple[int, tuple[int, int, int]]) -> float:
+        count, rgb = item
+        if _rgb_distance(rgb, canvas_rgb) < 35.0:
+            return -1.0
+        h, s, v = colorsys.rgb_to_hsv(*(c / 255.0 for c in rgb))
+        hex_c = _rgb_to_hex(rgb)
+        cr = min(contrast_ratio(hex_c, bg_canvas), 9.0)
+        area_boost = (count / total_pixels) ** 0.25
+        return (s ** 1.35) * (0.4 + 0.6 * v) * cr * area_boost
+
+    best_accent_item = max(clusters, key=_accent_score)
+    if _accent_score(best_accent_item) <= 0.1:
+        # Monochrome pin fallback: pick cluster with strongest contrast to canvas
+        accent_rgb = max(
+            (rgb for _, rgb in clusters),
+            key=lambda rgb: contrast_ratio(_rgb_to_hex(rgb), bg_canvas),
+        )
+    else:
+        accent_rgb = best_accent_item[1]
+    accent = _rgb_to_hex(accent_rgb)
+
+    # Text primary: prefer low-saturation ink found in pin that clears WCAG AA >= 4.5 on both canvas & card
+    ink_candidates = [
+        _rgb_to_hex(rgb)
+        for _, rgb in clusters
+        if colorsys.rgb_to_hsv(*(c / 255.0 for c in rgb))[1] < 0.35
+        and contrast_ratio(_rgb_to_hex(rgb), bg_canvas) >= 4.5
+        and contrast_ratio(_rgb_to_hex(rgb), bg_card) >= 4.5
+    ]
+    if ink_candidates:
+        text_primary = max(ink_candidates, key=lambda hx: contrast_ratio(hx, bg_canvas))
+    else:
+        text_primary = "#0F172A" if polarity == Polarity.LIGHT else "#F8FAFC"
+
+    tp_rgb = hex_to_rgb(text_primary)
+    sec_rgb = _blend_rgb(tp_rgb, canvas_rgb, 0.34)
+    text_secondary = _rgb_to_hex(sec_rgb)
+    if contrast_ratio(text_secondary, bg_canvas) < 4.5:
+        text_secondary = _rgb_to_hex(_blend_rgb(tp_rgb, canvas_rgb, 0.20))
+
+    border_rgb = _blend_rgb(card_rgb, tp_rgb, 0.16)
+    border_subtle = _rgb_to_hex(border_rgb)
+
+    swatches: list[str] = []
+    for hx in [bg_canvas, bg_card, accent, text_primary, *(_rgb_to_hex(rgb) for _, rgb in clusters[:6])]:
+        if hx not in swatches:
+            swatches.append(hx)
+
+    cr, cg, cb = card_rgb
+    ar, ag, ab = accent_rgb
+    return PaletteSpec(
+        pillar=pillar,
+        name=name or f"{pin.title or pin.pin_id} ({polarity.value})",
+        polarity=polarity,
+        source_pin_id=pin.pin_id,
+        extracted_swatches=swatches[:6],
+        bg_canvas=bg_canvas,
+        bg_surface=bg_surface,
+        bg_card=bg_card,
+        bg_glass=f"rgba({cr}, {cg}, {cb}, 0.78)",
+        text_primary=text_primary,
+        text_secondary=text_secondary,
+        accent=accent,
+        accent_glow=f"rgba({ar}, {ag}, {ab}, 0.28)",
+        border_subtle=border_subtle,
+        code_theme="github-light" if polarity == Polarity.LIGHT else "tokyo-night",
+        mood_keywords=[polarity.value, f"pin:{pin.pin_id}"],
+    )

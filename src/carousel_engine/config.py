@@ -15,6 +15,36 @@ def strip_code_fences(raw: str) -> str:
     match = CODE_FENCE_RE.search(text)
     return match.group(1).strip() if match else text
 
+
+def generate_with_model_fallback(
+    client,
+    models: tuple[str, ...],
+    contents,
+    config=None,
+    error_cls: type[Exception] = RuntimeError,
+):
+    """Try primary Gemini model, failing over gracefully on 503/429/404 transient unavailability."""
+    last_exc: Exception | None = None
+    seen: list[str] = []
+    for model_name in models:
+        if not model_name or model_name in seen:
+            continue
+        seen.append(model_name)
+        try:
+            if config is not None:
+                return client.models.generate_content(model=model_name, contents=contents, config=config)
+            return client.models.generate_content(model=model_name, contents=contents)
+        except Exception as exc:
+            last_exc = exc
+            msg = str(exc).lower()
+            status = getattr(exc, "code", None)
+            if status in {404, 429, 500, 503, 504} or any(
+                tok in msg for tok in ("503", "429", "unavailable", "high demand", "overloaded", "not found")
+            ):
+                continue
+            raise error_cls(f"Gemini API failure on {model_name}: {exc}") from exc
+    raise error_cls(f"All Gemini models failed ({', '.join(seen)}): {last_exc}") from last_exc
+
 MIN_WCAG_AA_CONTRAST = 4.5
 LIGHT_CODE_THEMES = {"github-light", "catppuccin-latte", "friendly", "default"}
 DARK_CODE_THEMES = {"tokyo-night", "night-owl", "one-dark-pro", "monokai", "native", "dracula"}

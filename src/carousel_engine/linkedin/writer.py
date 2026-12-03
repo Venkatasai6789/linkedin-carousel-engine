@@ -8,7 +8,7 @@ from typing import Protocol
 
 from pydantic import ValidationError
 
-from carousel_engine.config import strip_code_fences
+from carousel_engine.config import generate_with_model_fallback, strip_code_fences
 from carousel_engine.linkedin.planner import DailyPlannedSlot
 from carousel_engine.models import (
     ExperimentalFormat,
@@ -99,10 +99,12 @@ class GeminiLinkedInCopyBackend:
         from google.genai import types
 
         cfg = types.GenerateContentConfig(response_mime_type="application/json")
-        resp = self._client.models.generate_content(
-            model=self._model,
+        resp = generate_with_model_fallback(
+            self._client,
+            (self._model, "gemini-3.8-flash", "gemini-2.5-flash"),
             contents=prompt,
             config=cfg,
+            error_cls=LinkedInCopyError,
         )
         text = (resp.text or "").strip()
         if not text:

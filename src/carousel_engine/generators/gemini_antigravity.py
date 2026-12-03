@@ -13,6 +13,7 @@ from typing import Any, Protocol
 import httpx
 from PIL import Image
 
+from carousel_engine.config import generate_with_model_fallback
 from carousel_engine.models import FluxCarouselJob, FluxSlidePrompt
 
 DEFAULT_GEMINI_IMAGE_MODEL = "gemini-nano-banana-2.1"
@@ -44,14 +45,16 @@ class GoogleGenAIImageBackend:
         from google.genai import types
 
         cfg = types.GenerateContentConfig(response_modalities=["IMAGE"])
-        resp = self._client.models.generate_content(
-            model=self._model,
+        resp = generate_with_model_fallback(
+            self._client,
+            (self._model, "gemini-3-pro-image", "gemini-3.1-flash-image"),
             contents=[
                 types.Part.from_bytes(data=layout_bytes, mime_type="image/png"),
                 types.Part.from_bytes(data=palette_bytes, mime_type="image/jpeg"),
                 prompt,
             ],
             config=cfg,
+            error_cls=GeminiImageError,
         )
         candidates = getattr(resp, "candidates", None) or []
         for cand in candidates:

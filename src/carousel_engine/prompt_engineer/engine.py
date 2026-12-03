@@ -8,7 +8,7 @@ from typing import Protocol
 
 from pydantic import ValidationError
 
-from carousel_engine.config import hex_to_rgb
+from carousel_engine.config import generate_with_model_fallback, hex_to_rgb
 from carousel_engine.content.writer import classify_topic_pillar
 from carousel_engine.models import (
     BrandConfig,
@@ -116,13 +116,15 @@ class GeminiPromptEngineerBackend:
     ) -> str:
         from google.genai import types
 
-        resp = self._client.models.generate_content(
-            model=self._model,
+        resp = generate_with_model_fallback(
+            self._client,
+            (self._model, "gemini-3.8-flash", "gemini-2.5-flash"),
             contents=[
                 types.Part.from_bytes(data=layout_image_bytes, mime_type="image/png"),
                 types.Part.from_bytes(data=palette_image_bytes, mime_type="image/png"),
                 prompt,
             ],
+            error_cls=PromptEngineeringError,
         )
         return resp.text or ""
 

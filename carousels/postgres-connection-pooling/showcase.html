@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PostgreSQL Connection Pooling — LinkedIn Carousel Showcase</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070707;
+      --card: #0e1210;
+      --card-2: #121815;
+      --border: #1f2a23;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #4dac06;
+      --accent-soft: rgba(77, 172, 6, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 24px 56px;
+      background: radial-gradient(circle at top right, rgba(77, 172, 6, 0.12), transparent 40%), var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 28px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .slides-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #84e034;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 10px 0 6px; font-size: 28px; line-height: 1.2; }
+    h2 { margin: 0 0 14px; font-size: 18px; }
+    p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    img { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; }
+    .meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      min-width: 140px;
+    }
+    .stat small { display: block; color: var(--muted); font-size: 11px; }
+    .stat strong { font-size: 17px; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .swatch { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25); }
+    .slide-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .slide-card:hover, .slide-card.active { border-color: var(--accent); transform: translateY(-2px); }
+    .slide-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; color: var(--muted); }
+    .controls { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+    button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #051002; border-color: var(--accent); }
+    a.link { color: #84e034; text-decoration: none; font-size: 13px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="panel">
+      <span class="badge">Milestone 1 Deliverable • Gemini 3-Input Pipeline</span>
+      <h1>PostgreSQL Connection Pooling — Carousel Showcase</h1>
+      <p>Generated strictly from Pinterest Layout Reference (Image 1) + Pixel-Extracted Dark Emerald Color Palette (Image 2) + Loaded Design Skills at 1080×1350 (4:5).</p>
+      <div class="meta">
+        <div class="stat"><small>Palette Match</small><strong style="color:#84e034">100%</strong></div>
+        <div class="stat"><small>Missing Swatches</small><strong>0</strong></div>
+        <div class="stat"><small>Format</small><strong>1080 × 1350 (4:5)</strong></div>
+        <div class="stat"><small>Slides</small><strong>6 / 6 + PDF</strong></div>
+      </div>
+      <div style="margin-top: 14px;">
+        <a class="link" href="./carousel.pdf" target="_blank">Open LinkedIn Carousel PDF (carousel.pdf) →</a>
+      </div>
+    </section>
+
+    <section class="row">
+      <div class="panel">
+        <h2>Input 1 • Layout Ref (1638×2048 → 896×1120)</h2>
+        <img src="./refs/layout_ref_4x5.png" alt="Pinterest Layout Reference" />
+        <p style="margin-top:10px;"><strong>Archetype:</strong> <code>editorial_minimal_single_card</code> — progressive-weight left-aligned typography with lower-right studio 3D hardware cutout.</p>
+      </div>
+      <div class="panel">
+        <h2>Input 2 • Color Palette Ref (Dark Inversion)</h2>
+        <img src="./refs/palette_ref.jpg" alt="Pinterest Color Palette Reference" />
+        <div class="swatches">
+          <span class="swatch"><span class="dot" style="background:#070707"></span>#070707 Canvas</span>
+          <span class="swatch"><span class="dot" style="background:#000500"></span>#000500 Glass</span>
+          <span class="swatch"><span class="dot" style="background:#4DAC06"></span>#4DAC06 Accent</span>
+          <span class="swatch"><span class="dot" style="background:#F8FAFC"></span>#F8FAFC Ink</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Active Slide Preview</h2>
+        <img id="activeImg" src="./slides/slide_01.png" alt="Active Carousel Slide" style="max-height:420px; object-fit:contain;" />
+        <div class="controls">
+          <button id="prevBtn">← Prev</button>
+          <span id="counter" style="font-size:12px; color:var(--muted);">Slide 1 / 6 — Cover</span>
+          <button id="nextBtn" class="primary">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>All 6 Generated Carousel Slides (1080×1350 PNG)</h2>
+      <div id="slidesGrid" class="slides-grid"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Side-by-Side Comparison Sheet</h2>
+      <img src="./comparison_sheet.png" alt="Comparison Sheet" />
+    </section>
+  </main>
+
+  <script>
+    const SLIDES = [
+      { n: 1, kind: "Cover", title: "Why Default Postgres Pools Stall At Scale", src: "./slides/slide_01.png" },
+      { n: 2, kind: "Bottleneck", title: "One App Spike Locks Every Thread", src: "./slides/slide_02.png" },
+      { n: 3, kind: "Solution", title: "Switch To Transaction Pooling Mode", src: "./slides/slide_03.png" },
+      { n: 4, kind: "Comparison", title: "Unbounded Queues vs Pooled P99", src: "./slides/slide_04.png" },
+      { n: 5, kind: "Benchmark", title: "Measure Wait Time Not CPU", src: "./slides/slide_05.png" },
+      { n: 6, kind: "CTA", title: "Save This For Your Next Scale Review", src: "./slides/slide_06.png" }
+    ];
+    let current = 0;
+    const grid = document.getElementById("slidesGrid");
+    const activeImg = document.getElementById("activeImg");
+    const counter = document.getElementById("counter");
+
+    function select(idx) {
+      current = (idx + SLIDES.length) % SLIDES.length;
+      const s = SLIDES[current];
+      activeImg.src = s.src;
+      counter.textContent = `Slide ${s.n} / ${SLIDES.length} — ${s.kind}`;
+      Array.from(grid.children).forEach((c, i) => c.classList.toggle("active", i === current));
+    }
+
+    SLIDES.forEach((s, i) => {
+      const card = document.createElement("div");
+      card.className = "slide-card";
+      card.innerHTML = `
+        <div class="slide-head"><span>Slide 0${s.n} • ${s.kind}</span><span>1080×1350</span></div>
+        <img src="${s.src}" alt="${s.title}" />
+        <div style="margin-top:8px; font-size:13px; font-weight:600;">${s.title}</div>
+      `;
+      card.onclick = () => select(i);
+      grid.appendChild(card);
+    });
+    document.getElementById("prevBtn").onclick = () => select(current - 1);
+    document.getElementById("nextBtn").onclick = () => select(current + 1);
+    select(0);
+  </script>
+</body>
+</html>

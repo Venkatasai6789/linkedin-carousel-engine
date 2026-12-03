@@ -1,0 +1,11 @@
+{
+  "layout_pin_id": "pin_search_a8b6b9456968_0331e652d5",
+  "palette_pin_id": "pin_search_ad9d66b8545f_cc5586eada",
+  "template_id": "editorial_minimal_single_card",
+  "pillar": "backend",
+  "layout_archetype": "editorial_minimal_single_card",
+  "palette_match_ratio": 1.0,
+  "missing_swatches": [],
+  "comparison_image_path": "output\\gemini_run\\comparison_sheet.png",
+  "visual_qa_passed": true
+}

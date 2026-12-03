@@ -49,18 +49,19 @@ class OfflineFallbackVisionBackend:
         with Image.open(io.BytesIO(image_bytes)) as raw:
             img = raw.convert("RGB")
             w, h = img.size
-            stat = ImageStat.Stat(img)
+            crop = img.crop((int(w * 0.08), int(h * 0.08), int(w * 0.92), int(h * 0.92))) if w >= 80 and h >= 80 else img
+            stat = ImageStat.Stat(crop)
             mean_lum = sum(stat.mean) / 3.0
             std_dev = sum(stat.stddev) / 3.0
             is_wide_collage = (w / max(1, h)) > 1.05
 
-        if mean_lum < 75 and std_dev > 55:
+        if mean_lum < 95 and std_dev > 55:
             archetype = "editorial_grid"
             effect = "solid_editorial"
             badge = "pill"
             align = "left"
             slot = "right_split"
-        elif mean_lum < 95:
+        elif mean_lum < 145:
             archetype = "navy_case_study"
             effect = "gradient_glass"
             badge = "numbered"

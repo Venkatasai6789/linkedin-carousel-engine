@@ -8,7 +8,7 @@ from typing import Optional
 
 import typer
 
-from carousel_engine.config import load_brand_config, load_palettes, save_palettes
+from carousel_engine.config import load_brand_config, load_palettes, save_palettes, validate_palette_accessibility
 from carousel_engine.content.writer import GeminiTextBackend, classify_topic_pillar, generate_carousel_deck
 from carousel_engine.models import (
     BrandConfig,
@@ -152,6 +152,7 @@ def extract_palette(
     """Extract a zero-hallucination color palette directly from a Pinterest pin's pixels."""
     pin = _pin_from_path(pin_path)
     palette = extract_palette_from_pin(pin, pillar=pillar, name=name)
+    validate_palette_accessibility(palette)
     existing = load_palettes(palettes_file) if palettes_file.exists() else {}
     existing[pillar] = palette
     save_palettes(existing, palettes_file)

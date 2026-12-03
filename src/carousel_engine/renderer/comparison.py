@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from carousel_engine.config import hex_to_rgb
+from carousel_engine.config import hex_to_rgb, relative_luminance
 from carousel_engine.models import ComparisonReport, LayoutBlueprint, PaletteSpec, PinAsset
 
 
@@ -81,16 +81,17 @@ def build_comparison_sheet(
     draw.text((40, 28), header, fill=(241, 245, 249), font=title_font)
     draw.line([(40, 72), (sheet_w - 40, 72)], fill=(45, 55, 72), width=2)
 
-    # 5 columns across 1920px: Layout Pin | Palette Pin | Slide 1 | Slide 2/3 | Final Slide
+    # 5 columns across 1920px: Layout Pin | Palette Pin | Slide 1 | Slide 3 | Final Slide
     col_w = 344
     gap = 28
     top_y = 135
     card_h = 460
     start_x = 40
 
-    draw.text((start_x, 96), f"1. LAYOUT REF ({layout_pin.pin_id})", fill=(148, 163, 184), font=label_font)
+    draw.text((start_x, 96), "1. LAYOUT INSPIRATION", fill=(148, 163, 184), font=label_font)
     _paste_framed(canvas, layout_pin.local_path, (start_x, top_y, col_w, card_h), (71, 85, 105))
     bp_lines = [
+        f"Pin: {layout_pin.pin_id[:26]}",
         f"Archetype: {blueprint.archetype}",
         f"Effect: {blueprint.background_effect}",
         f"Align: {blueprint.header_alignment} | Pad: {blueprint.padding_px}px",
@@ -98,10 +99,10 @@ def build_comparison_sheet(
         f"Collage Isolated: {blueprint.was_collage_isolated}",
     ]
     for idx, line in enumerate(bp_lines):
-        draw.text((start_x, top_y + card_h + 20 + idx * 28), line, fill=(203, 213, 225), font=small_font)
+        draw.text((start_x, top_y + card_h + 18 + idx * 28), line, fill=(203, 213, 225), font=small_font)
 
     col2_x = start_x + col_w + gap
-    draw.text((col2_x, 96), f"2. COLOR MOOD REF ({palette_pin.pin_id})", fill=(148, 163, 184), font=label_font)
+    draw.text((col2_x, 96), "2. COLOR MOOD INSPIRATION", fill=(148, 163, 184), font=label_font)
     _paste_framed(canvas, palette_pin.local_path, (col2_x, top_y, col_w, card_h), (71, 85, 105))
 
     swatch_items = [
@@ -111,9 +112,9 @@ def build_comparison_sheet(
         ("Text", palette.text_primary),
         ("Subtle", palette.text_secondary),
     ]
-    draw.text((col2_x, top_y + card_h + 18), f"Extracted Swatches ({palette.polarity.value.upper()}):", fill=(241, 245, 249), font=label_font)
+    draw.text((col2_x, top_y + card_h + 16), f"Swatches ({palette.polarity.value.upper()}) · {palette_pin.pin_id[:16]}", fill=(241, 245, 249), font=small_font)
     for idx, (role, hx) in enumerate(swatch_items):
-        sy = top_y + card_h + 52 + idx * 44
+        sy = top_y + card_h + 48 + idx * 44
         draw.rounded_rectangle([col2_x, sy, col2_x + 48, sy + 32], radius=6, fill=hex_to_rgb(hx), outline=(100, 116, 139), width=1)
         draw.text((col2_x + 60, sy + 7), f"{role}: {hx}", fill=(226, 232, 240), font=small_font)
 
@@ -128,10 +129,12 @@ def build_comparison_sheet(
             picked.append((f"5. GENERATED CTA ({len(slide_paths)})", slide_paths[-1]))
 
     accent_rgb = hex_to_rgb(palette.accent)
+    header_accent_rgb = accent_rgb if relative_luminance(palette.accent) >= 0.25 else (226, 232, 240)
+    border_rgb = accent_rgb if relative_luminance(palette.accent) >= 0.15 else (148, 163, 184)
     for idx, (label, spath) in enumerate(picked):
         cx = start_x + (idx + 2) * (col_w + gap)
-        draw.text((cx, 96), label, fill=accent_rgb, font=label_font)
-        _paste_framed(canvas, spath, (cx, top_y, col_w, 560), accent_rgb)
+        draw.text((cx, 96), label, fill=header_accent_rgb, font=label_font)
+        _paste_framed(canvas, spath, (cx, top_y, col_w, 560), border_rgb)
 
     sheet_path = out_dir / "comparison_sheet.png"
     canvas.save(sheet_path)

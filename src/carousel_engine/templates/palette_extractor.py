@@ -1,7 +1,6 @@
 """Deterministic pixel-quantization color palette extractor for Pinterest pins."""
 
 import colorsys
-from pathlib import Path
 
 from PIL import Image
 
@@ -26,10 +25,17 @@ def _blend_rgb(a: tuple[int, int, int], b: tuple[int, int, int], t: float) -> tu
     return tuple(int(round(x * (1.0 - t) + y * t)) for x, y in zip(a, b))  # type: ignore[return-value]
 
 
+def _scale_value(rgb: tuple[int, int, int], factor: float) -> tuple[int, int, int]:
+    h, s, v = colorsys.rgb_to_hsv(*(c / 255.0 for c in rgb))
+    new_v = max(0.03, min(0.99, v * factor))
+    r, g, b = colorsys.hsv_to_rgb(h, s, new_v)
+    return (int(round(r * 255)), int(round(g * 255)), int(round(b * 255)))
+
+
 def _crop_uniform_outer_frame(img: Image.Image) -> Image.Image:
     """Trim uniform outer browser/mockup margin when inner card contrasts strongly."""
     w, h = img.size
-    if w < 100 or h < 100:
+    if w < 80 or h < 80:
         return img
     border_px = max(4, int(min(w, h) * 0.04))
     top_strip = list(img.crop((0, 0, w, border_px)).getdata())
@@ -41,15 +47,15 @@ def _crop_uniform_outer_frame(img: Image.Image) -> Image.Image:
     center_px = list(center.resize((60, 60), Image.Resampling.NEAREST).getdata())
     avg_center = tuple(sum(p[i] for p in center_px) // len(center_px) for i in range(3))
 
-    if border_var < 12.0 and _rgb_distance(avg_border, avg_center) > 45.0:
-        margin_x, margin_y = int(w * 0.09), int(h * 0.09)
+    if border_var < 16.0 and _rgb_distance(avg_border, avg_center) > 40.0:
+        margin_x, margin_y = int(w * 0.08), int(h * 0.08)
         return img.crop((margin_x, margin_y, w - margin_x, h - margin_y))
     return img
 
 
-def _quantize_clusters(img: Image.Image, n_colors: int = 16) -> list[tuple[int, tuple[int, int, int]]]:
+def _quantize_clusters(img: Image.Image, n_colors: int = 24) -> list[tuple[int, tuple[int, int, int]]]:
     sample = img.convert("RGB")
-    sample.thumbnail((240, 240), Image.Resampling.NEAREST)
+    sample.thumbnail((280, 280), Image.Resampling.NEAREST)
     quantized = sample.quantize(colors=n_colors, method=Image.Quantize.MEDIANCUT)
     palette_data = quantized.getpalette() or []
     counts = quantized.getcolors() or []
@@ -60,6 +66,32 @@ def _quantize_clusters(img: Image.Image, n_colors: int = 16) -> list[tuple[int, 
             rgb = (palette_data[base], palette_data[base + 1], palette_data[base + 2])
             clusters.append((count, rgb))
     return clusters
+
+
+def _extract_vivid_candidates(img: Image.Image) -> list[tuple[int, tuple[int, int, int]]]:
+    """Capture small high-chroma accent pixels before global MEDIANCUT dilutes them."""
+    sm = img.convert("RGB")
+    sm.thumbnail((160, 160), Image.Resampling.NEAREST)
+    pixels = list(sm.getdata())
+    vivid = [
+        rgb
+        for rgb in pixels
+        if (max(rgb) - min(rgb)) >= 55
+        and colorsys.rgb_to_hsv(*(c / 255.0 for c in rgb))[1] >= 0.42
+        and colorsys.rgb_to_hsv(*(c / 255.0 for c in rgb))[2] >= 0.42
+    ]
+    if len(vivid) < max(12, int(len(pixels) * 0.008)):
+        return []
+    strip = Image.new("RGB", (len(vivid), 1))
+    strip.putdata(vivid)
+    q = strip.quantize(colors=min(4, len(vivid)), method=Image.Quantize.MEDIANCUT)
+    pdata = q.getpalette() or []
+    out: list[tuple[int, tuple[int, int, int]]] = []
+    for cnt, idx in sorted(q.getcolors() or [], reverse=True):
+        base = idx * 3
+        if base + 2 < len(pdata):
+            out.append((cnt, (pdata[base], pdata[base + 1], pdata[base + 2])))
+    return out
 
 
 def extract_palette_from_pin(
@@ -73,27 +105,42 @@ def extract_palette_from_pin(
 
     with Image.open(pin.local_path) as raw:
         cropped = _crop_uniform_outer_frame(raw.convert("RGB"))
-        clusters = _quantize_clusters(cropped, n_colors=16)
+        clusters = _quantize_clusters(cropped, n_colors=24)
+        vivid_clusters = _extract_vivid_candidates(cropped)
 
     if not clusters:
         raise ValueError(f"Could not extract pixel clusters from {pin.local_path}")
 
     total_pixels = sum(c for c, _ in clusters)
-    # Dominant canvas cluster: favor high coverage and lower saturation so small neon accents don't become canvas
-    canvas_rgb = max(
-        clusters,
-        key=lambda item: (item[0] / total_pixels) * (1.15 - 0.55 * colorsys.rgb_to_hsv(*(x / 255.0 for x in item[1]))[1]),
-    )[1]
-    bg_canvas = _rgb_to_hex(canvas_rgb)
-    polarity = Polarity.LIGHT if relative_luminance(bg_canvas) > 0.35 else Polarity.DARK
+    # Aggregate light vs dark pixel area so split dark shades still beat 1 uniform cream bucket
+    light_weight = sum(c for c, rgb in clusters if relative_luminance(_rgb_to_hex(rgb)) >= 0.42)
+    dark_weight = total_pixels - light_weight
+    polarity = Polarity.LIGHT if light_weight > dark_weight else Polarity.DARK
 
-    # Secondary surface / card cluster near the same polarity
+    # Select bg_canvas within winning polarity (preferring clean readable canvas luminance)
+    if polarity == Polarity.LIGHT:
+        canvas_pool = [item for item in clusters if relative_luminance(_rgb_to_hex(item[1])) >= 0.58]
+    else:
+        canvas_pool = [item for item in clusters if relative_luminance(_rgb_to_hex(item[1])) <= 0.14]
+    if not canvas_pool:
+        canvas_pool = [
+            item
+            for item in clusters
+            if (relative_luminance(_rgb_to_hex(item[1])) >= 0.42) == (polarity == Polarity.LIGHT)
+        ] or clusters
+
+    canvas_rgb = max(
+        canvas_pool,
+        key=lambda item: (item[0] / total_pixels) * (1.2 - 0.6 * colorsys.rgb_to_hsv(*(x / 255.0 for x in item[1]))[1]),
+    )[1]
+
+    # Secondary surface / card cluster near winning polarity
     surface_candidates = [
         rgb
         for count, rgb in clusters
-        if (count / total_pixels) >= 0.03
-        and 12.0 <= _rgb_distance(rgb, canvas_rgb) <= 95.0
-        and ((relative_luminance(_rgb_to_hex(rgb)) > 0.35) == (polarity == Polarity.LIGHT))
+        if (count / total_pixels) >= 0.02
+        and 10.0 <= _rgb_distance(rgb, canvas_rgb) <= 95.0
+        and ((relative_luminance(_rgb_to_hex(rgb)) >= 0.42) == (polarity == Polarity.LIGHT))
     ]
     if surface_candidates:
         card_rgb = surface_candidates[0]
@@ -103,32 +150,21 @@ def extract_palette_from_pin(
         surface_rgb = _shift_rgb(canvas_rgb, delta // 2)
         card_rgb = (255, 255, 255) if polarity == Polarity.LIGHT and sum(canvas_rgb) < 730 else _shift_rgb(canvas_rgb, delta)
 
+    # Text primary: prefer low-saturation pin ink clearing WCAG AA >= 4.5 on both canvas & card
+    fallback_ink = "#0F172A" if polarity == Polarity.LIGHT else "#F8FAFC"
+    # Guarantee canvas/card contrast against target ink by adjusting brightness slightly along exact hue if mid-tone
+    for _ in range(8):
+        if contrast_ratio(fallback_ink, _rgb_to_hex(canvas_rgb)) >= 4.7 and contrast_ratio(fallback_ink, _rgb_to_hex(card_rgb)) >= 4.7:
+            break
+        factor = 1.08 if polarity == Polarity.LIGHT else 0.78
+        canvas_rgb = _scale_value(canvas_rgb, factor)
+        surface_rgb = _scale_value(surface_rgb, factor)
+        card_rgb = _scale_value(card_rgb, factor)
+
+    bg_canvas = _rgb_to_hex(canvas_rgb)
     bg_surface = _rgb_to_hex(surface_rgb)
     bg_card = _rgb_to_hex(card_rgb)
 
-    # Vibrant accent: highest saturation * contrast score among distinct pin clusters
-    def _accent_score(item: tuple[int, tuple[int, int, int]]) -> float:
-        count, rgb = item
-        if _rgb_distance(rgb, canvas_rgb) < 35.0:
-            return -1.0
-        h, s, v = colorsys.rgb_to_hsv(*(c / 255.0 for c in rgb))
-        hex_c = _rgb_to_hex(rgb)
-        cr = min(contrast_ratio(hex_c, bg_canvas), 9.0)
-        area_boost = (count / total_pixels) ** 0.25
-        return (s ** 1.35) * (0.4 + 0.6 * v) * cr * area_boost
-
-    best_accent_item = max(clusters, key=_accent_score)
-    if _accent_score(best_accent_item) <= 0.1:
-        # Monochrome pin fallback: pick cluster with strongest contrast to canvas
-        accent_rgb = max(
-            (rgb for _, rgb in clusters),
-            key=lambda rgb: contrast_ratio(_rgb_to_hex(rgb), bg_canvas),
-        )
-    else:
-        accent_rgb = best_accent_item[1]
-    accent = _rgb_to_hex(accent_rgb)
-
-    # Text primary: prefer low-saturation ink found in pin that clears WCAG AA >= 4.5 on both canvas & card
     ink_candidates = [
         _rgb_to_hex(rgb)
         for _, rgb in clusters
@@ -136,10 +172,32 @@ def extract_palette_from_pin(
         and contrast_ratio(_rgb_to_hex(rgb), bg_canvas) >= 4.5
         and contrast_ratio(_rgb_to_hex(rgb), bg_card) >= 4.5
     ]
-    if ink_candidates:
-        text_primary = max(ink_candidates, key=lambda hx: contrast_ratio(hx, bg_canvas))
+    text_primary = max(ink_candidates, key=lambda hx: contrast_ratio(hx, bg_canvas)) if ink_candidates else fallback_ink
+
+    # Chromatic accent: enforce real chroma & value so pitch black/grey doesn't beat neon/royal accents
+    def _accent_score(item: tuple[int, tuple[int, int, int]], require_chroma: bool = True) -> float:
+        count, rgb = item
+        if _rgb_distance(rgb, canvas_rgb) < 35.0:
+            return -1.0
+        chroma = max(rgb) - min(rgb)
+        h, s, v = colorsys.rgb_to_hsv(*(c / 255.0 for c in rgb))
+        if require_chroma and (chroma < 38 or v < 0.25 or s < 0.24):
+            return -1.0
+        hex_c = _rgb_to_hex(rgb)
+        cr = min(contrast_ratio(hex_c, bg_canvas), 9.0)
+        if cr < 2.2:
+            return -1.0
+        area_boost = (count / total_pixels) ** 0.22
+        return (s ** 1.45) * (chroma / 255.0) * (0.4 + 0.6 * v) * cr * area_boost
+
+    accent_pool = vivid_clusters + clusters
+    chromatic_accent = max(accent_pool, key=lambda item: _accent_score(item, require_chroma=True))
+    if _accent_score(chromatic_accent, require_chroma=True) > 0:
+        accent_rgb = chromatic_accent[1]
     else:
-        text_primary = "#0F172A" if polarity == Polarity.LIGHT else "#F8FAFC"
+        fallback_accent = max(clusters, key=lambda item: _accent_score(item, require_chroma=False))
+        accent_rgb = fallback_accent[1] if _accent_score(fallback_accent, require_chroma=False) > 0 else hex_to_rgb(text_primary)
+    accent = _rgb_to_hex(accent_rgb)
 
     tp_rgb = hex_to_rgb(text_primary)
     sec_rgb = _blend_rgb(tp_rgb, canvas_rgb, 0.34)

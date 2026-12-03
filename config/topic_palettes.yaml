@@ -1,2 +1,126 @@
-# Populated deterministically from Pinterest inspiration images via `carousel-engine extract-palette`.
-palettes: {}
+palettes:
+  frontend:
+    pillar: frontend
+    name: Pin Frost Lavender (light)
+    polarity: light
+    source_pin_id: pin_frost_lavender_506353bf27
+    extracted_swatches:
+    - '#D2D1F0'
+    - '#DEDEF3'
+    - '#6845DA'
+    - '#0F172A'
+    - '#877ADA'
+    - '#897AE4'
+    bg_canvas: '#D2D1F0'
+    bg_surface: '#D9D8F2'
+    bg_card: '#DEDEF3'
+    bg_glass: rgba(222, 222, 243, 0.78)
+    text_primary: '#0F172A'
+    text_secondary: '#51566D'
+    accent: '#6845DA'
+    accent_glow: rgba(104, 69, 218, 0.28)
+    border_subtle: '#BDBED3'
+    code_theme: github-light
+    mood_keywords:
+    - light
+    - pin:pin_frost_lavender_506353bf27
+  backend:
+    pillar: backend
+    name: Pin Obsidian Lime (dark)
+    polarity: dark
+    source_pin_id: pin_obsidian_lime_8d6fd2f612
+    extracted_swatches:
+    - '#0B1111'
+    - '#3C4035'
+    - '#A7BA44'
+    - '#F3F2EE'
+    - '#E9E7DF'
+    - '#E8E7E2'
+    bg_canvas: '#0B1111'
+    bg_surface: '#262B25'
+    bg_card: '#3C4035'
+    bg_glass: rgba(60, 64, 53, 0.78)
+    text_primary: '#F3F2EE'
+    text_secondary: '#A4A5A3'
+    accent: '#A7BA44'
+    accent_glow: rgba(167, 186, 68, 0.28)
+    border_subtle: '#595C53'
+    code_theme: tokyo-night
+    mood_keywords:
+    - dark
+    - pin:pin_obsidian_lime_8d6fd2f612
+  system_design:
+    pillar: system_design
+    name: Pin Navy Case Study (light)
+    polarity: light
+    source_pin_id: pin_navy_case_study_cf2b318c8c
+    extracted_swatches:
+    - '#F6F5F4'
+    - '#E8EBF0'
+    - '#283A76'
+    - '#0F172A'
+    - '#101F3D'
+    - '#F2F5F8'
+    bg_canvas: '#F6F5F4'
+    bg_surface: '#EEF0F2'
+    bg_card: '#E8EBF0'
+    bg_glass: rgba(232, 235, 240, 0.78)
+    text_primary: '#0F172A'
+    text_secondary: '#5E626F'
+    accent: '#283A76'
+    accent_glow: rgba(40, 58, 118, 0.28)
+    border_subtle: '#C5C9D0'
+    code_theme: github-light
+    mood_keywords:
+    - light
+    - pin:pin_navy_case_study_cf2b318c8c
+  ai_engineering:
+    pillar: ai_engineering
+    name: Pin Tech Dot Grid (dark)
+    polarity: dark
+    source_pin_id: pin_tech_dot_grid_bf0c453830
+    extracted_swatches:
+    - '#010D27'
+    - '#1D3C63'
+    - '#7CB3EE'
+    - '#FEFFFF'
+    - '#8CC3F2'
+    - '#436EA0'
+    bg_canvas: '#010D27'
+    bg_surface: '#102748'
+    bg_card: '#1D3C63'
+    bg_glass: rgba(29, 60, 99, 0.78)
+    text_primary: '#FEFFFF'
+    text_secondary: '#A8ADB6'
+    accent: '#7CB3EE'
+    accent_glow: rgba(124, 179, 238, 0.28)
+    border_subtle: '#415B7C'
+    code_theme: tokyo-night
+    mood_keywords:
+    - dark
+    - pin:pin_tech_dot_grid_bf0c453830
+  engineering_craft:
+    pillar: engineering_craft
+    name: Pin Soft Aura (dark)
+    polarity: dark
+    source_pin_id: pin_soft_aura_5fecc09e84
+    extracted_swatches:
+    - '#252624'
+    - '#38336A'
+    - '#A97FCC'
+    - '#F8F8FF'
+    - '#4A3FA0'
+    - '#9672C3'
+    bg_canvas: '#252624'
+    bg_surface: '#2F2D4A'
+    bg_card: '#38336A'
+    bg_glass: rgba(56, 51, 106, 0.78)
+    text_primary: '#F8F8FF'
+    text_secondary: '#B0B1B5'
+    accent: '#A97FCC'
+    accent_glow: rgba(169, 127, 204, 0.28)
+    border_subtle: '#575382'
+    code_theme: tokyo-night
+    mood_keywords:
+    - dark
+    - pin:pin_soft_aura_5fecc09e84

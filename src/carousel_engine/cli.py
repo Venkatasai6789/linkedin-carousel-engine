@@ -975,12 +975,14 @@ def linkedin_autopost_cmd(
     )
 
     try:
+        skills_dir = Path(".agents/skills") if Path(".agents/skills").exists() else None
         draft = generate_linkedin_post(
             planned=planned,
             brand_profile_path=brand_profile,
             voice_path=voice_guide,
             backend=copy_backend,
             offline=use_offline_copy,
+            skills_dir=skills_dir,
         )
         if not skip_render:
             draft = _render_autopost_media(

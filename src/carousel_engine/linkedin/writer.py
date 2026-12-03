@@ -1,5 +1,6 @@
-"""Broad-reach, dwell-optimized LinkedIn post copywriter with FACTS hygiene."""
+"""Broad-reach, dwell-optimized LinkedIn post copywriter with humanized STYLE & FACTS hygiene."""
 
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -18,12 +19,56 @@ from carousel_engine.models import (
 )
 
 _MARKDOWN_LINK_RE = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", re.IGNORECASE)
+_AI_CLICHE_PATTERNS = (
+    re.compile(r"in today'?s fast[- ]paced (?:ai|tech|digital)? ?(?:world|landscape)[,:]?\s*", re.IGNORECASE),
+    re.compile(r"i'?m excited to (?:share|announce)(?: that)?[:,]?\s*", re.IGNORECASE),
+    re.compile(r"let'?s (?:delve|dive) (?:deep )?into(?: this)?[!.:]?\s*", re.IGNORECASE),
+    re.compile(r"\bhere is why this is a game[- ]changer[:,]?\s*", re.IGNORECASE),
+)
+
+_COPYWRITING_SKILL_ORDER = (
+    "linkedin-humanized-minimal",
+    "writing-style-and-tone",
+    "linkedin-post-writer",
+    "hook-writer",
+    "trend-jacking",
+    "hashtag-strategy",
+    "contrarian-and-opinion",
+)
 
 _DOMAIN_HASHTAGS: dict[TrendDomain, list[str]] = {
-    TrendDomain.AI_TOOLS: ["#AIEngineering", "#SoftwareEngineering", "#DeveloperTools"],
-    TrendDomain.SOFTWARE_ENGINEERING: ["#SoftwareEngineering", "#SystemDesign", "#CleanArchitecture"],
-    TrendDomain.FULL_STACK: ["#FullStackDevelopment", "#WebEngineering", "#BackendArchitecture"],
-    TrendDomain.CYBERSECURITY: ["#Cybersecurity", "#AppSec", "#SoftwareEngineering"],
+    TrendDomain.AI_TOOLS: [
+        "#AIEngineering",
+        "#DeveloperTools",
+        "#SoftwareEngineering",
+        "#LLMArchitecture",
+        "#AgenticAI",
+        "#TechTrends",
+    ],
+    TrendDomain.SOFTWARE_ENGINEERING: [
+        "#SoftwareEngineering",
+        "#SystemDesign",
+        "#CleanArchitecture",
+        "#EngineeringCraft",
+        "#DevOps",
+        "#BackendEngineering",
+    ],
+    TrendDomain.FULL_STACK: [
+        "#FullStackDevelopment",
+        "#WebEngineering",
+        "#BackendArchitecture",
+        "#PostgreSQL",
+        "#TypeScript",
+        "#CloudArchitecture",
+    ],
+    TrendDomain.CYBERSECURITY: [
+        "#Cybersecurity",
+        "#AppSec",
+        "#SoftwareEngineering",
+        "#CloudSecurity",
+        "#DevSecOps",
+        "#InfoSec",
+    ],
 }
 
 _EXPERIMENTAL_LENS: dict[ExperimentalFormat, str] = {
@@ -63,6 +108,33 @@ class GeminiLinkedInCopyBackend:
         if not text:
             raise LinkedInCopyError("Gemini copywriter returned an empty response")
         return text
+
+
+def load_copywriting_skills(skills_root: Path | None, max_chars: int = 3200) -> str:
+    """Load activated LinkedIn copy, voice, humanizing, and hashtag skills from `.agents/skills`."""
+    if skills_root is None or not skills_root.exists():
+        return ""
+    sections: list[str] = []
+    total_len = 0
+    for name in _COPYWRITING_SKILL_ORDER:
+        skill_md = skills_root / name / "SKILL.md"
+        if not skill_md.exists():
+            continue
+        snippet = skill_md.read_text(encoding="utf-8").strip()[:650]
+        entry = f"### Skill: {name}\n{snippet}"
+        if total_len + len(entry) > max_chars:
+            break
+        sections.append(entry)
+        total_len += len(entry)
+    return "\n\n".join(sections)
+
+
+def _scrub_ai_cliches(text: str) -> str:
+    """Remove common robotic AI opening clichés while preserving natural punctuation."""
+    cleaned = text
+    for pat in _AI_CLICHE_PATTERNS:
+        cleaned = pat.sub("", cleaned)
+    return re.sub(r"[ \t]{2,}", " ", cleaned).strip()
 
 
 def _sanitize_body_urls(raw_body: str) -> tuple[str, list[str]]:
@@ -108,11 +180,16 @@ def _clamp_hook(line: str, fallback: str = "Production Engineering Note", limit:
     return f"{chosen}..."
 
 
-def _normalize_hashtags(raw_tags: object, domain: TrendDomain) -> list[str]:
+def _normalize_hashtags(raw_tags: object, domain: TrendDomain, topic_seed: str = "") -> list[str]:
     tag_candidates = raw_tags if isinstance(raw_tags, list) else []
+    domain_pool = list(_DOMAIN_HASHTAGS.get(domain, ["#SoftwareEngineering"]))
+    if topic_seed and len(domain_pool) > 1:
+        offset = int(hashlib.sha256(topic_seed.encode("utf-8")).hexdigest(), 16) % len(domain_pool)
+        domain_pool = domain_pool[offset:] + domain_pool[:offset]
+
     cleaned: list[str] = []
     seen: set[str] = set()
-    for tag in [*tag_candidates, *_DOMAIN_HASHTAGS.get(domain, ["#SoftwareEngineering"])]:
+    for tag in [*tag_candidates, *domain_pool]:
         token = str(tag).strip().lstrip("#")
         token = re.sub(r"[^A-Za-z0-9_]", "", token)
         if not token:
@@ -135,7 +212,12 @@ def _ensure_first_comment(comment: str, source_urls: list[str]) -> str:
     return base
 
 
-def _build_prompt(planned: DailyPlannedSlot, brand_profile: str, voice_guide: str) -> str:
+def _build_prompt(
+    planned: DailyPlannedSlot,
+    brand_profile: str,
+    voice_guide: str,
+    skills_context: str = "",
+) -> str:
     trend_context = ""
     if planned.trend is not None:
         trend_context = (
@@ -155,10 +237,13 @@ def _build_prompt(planned: DailyPlannedSlot, brand_profile: str, voice_guide: st
     if planned.experimental_format is not None:
         exp_guidance = f"Experimental Format ({planned.experimental_format.value}): {_EXPERIMENTAL_LENS[planned.experimental_format]}\n"
 
+    skills_block = f"\nACTIVATED COPY & HUMANIZER SKILLS:\n{skills_context}\n" if skills_context else ""
+
     return (
-        "You are an expert technical writer producing a broad-reach LinkedIn post for developers, architects, and tech leads.\n\n"
+        "You are a human practitioner writing a sharp, minimalistic LinkedIn post for builders and tech leads.\n\n"
         f"BRAND PROFILE:\n{brand_profile}\n\n"
-        f"VOICE GUIDE:\n{voice_guide}\n\n"
+        f"VOICE GUIDE:\n{voice_guide}\n"
+        f"{skills_block}\n"
         f"DAY SLOT:\n"
         f"- Date (IST): {planned.date_ist}\n"
         f"- Series: {planned.slot.series_title} ({planned.slot.slot_kind.value})\n"
@@ -167,13 +252,14 @@ def _build_prompt(planned: DailyPlannedSlot, brand_profile: str, voice_guide: st
         f"{exp_guidance}"
         f"{trend_context}\n"
         "STRICT RULES:\n"
-        "1. Line 1 of post_body is the mobile hook and MUST be <= 140 characters, concrete and tension-driven.\n"
-        "2. Explain WHY this matters to everyday full-stack builders and decision-makers (broad reach framing, zero jargon gatekeeping).\n"
-        "3. NEVER invent metrics, studies, or quotes. Only cite facts provided above.\n"
-        "4. ZERO URLs (no http:// or https://) anywhere inside post_body.\n"
-        "5. Put primary reference URL(s) in first_comment.\n"
-        "6. Use 3-4 clean hashtags.\n"
-        "7. Return strictly valid JSON object with keys: hook_line, post_body, first_comment, hashtags.\n"
+        "1. Minimalistic scope (NEVER a full article summary): 90–170 words total (~500–1,050 chars) with clean whitespace.\n"
+        "2. Humanized STYLE cadence: vary sentence lengths naturally, active verbs, zero AI clichés ('delve', 'game-changer', 'I'm excited to share').\n"
+        "3. Line 1 of post_body is the mobile hook (<= 140 characters) framing why everyday builders care.\n"
+        "4. NEVER invent metrics, studies, or quotes. Only cite facts provided above.\n"
+        "5. ZERO URLs (no http:// or https://) anywhere inside post_body or hook_line.\n"
+        "6. Put primary reference URL(s) inside first_comment.\n"
+        "7. Include 3–4 relevant, niche-first hashtags.\n"
+        "8. Return strictly a valid JSON object with keys: hook_line, post_body, first_comment, hashtags.\n"
     )
 
 
@@ -185,46 +271,46 @@ def _offline_copy(planned: DailyPlannedSlot) -> dict:
         if not raw_summary or summary_in_hook:
             domain_label = planned.domain.value.replace("_", " ")
             summary = (
-                f"Published on {planned.trend.source.replace('_', ' ')}: engineers shipping across "
-                f"{domain_label} workflows are paying close attention to what this shifts in day-to-day stacks."
+                f"Spotted via {planned.trend.source.replace('_', ' ')}: practical engineering signal "
+                f"worth keeping on your radar across {domain_label} builds."
             )
         else:
             summary = raw_summary
         takeaway = (
-            "Why this reaches beyond one niche:\n"
-            "- Reliability, latency, and security boundaries now intersect in everyday web services.\n"
-            "- Teams that tighten architecture and verification early avoid costly rework later."
+            "What shifts in practice:\n"
+            "- Tighter defaults before traffic spikes hit.\n"
+            "- Clearer security and latency boundaries."
         )
-        question = "Where does this change what your team reviews before deploying this week?"
+        question = "Does this change anything in what your team is shipping this sprint?"
         body = f"{hook}\n\n{summary}\n\n{takeaway}\n\n{question}"
-        comment = f"Primary source from {planned.trend.source}: {planned.trend.url}"
+        comment = f"Primary source ({planned.trend.source}): {planned.trend.url}"
     else:
         raw_hook = (planned.curriculum_topic or {}).get("hook") or f"Most teams hit scaling limits earlier on {planned.topic}."
         hook = _clamp_hook(str(raw_hook), fallback=planned.topic, limit=138)
-        lead = f"{planned.topic} decides whether traffic spikes stay boring or page everyone on call."
+        lead = f"{planned.topic} decides whether peak load stays boring or wakes up on-call."
         checklist = (
-            "What separates resilient production setups from fragile ones:\n"
-            "1. Measure real tail latency before tuning isolated micro-benchmarks.\n"
-            "2. Bound retries, queues, and timeouts so one dependency cannot cascade.\n"
-            "3. Pair automation with clear observability you can inspect under load."
+            "Three quick checks before shipping:\n"
+            "- Measure real p95 tail latency.\n"
+            "- Bound retries, pools, and timeouts explicitly.\n"
+            "- Keep logs clean enough to debug in two minutes."
         )
-        question = f"Which failure mode around {planned.topic} surprised your team most recently?"
+        question = f"Which edge case in {planned.topic} bit your team recently?"
         body = f"{hook}\n\n{lead}\n\n{checklist}\n\n{question}"
         ref = ", ".join(planned.source_urls)
         comment = f"Reference documentation: {ref}" if ref else "Save this breakdown for your next architecture review."
 
     if planned.experimental_format == ExperimentalFormat.TOOL_SHOWDOWN:
-        body = f"{hook}\n\nHere is a practical engineering showdown on {planned.topic} focusing on latency, ergonomics, and maintenance risk.\n\n{body.split(chr(10) * 2, 1)[-1]}"
+        body = f"{hook}\n\nQuick side-by-side take on {planned.topic}: latency vs maintenance cost.\n\n{body.split(chr(10) * 2, 1)[-1]}"
     elif planned.experimental_format == ExperimentalFormat.TEARDOWN_CASE_STUDY:
-        body = f"{hook}\n\nSunday teardown on {planned.topic}: symptom -> root cause -> safeguard.\n\n{body.split(chr(10) * 2, 1)[-1]}"
+        body = f"{hook}\n\nSunday teardown on {planned.topic}: symptom -> root cause -> guardrail.\n\n{body.split(chr(10) * 2, 1)[-1]}"
     elif planned.experimental_format == ExperimentalFormat.CONTRARIAN_TAKE:
-        body = f"{hook}\n\nQuiet take on {planned.topic}: simpler guardrails usually outlast flashy rewrites.\n\n{body.split(chr(10) * 2, 1)[-1]}"
+        body = f"{hook}\n\nQuiet take on {planned.topic}: simple constraints usually outlast complex rewrites.\n\n{body.split(chr(10) * 2, 1)[-1]}"
 
     return {
         "hook_line": hook,
         "post_body": body,
         "first_comment": comment,
-        "hashtags": _DOMAIN_HASHTAGS.get(planned.domain, ["#SoftwareEngineering", "#FullStack"]),
+        "hashtags": _normalize_hashtags([], planned.domain, topic_seed=planned.topic)[:4],
     }
 
 
@@ -234,17 +320,19 @@ def generate_linkedin_post(
     voice_path: Path,
     backend: LinkedInCopyBackend | None = None,
     offline: bool = False,
+    skills_dir: Path | None = None,
 ) -> LinkedInPostDraft:
-    """Generate a FACTS-safe, dwell-optimized LinkedInPostDraft with zero body URLs."""
+    """Generate a FACTS-safe, minimalistic, humanized LinkedInPostDraft with zero body URLs."""
     brand_profile = brand_profile_path.read_text(encoding="utf-8") if brand_profile_path.exists() else ""
     voice_guide = voice_path.read_text(encoding="utf-8") if voice_path.exists() else ""
+    skills_context = load_copywriting_skills(skills_dir)
 
     if offline:
         payload = _offline_copy(planned)
     else:
         if backend is None:
             raise LinkedInCopyError("Live copy generation requires a configured LinkedInCopyBackend or offline=True")
-        prompt = _build_prompt(planned, brand_profile, voice_guide)
+        prompt = _build_prompt(planned, brand_profile, voice_guide, skills_context=skills_context)
         raw = backend.generate_post_json(prompt)
         try:
             payload = json.loads(strip_code_fences(raw))
@@ -253,7 +341,7 @@ def generate_linkedin_post(
         if not isinstance(payload, dict):
             raise LinkedInCopyError("LinkedIn copy JSON payload must be a JSON object")
 
-    raw_body = str(payload.get("post_body", "")).strip()
+    raw_body = _scrub_ai_cliches(str(payload.get("post_body", "")).strip())
     cleaned_body, leaked_body_urls = _sanitize_body_urls(raw_body)
     if not cleaned_body:
         raise LinkedInCopyError("Generated LinkedIn post_body is empty after sanitization")
@@ -262,13 +350,13 @@ def generate_linkedin_post(
     lines[0] = _clamp_hook(lines[0], fallback=planned.topic, limit=140)
     normalized_body = "\n".join(lines).strip()
 
-    raw_hook = str(payload.get("hook_line") or lines[0])
+    raw_hook = _scrub_ai_cliches(str(payload.get("hook_line") or lines[0]))
     sanitized_hook, leaked_hook_urls = _sanitize_body_urls(raw_hook)
     hook_line = _clamp_hook(sanitized_hook or lines[0], fallback=planned.topic, limit=140)
 
     merged_urls = list(dict.fromkeys([*planned.source_urls, *leaked_body_urls, *leaked_hook_urls]))
     first_comment = _ensure_first_comment(str(payload.get("first_comment", "")), merged_urls)
-    hashtags = _normalize_hashtags(payload.get("hashtags"), planned.domain)
+    hashtags = _normalize_hashtags(payload.get("hashtags"), planned.domain, topic_seed=planned.topic)
 
     try:
         return LinkedInPostDraft(

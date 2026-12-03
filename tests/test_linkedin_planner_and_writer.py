@@ -180,3 +180,46 @@ def test_generate_linkedin_post_handles_uppercase_urls_markdown_and_short_first_
     assert "https://" not in draft.hook_line.lower()
     assert 8 <= len(draft.hook_line) <= 145
     assert "HTTPS://nvd.nist.gov/vuln/detail/CVE-2026-7777" in draft.first_comment
+
+
+def test_generate_linkedin_post_loads_copywriting_skills_and_scrubs_ai_cliches():
+    import json
+
+    seen_prompts: list[str] = []
+
+    class _RecordingBackend:
+        def generate_post_json(self, prompt: str) -> str:
+            seen_prompts.append(prompt)
+            return json.dumps(
+                {
+                    "hook_line": "I'm excited to share: Postgres connection spikes hit harder than disk alerts.",
+                    "post_body": (
+                        "I'm excited to share: Postgres connection spikes hit harder than disk alerts.\n\n"
+                        "In today's fast-paced world, let's delve into transaction pooling.\n\n"
+                        "- Cap app pool sizes early\n"
+                        "- Watch p95 wait queue depth\n\n"
+                        "What pool size surprised you first?"
+                    ),
+                    "first_comment": "Docs: https://www.postgresql.org/docs/current/",
+                    "hashtags": ["#PostgreSQL", "#Backend"],
+                }
+            )
+
+    slot = resolve_day_slot(
+        date(2026, 12, 7),
+        Path("config/linkedin_schedule.yaml"),
+        Path("config/curriculum.yaml"),
+        _sample_trends(),
+    )
+    draft = generate_linkedin_post(
+        slot,
+        brand_profile_path=Path("config/brand_profile.md"),
+        voice_path=Path("config/voice.md"),
+        backend=_RecordingBackend(),
+        skills_dir=Path(".agents/skills"),
+    )
+    assert "ACTIVATED COPY & HUMANIZER SKILLS" in seen_prompts[0]
+    assert "linkedin-humanized-minimal" in seen_prompts[0]
+    assert "I'm excited to share" not in draft.post_body
+    assert "delve into" not in draft.post_body.lower()
+    assert 2 <= len(draft.hashtags) <= 4

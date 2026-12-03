@@ -3,7 +3,7 @@
 import argparse
 import gc
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from PIL import Image
 
@@ -62,8 +62,10 @@ def run_flux2_klein_multiref(
     pipe = Flux2KleinPipeline.from_pretrained(str(model_dir), torch_dtype=torch.bfloat16)
     pipe.enable_model_cpu_offload()
 
-    layout_img = load_image(str(work_dir / Path(job["layout_ref_path"]).name)).convert("RGB").resize(TARGET_GEN_SIZE)
-    palette_img = load_image(str(work_dir / Path(job["palette_ref_path"]).name)).convert("RGB").resize(TARGET_GEN_SIZE)
+    layout_name = PureWindowsPath(job["layout_ref_path"]).name
+    palette_name = PureWindowsPath(job["palette_ref_path"]).name
+    layout_img = load_image(str(work_dir / layout_name)).convert("RGB").resize(TARGET_GEN_SIZE)
+    palette_img = load_image(str(work_dir / palette_name)).convert("RGB").resize(TARGET_GEN_SIZE)
     ref_images = [layout_img, palette_img]
 
     out_paths: list[Path] = []
@@ -104,7 +106,7 @@ def main() -> None:
     print(f"Has FluxKontextPipeline: {hasattr(diffusers, 'FluxKontextPipeline')}", flush=True)
 
     default_work = _find_work_dir()
-    default_out = Path("/kaggle/working/flux_slides") if Path("/kaggle/working").exists() else Path("flux_slides")
+    default_out = Path("/kaggle/working") if Path("/kaggle/working").exists() else Path("flux_slides")
 
     parser = argparse.ArgumentParser(description="Run FLUX.2-klein multi-ref carousel on Kaggle GPU.")
     parser.add_argument("--work-dir", type=Path, default=default_work)

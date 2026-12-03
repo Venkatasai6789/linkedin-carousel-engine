@@ -7,3 +7,4 @@ output/
 *.token.json
 pins_index.json
 /templates/
+vendor/

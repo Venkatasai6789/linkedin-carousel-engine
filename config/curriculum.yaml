@@ -1,0 +1,48 @@
+topics:
+  - topic: "PostgreSQL Connection Pooling"
+    pillar: backend
+    domain: full_stack
+    reference_source: "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+    hook: "Most Postgres outages start with connection exhaustion, not disk space."
+
+  - topic: "Prompt Injection & Agent Tool Boundaries"
+    pillar: ai_engineering
+    domain: cybersecurity
+    reference_source: "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+    hook: "Giving an AI agent shell access without privilege boundaries is RCE by design."
+
+  - topic: "Zero-Downtime Database Migrations"
+    pillar: system_design
+    domain: full_stack
+    reference_source: "https://www.postgresql.org/docs/current/sql-altertable.html"
+    hook: "One blocking ALTER TABLE can stall every checkout request in 3 seconds."
+
+  - topic: "Evaluating AI Coding Agents Beyond Benchmarks"
+    pillar: ai_engineering
+    domain: ai_tools
+    reference_source: "https://www.swebench.com/"
+    hook: "Leaderboard pass rates collapse when real repos carry legacy side effects."
+
+  - topic: "API Rate Limiting: Token Bucket vs Sliding Window"
+    pillar: backend
+    domain: software_engineering
+    reference_source: "https://redis.io/glossary/rate-limiting/"
+    hook: "Fixed-window counters let 2x burst spikes slip through every minute boundary."
+
+  - topic: "JWT Session Pitfalls & Short-Lived Refresh Rotation"
+    pillar: frontend
+    domain: cybersecurity
+    reference_source: "https://datatracker.ietf.org/doc/html/rfc9700"
+    hook: "Storing long-lived JWTs in localStorage hands XSS attacks permanent account control."
+
+  - topic: "Streaming Server Components & Backpressure in Full-Stack Apps"
+    pillar: frontend
+    domain: full_stack
+    reference_source: "https://react.dev/reference/react-dom/server"
+    hook: "Streaming SSR lowers TTFB, until one slow query blocks Suspense boundaries."
+
+  - topic: "Supply-Chain Lockfile Verification in CI/CD"
+    pillar: engineering_craft
+    domain: cybersecurity
+    reference_source: "https://slsa.dev/"
+    hook: "Unpinned dependency installs turn routine CI builds into supply-chain entry points."

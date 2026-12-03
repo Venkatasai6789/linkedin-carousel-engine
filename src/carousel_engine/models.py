@@ -234,3 +234,112 @@ class FluxCarouselJob(BaseModel):
         if not (6 <= len(self.slides) <= 8):
             raise ValueError(f"FluxCarouselJob requires 6 to 8 slides, got {len(self.slides)}")
         return self
+
+
+URL_RE = re.compile(r"https?://\S+", re.IGNORECASE)
+
+
+class DaySlotKind(StrEnum):
+    RICH_TREND = "rich_trend"
+    KNOWLEDGE_CAROUSEL = "knowledge_carousel"
+    EXPERIMENTAL = "experimental"
+
+
+class ExperimentalFormat(StrEnum):
+    TOOL_SHOWDOWN = "tool_showdown"
+    TEARDOWN_CASE_STUDY = "teardown_case_study"
+    CONTRARIAN_TAKE = "contrarian_take"
+
+
+class TrendDomain(StrEnum):
+    AI_TOOLS = "ai_tools"
+    SOFTWARE_ENGINEERING = "software_engineering"
+    FULL_STACK = "full_stack"
+    CYBERSECURITY = "cybersecurity"
+
+
+class TrendCandidate(BaseModel):
+    trend_id: str = Field(min_length=1)
+    title: str = Field(min_length=4)
+    url: str = Field(min_length=10)
+    source: str = Field(min_length=1)
+    domain: TrendDomain
+    pillar: PillarId
+    summary: str = ""
+    published_at: str = ""
+    score: float = 0.0
+    fit_score: float = 0.0
+    safety_passed: bool = True
+    link_verified: bool = False
+    series_name: str = ""
+
+    @field_validator("url")
+    @classmethod
+    def validate_http_url(cls, value: str) -> str:
+        clean = value.strip()
+        if not clean.startswith(("http://", "https://")):
+            raise ValueError(f"TrendCandidate.url must start with http:// or https://, got {value!r}")
+        return clean
+
+
+class WeeklyScheduleSlot(BaseModel):
+    day_of_week: Literal[
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday",
+    ]
+    slot_kind: DaySlotKind
+    series_title: str = Field(min_length=1)
+    format_type: Literal["single_visual_post", "pdf_carousel", "experimental_post"]
+    preferred_domains: list[TrendDomain] = Field(default_factory=list)
+    experimental_rotation: list[ExperimentalFormat] = Field(default_factory=list)
+
+
+class LinkedInPostDraft(BaseModel):
+    date_ist: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    slot_kind: DaySlotKind
+    topic: str = Field(min_length=3)
+    pillar: PillarId = PillarId.BACKEND
+    domain: TrendDomain = TrendDomain.SOFTWARE_ENGINEERING
+    experimental_format: ExperimentalFormat | None = None
+    hook_line: str = Field(min_length=8, max_length=145)
+    post_body: str = Field(min_length=80, max_length=3000)
+    first_comment: str = ""
+    source_urls: list[str] = Field(default_factory=list)
+    hashtags: list[str] = Field(default_factory=list, max_length=5)
+    pdf_path: Path | None = None
+    image_path: Path | None = None
+    ai_disclosure: bool = False
+
+    @model_validator(mode="after")
+    def validate_body_links_and_hook(self) -> "LinkedInPostDraft":
+        if URL_RE.search(self.post_body):
+            raise ValueError("LinkedIn post_body must not contain raw http:// or https:// URLs; place links in first_comment.")
+        first_line = self.post_body.strip().splitlines()[0].strip()
+        if len(first_line) > 145:
+            raise ValueError(f"Opening line exceeds 145 chars mobile cutoff ({len(first_line)} chars).")
+        return self
+
+
+class PublishRecord(BaseModel):
+    date_ist: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    slot_kind: DaySlotKind
+    topic: str = Field(min_length=1)
+    post_urn: str = Field(min_length=1)
+    comment_urn: str | None = None
+    source_urls: list[str] = Field(default_factory=list)
+    published_at_utc: str = Field(min_length=1)
+
+
+class PublishResult(BaseModel):
+    published: bool
+    dry_run: bool = False
+    post_urn: str | None = None
+    comment_urn: str | None = None
+    asset_urn: str | None = None
+    date_ist: str
+    message: str = ""

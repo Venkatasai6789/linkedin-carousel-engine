@@ -1,0 +1,51 @@
+timezone: "Asia/Kolkata"
+publish_time_ist: "09:00"
+cron_utc: "30 3 * * *"
+max_posts_per_day: 1
+
+days:
+  - day_of_week: monday
+    slot_kind: rich_trend
+    series_title: "AI & Tooling Radar"
+    format_type: single_visual_post
+    preferred_domains: [ai_tools, software_engineering]
+
+  - day_of_week: tuesday
+    slot_kind: knowledge_carousel
+    series_title: "Architecture Deep Dive"
+    format_type: pdf_carousel
+    preferred_domains: [full_stack, software_engineering]
+
+  - day_of_week: wednesday
+    slot_kind: rich_trend
+    series_title: "Security & Stack Brief"
+    format_type: single_visual_post
+    preferred_domains: [cybersecurity, full_stack]
+
+  - day_of_week: thursday
+    slot_kind: knowledge_carousel
+    series_title: "Production Playbook"
+    format_type: pdf_carousel
+    preferred_domains: [ai_tools, software_engineering]
+
+  - day_of_week: friday
+    slot_kind: rich_trend
+    series_title: "Weekly Tech Pulse"
+    format_type: single_visual_post
+    preferred_domains: [ai_tools, full_stack, cybersecurity]
+
+  - day_of_week: saturday
+    slot_kind: knowledge_carousel
+    series_title: "Systems Craft Carousel"
+    format_type: pdf_carousel
+    preferred_domains: [cybersecurity, full_stack]
+
+  - day_of_week: sunday
+    slot_kind: experimental
+    series_title: "Sunday Lab"
+    format_type: experimental_post
+    preferred_domains: [ai_tools, software_engineering, full_stack, cybersecurity]
+    experimental_rotation:
+      - tool_showdown
+      - teardown_case_study
+      - contrarian_take

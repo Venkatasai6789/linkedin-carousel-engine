@@ -5,6 +5,7 @@ import pytest
 from carousel_engine.extraction.layout_extractor import (
     DesignExtractionError,
     OfflineDesignAnalyzer,
+    analyze_pixels_structure,
     extract_canny_edges,
     extract_references,
     isolate_and_analyze_layout,
@@ -105,3 +106,27 @@ def test_extract_canny_edges_produces_grayscale_edges():
     edges = extract_canny_edges(img)
     assert edges.size == (200, 250)
     assert max(edges.convert("L").getdata()) > 100
+
+
+def test_analyze_pixels_structure_measures_alignment_bands_and_bbox():
+    # White portrait card with left-aligned header/headline blocks + bottom-right visual prop
+    img = Image.new("RGB", (400, 500), (255, 255, 255))
+    draw = ImageDraw.Draw(img)
+    draw.rectangle([40, 40, 160, 65], fill=(30, 35, 50))
+    draw.rectangle([40, 120, 260, 290], fill=(20, 24, 38))
+    draw.rectangle([200, 310, 395, 440], fill=(15, 18, 25))
+    draw.rectangle([40, 445, 140, 465], fill=(40, 45, 70))
+
+    metrics = analyze_pixels_structure(img)
+    assert metrics["alignment"] == "left-aligned"
+    assert metrics["corner_rgb"] == [255, 255, 255]
+    assert metrics["foreground_bbox"]["x_min"] <= 0.12
+    assert metrics["band_activity"]["headline"] > 0.25
+    assert metrics["band_activity"]["visual_body"] > 0.20
+
+    import json, io
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    parsed = json.loads(OfflineDesignAnalyzer().analyze_image(buf.getvalue(), "image/png", ""))
+    assert "left-aligned" in parsed["typography_style"].lower()
+    assert "pixel" in parsed["background_notes"].lower()

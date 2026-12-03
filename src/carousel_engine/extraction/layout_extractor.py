@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 import shutil
-from typing import Protocol
+from typing import Any, Protocol
 
 from PIL import Image, ImageEnhance, ImageFilter, ImageOps, ImageStat
 from pydantic import ValidationError
@@ -49,8 +49,87 @@ class GeminiDesignAnalyzer:
         return response.text or ""
 
 
+def analyze_pixels_structure(img: Image.Image) -> dict[str, Any]:
+    """Perform pixel-by-pixel spatial, alignment, band activity, and bbox measurement."""
+    rgb = img.convert("RGB")
+    orig_w, orig_h = rgb.size
+    sw, sh = 100, 125
+    small = rgb.resize((sw, sh), Image.Resampling.BILINEAR)
+
+    corners = [small.getpixel(pt) for pt in ((2, 2), (sw - 3, 2), (2, sh - 3), (sw - 3, sh - 3))]
+    corner_rgb = [sorted(c[ch] for c in corners)[1] for ch in range(3)]
+    corner_spread = sum(
+        sum(abs(c[ch] - corner_rgb[ch]) for ch in range(3)) for c in corners
+    ) / len(corners)
+
+    fg_pts: list[tuple[int, int]] = []
+    for y in range(sh):
+        for x in range(sw):
+            px = small.getpixel((x, y))
+            if sum(abs(px[c] - corner_rgb[c]) for c in range(3)) > 32:
+                fg_pts.append((x, y))
+
+    if fg_pts:
+        xs = [p[0] for p in fg_pts]
+        ys = [p[1] for p in fg_pts]
+        fg_bbox = {
+            "x_min": round(max(0.0, min(xs) / sw), 2),
+            "y_min": round(max(0.0, min(ys) / sh), 2),
+            "x_max": round(min(1.0, (max(xs) + 1) / sw), 2),
+            "y_max": round(min(1.0, (max(ys) + 1) / sh), 2),
+        }
+    else:
+        fg_bbox = {"x_min": 0.04, "y_min": 0.04, "x_max": 0.96, "y_max": 0.96}
+
+    bands = {
+        "header": (0, int(sh * 0.16)),
+        "headline": (int(sh * 0.16), int(sh * 0.60)),
+        "visual_body": (int(sh * 0.58), int(sh * 0.88)),
+        "footer": (int(sh * 0.88), sh),
+    }
+    band_activity: dict[str, float] = {}
+    for name, (y0, y1) in bands.items():
+        area = max(1, (y1 - y0) * sw)
+        active = sum(1 for _, y in fg_pts if y0 <= y < y1)
+        band_activity[name] = round(active / area, 3)
+
+    hx0, hx1 = bands["headline"]
+    h_left = sum(1 for x, y in fg_pts if hx0 <= y < hx1 and x < sw // 2)
+    h_right = sum(1 for x, y in fg_pts if hx0 <= y < hx1 and x >= sw // 2)
+    if h_left > max(8, int(h_right * 1.35)):
+        alignment = "left-aligned"
+    elif h_right > max(8, int(h_left * 1.35)):
+        alignment = "right-aligned"
+    else:
+        alignment = "centered"
+
+    vx0, vx1 = bands["visual_body"]
+    v_left = sum(1 for x, y in fg_pts if vx0 <= y < vx1 and x < sw // 2)
+    v_right = sum(1 for x, y in fg_pts if vx0 <= y < vx1 and x >= sw // 2)
+    if v_right > max(8, int(v_left * 1.35)):
+        visual_anchor = "lower-right anchored"
+    elif v_left > max(8, int(v_right * 1.35)):
+        visual_anchor = "lower-left anchored"
+    else:
+        visual_anchor = "centered lower-middle"
+
+    stat = ImageStat.Stat(rgb)
+    mean_lum = round(sum(stat.mean) / 3.0, 1)
+    return {
+        "image_size": [orig_w, orig_h],
+        "aspect": round(orig_w / max(1, orig_h), 3),
+        "corner_rgb": corner_rgb,
+        "flat_canvas": corner_spread < 18.0,
+        "mean_luminance": mean_lum,
+        "foreground_bbox": fg_bbox,
+        "band_activity": band_activity,
+        "alignment": alignment,
+        "visual_anchor": visual_anchor,
+    }
+
+
 class OfflineDesignAnalyzer:
-    """Heuristic analyzer for offline testing when GEMINI_API_KEY is absent."""
+    """Pixel-measurement analyzer for offline execution when GEMINI_API_KEY is absent."""
 
     def analyze_image(self, image_bytes: bytes, mime_type: str, prompt: str) -> str:
         import io
@@ -58,33 +137,43 @@ class OfflineDesignAnalyzer:
         with Image.open(io.BytesIO(image_bytes)) as raw:
             img = raw.convert("RGB")
             w, h = img.size
+            metrics = analyze_pixels_structure(img)
             aspect = w / max(1, h)
-            stat = ImageStat.Stat(img)
-            mean_lum = sum(stat.mean) / 3.0
+            mean_lum = metrics["mean_luminance"]
 
-        # Detect wide promo mockup banners (like 3x2 mockup on purple canvas) vs 3x3 square grid vs single card
+        align = metrics["alignment"]
+        anchor = metrics["visual_anchor"]
+        bands = metrics["band_activity"]
+        bbox = metrics["foreground_bbox"]
+        surface_desc = (
+            "clean flat matte single-tone canvas with generous negative space"
+            if metrics["flat_canvas"]
+            else "subtle tonal gradient background with soft ambient glow"
+        )
+
+        # Detect wide promo mockup banners vs editorial grid vs clean portrait single card
         if aspect > 1.35:
             is_collage = True
             box = {"x_min": 0.47, "y_min": 0.20, "x_max": 0.59, "y_max": 0.50}
             archetype = "soft_aura_minimal_card"
-            typography = "Bold condensed geometric sans-serif title on clean frosted surface with tiny bottom handle"
+            typography = f"Bold condensed geometric sans-serif {align} title on clean frosted surface with tiny bottom handle"
             ui_elements = [
                 "soft radial corner aura blur",
-                "centered bold geometric headline",
+                f"{align} bold geometric headline",
                 "minimalist brand footer mark",
                 "circular next-slide arrow button bottom-right",
             ]
             texture = "smooth matte frost surface with soft atmospheric gradient glow"
             illustration = "clean minimalist abstract accent without clutter"
-        elif 0.72 <= aspect <= 0.85 and mean_lum < 120:
+        elif 0.72 <= aspect <= 0.85 and mean_lum < 120 and bands["header"] > 0.20 and bands["footer"] > 0.20:
             is_collage = True
             box = {"x_min": 0.35, "y_min": 0.35, "x_max": 0.65, "y_max": 0.61}
             archetype = "obsidian_editorial_grid"
-            typography = "Oversized tight-tracked uppercase condensed sans headline with small pill CTA"
+            typography = f"Oversized tight-tracked {align} condensed sans headline with small pill CTA"
             ui_elements = [
                 "top-left brand wordmark",
-                "oversized stacked condensed headline",
-                "high-contrast 3D hero cutout center-bottom",
+                f"oversized stacked {align} headline",
+                f"high-contrast 3D hero cutout {anchor}",
                 "circular arrow badge bottom-right",
             ]
             texture = "deep matte obsidian background with sharp editorial typography contrast"
@@ -93,10 +182,10 @@ class OfflineDesignAnalyzer:
             is_collage = True
             box = {"x_min": 0.10, "y_min": 0.24, "x_max": 0.43, "y_max": 0.86}
             archetype = "corporate_case_study_card"
-            typography = "Clean modern grotesque headline inside crisp floating card with tag pill"
+            typography = f"Clean modern grotesque {align} headline inside crisp floating card with tag pill"
             ui_elements = [
                 "uppercase category tag top-left",
-                "clean editorial question/statement title",
+                f"clean editorial {align} statement title",
                 "rounded bottom visual strip inside card",
                 "circular arrow action dot bottom-right",
             ]
@@ -104,17 +193,20 @@ class OfflineDesignAnalyzer:
             illustration = "sleek cropped architectural 3D render strip"
         else:
             is_collage = False
-            box = {"x_min": 0.04, "y_min": 0.04, "x_max": 0.96, "y_max": 0.96}
-            archetype = "modern_tech_editorial"
-            typography = "Crisp geometric sans-serif headline with balanced subtitle hierarchy"
+            box = {"x_min": 0.0, "y_min": 0.0, "x_max": 1.0, "y_max": 1.0}
+            archetype = "editorial_minimal_single_card" if metrics["flat_canvas"] else "modern_tech_editorial"
+            typography = (
+                f"progressive-weight {align} geometric sans-serif stacked display headline "
+                "transitioning from light upper words to heavy bold lower emphasis with micro-header and footer handle"
+            )
             ui_elements = [
-                "top badge pill",
-                "elevated central content frame",
-                "subtle grid or glow texture",
-                "clean bottom slide indicator",
+                "top-left two-line brand wordmark lockup",
+                f"{align} multi-line progressive-weight headline block",
+                f"studio-lit 3D isometric tech cutout positioned {anchor}",
+                "clean single-line bottom-left social handle",
             ]
-            texture = "modern glassmorphic surface with subtle glow depth"
-            illustration = "clean 3D tech diagram or node graphic"
+            texture = surface_desc
+            illustration = f"clean studio-lit 3D tech hardware cutout anchored {anchor}"
 
         payload = {
             "source_pin_id": "offline",
@@ -126,12 +218,15 @@ class OfflineDesignAnalyzer:
             "surface_texture": texture,
             "illustration_style": illustration,
             "spatial_zones": {
-                "header": "top 12% reserved for small badge/logo and slide counter",
-                "headline": "upper-middle bold typographic hook",
-                "visual_body": "lower-middle card, code block, or 3D visual focal area",
-                "footer": "bottom 10% for handle and circular swipe arrow",
+                "header": f"y=0.00-0.16 ({round(bands['header'] * 100, 1)}% foreground density), top-left header lockup",
+                "headline": f"y=0.16-0.60 ({round(bands['headline'] * 100, 1)}% density), {align} bold display block inside x={bbox['x_min']}-{bbox['x_max']}",
+                "visual_body": f"y=0.58-0.88 ({round(bands['visual_body'] * 100, 1)}% density), {anchor} studio 3D visual prop",
+                "footer": f"y=0.88-1.00 ({round(bands['footer'] * 100, 1)}% density), left-aligned handle mark",
             },
-            "background_notes": "Isolated single card reference for FLUX layout conditioning",
+            "background_notes": (
+                f"Pixel-measured {w}x{h} single card | alignment={align} | anchor={anchor} | "
+                f"corner_rgb={metrics['corner_rgb']} | fg_bbox={bbox}"
+            ),
         }
         return json.dumps(payload)
 

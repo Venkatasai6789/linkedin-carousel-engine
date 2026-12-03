@@ -14,6 +14,6 @@
   "competition_sources": [],
   "kernel_sources": [],
   "model_sources": [
-    "dangkhoa2016/unsloth-flux-2-klein-4b/PyTorch/default/1"
+    "dangkhoa2016/unsloth-flux-2-klein-base-4b/PyTorch/default/1"
   ]
 }

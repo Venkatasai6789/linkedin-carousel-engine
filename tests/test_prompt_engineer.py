@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 from PIL import Image, ImageDraw
 import pytest
 
@@ -7,7 +8,10 @@ from carousel_engine.models import BrandConfig, FluxCarouselJob, PillarId, PinAs
 from carousel_engine.prompt_engineer.engine import (
     PromptEngineeringError,
     engineer_flux_carousel_job,
+    hex_to_descriptive_color,
 )
+
+HEX_TOKEN_RE = re.compile(r"#[0-9A-Fa-f]{6}\b")
 
 
 class _StubPromptEngineer:
@@ -64,21 +68,32 @@ def test_engineer_flux_carousel_job_sends_both_images_and_parses_fenced_json(tmp
     assert len(stub.calls) == 1
     sent_prompt, layout_sz, pal_sz = stub.calls[0]
     assert layout_sz > 0 and pal_sz > 0
-    assert refs.palette.bg_canvas in sent_prompt and refs.palette.accent in sent_prompt
+    assert "image 1" in sent_prompt.lower() and "image 2" in sent_prompt.lower()
+    # Hex codes injected by an LLM backend must be stripped before reaching FLUX
+    for slide in job.slides:
+        assert not HEX_TOKEN_RE.search(slide.kontext_prompt)
+        assert not HEX_TOKEN_RE.search(slide.dual_adapter_prompt)
     assert (tmp_path / "refs" / "flux_job.json").exists()
 
 
-def test_engineer_flux_carousel_job_offline_embeds_layout_ui_and_extracted_palette(tmp_path: Path):
+def test_engineer_flux_carousel_job_offline_uses_hex_free_palette_and_concise_copy(tmp_path: Path):
     refs = _sample_refs(tmp_path)
     brand = BrandConfig(author_name="Priya Dev", author_title="Staff SWE", linkedin_handle="@priyadev", cta_text="Follow for notes")
     job = engineer_flux_carousel_job("Postgres Connection Pooling", refs, brand=brand, offline=True)
 
     assert 6 <= len(job.slides) <= 8
+    accent_desc = hex_to_descriptive_color(refs.palette.accent)
+    canvas_desc = hex_to_descriptive_color(refs.palette.bg_canvas)
+    for slide in job.slides:
+        assert len(slide.quoted_headline.split()) <= 4
+        assert len(slide.quoted_body.split()) <= 6
+        assert not HEX_TOKEN_RE.search(slide.kontext_prompt)
+        assert not HEX_TOKEN_RE.search(slide.dual_adapter_prompt)
     cover = job.slides[0]
     assert f'"{cover.quoted_headline}"' in cover.kontext_prompt
-    assert refs.palette.accent in cover.kontext_prompt
-    assert refs.palette.bg_canvas in cover.dual_adapter_prompt
-    assert "@priyadev" in job.slides[-1].kontext_prompt
+    assert accent_desc in cover.kontext_prompt
+    assert canvas_desc in cover.dual_adapter_prompt
+    assert "Priya Dev" in job.slides[-1].kontext_prompt
 
 
 def test_engineer_flux_carousel_job_rejects_malformed_json(tmp_path: Path):

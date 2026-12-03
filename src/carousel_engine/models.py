@@ -39,7 +39,7 @@ class SlideKind(StrEnum):
 
 class PinAsset(BaseModel):
     pin_id: str = Field(min_length=1)
-    source: Literal["pinterest_api", "local"]
+    source: Literal["pinterest_api", "pinterest_web", "local"]
     title: str = ""
     description: str = ""
     image_url: str | None = None

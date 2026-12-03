@@ -1,31 +1,51 @@
 ---
 name: flux-kaggle-carousel-pipeline
-description: Executes FLUX.1-Kontext-dev or FLUX.1-dev+ControlNet+Redux on Kaggle T4 GPUs using engineered flux_job.json prompts, exports 1080x1350 slides and carousel.pdf, and builds a side-by-side visual comparison against Pinterest inspirations. Use when running FLUX image generation on Kaggle (via Kaggle MCP or Kaggle CLI) and verifying visual fidelity.
+description: Executes 3-input carousel generation on Kaggle T4 GPUs (FLUX.2-klein-4b or unsloth-flux-2-klein-base-4b) or via the /ai-image-generation belt CLI, exports 1080x1350 slides and carousel.pdf, and builds a side-by-side comparison sheet against Pinterest inspirations. Use when running FLUX.2 or cloud multi-reference generation and comparing results.
 ---
 
-# FLUX Kaggle Carousel Pipeline
+# FLUX.2 Kaggle & Cloud Carousel Pipeline
 
 ## Workflow Checklist
 
 ```
 Task Progress:
-- [ ] Step 1: Verify `output/refs/flux_job.json`, `layout_ref_4x5.png`, `layout_canny.png`, and `palette_ref.png` exist
-- [ ] Step 2: Run FLUX generation on Kaggle T4 GPU (via Kaggle MCP server or `kaggle kernels push`)
-- [ ] Step 3: Collect generated `slide_01.png`..`slide_0N.png` (upscaled to 1080x1350) and `carousel.pdf`
+- [ ] Step 1: Verify full-res `output/refs/layout_ref_4x5.png`, `palette_ref.png`, and hex-free `flux_job.json` exist
+- [ ] Step 2: Generate slides via Kaggle T4 GPU (`unsloth-flux-2-klein-base-4b` or `4b`) OR `/ai-image-generation` `generate-belt`
+- [ ] Step 3: Collect generated `slide_01.png`..`slide_0N.png` (`1080x1350`) and `carousel.pdf`
 - [ ] Step 4: Run `compare-outputs` to generate `comparison_sheet.png` and `comparison_report.json`
-- [ ] Step 5: Inspect `comparison_sheet.png` visually for layout faithfulness, typography legibility, and color accuracy
+- [ ] Step 5: Inspect `comparison_sheet.png` visually for layout faithfulness, clean spelling, and color fidelity
 ```
 
-## Kaggle T4 Memory Rules
+## Option A: Kaggle GPU (`Flux2KleinPipeline`, Offline Kaggle Models)
 
-1. **Always use 4-bit NF4 quantization + CPU offloading on 16GB T4 GPUs:** Full BF16/FP16 12B FLUX weights exceed 16GB VRAM and OOM. Use `BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16)` with `pipe.enable_model_cpu_offload()`.
-2. **Generate at `896x1120` (4:5 multiple of 32), then Lanczos upscale to `1080x1350`:** Keeps T4 peak VRAM safe and maintains exact LinkedIn 4:5 dimensions.
-3. **Never pass a list of two images directly to `FluxKontextPipeline(image=...)`:** Pass the single isolated `layout_ref_4x5.png` with explicit `width=896, height=1120, max_area=896*1120` (or use `dual_controlnet_redux` mode for Canny + Redux dual image inputs).
-4. **Shut down cleanly after generating all slides:** Exit the Kaggle runner script once PNGs/PDF are saved so weekly GPU quota (~30h/week) stays near ~1.5h/week.
+PyPI DNS may fail inside Kaggle workers; attach models directly from Kaggle Models so zero downloads occur at runtime:
+1. **Model selection (`kaggle_flux_worker/kernel-metadata.json` vs `kernel-metadata.base.json`):**
+   - `dangkhoa2016/unsloth-flux-2-klein-base-4b/PyTorch/default/1` (non-distilled, `steps=20`, `guidance_scale=3.5`) — sharper spelling and tighter layout adherence.
+   - `dangkhoa2016/unsloth-flux-2-klein-4b/PyTorch/default/1` (distilled, `steps=4`, `guidance_scale=1.0`) — fast 4-step iteration drafts.
+2. **VRAM rules for 15.6 GB Tesla T4 (never OOM):**
+   - Load `Flux2KleinPipeline.from_pretrained(..., torch_dtype=torch.bfloat16)`.
+   - Call `pipe.enable_sequential_cpu_offload()` and `pipe.vae.enable_tiling()`.
+   - Resize `layout_img` + `palette_img` to `(448, 560)` (`REF_IMAGE_SIZE`), generate at `(640, 800)` (`TARGET_GEN_SIZE`), then Lanczos upscale to `(1080, 1350)`.
+3. **Pass 3 explicit inputs:**
+   - `image=[layout_img, palette_img]`
+   - `prompt="Follow the exact layout structure... of image 1, and strictly apply the color palette... of image 2. " + slide["dual_adapter_prompt"]`
 
-## Running & Comparing
+## Option B: `/ai-image-generation` (`belt` CLI) 3-Input Cloud Pipeline
 
-Push/run `kaggle_flux_worker/run_flux_carousel.py` on Kaggle (via Kaggle MCP server or CLI), pull generated PNGs into `output/flux_run/`, then build the visual comparison board:
+For studio-grade typography and crisp layout adherence without GPU quota limits, run any multi-image model via `belt` (`openai/gpt-image-2-6-sunburst`, `google/gemini-nano-banana-2-1`, `falai/flux-2-klein-lora`, `falai/reve`):
+
+```bash
+# Requires `npx skills add inference-sh/skills@infsh-cli` + `belt login`
+uv run carousel-engine generate-belt \
+  --flux-job output/refs/flux_job.json \
+  --app-id openai/gpt-image-2-6-sunburst \
+  --out-dir output/belt_run
+```
+Use `--manifest-only` to write `belt_manifest.json` even when `belt` CLI is not installed yet.
+
+## Visual Comparison Verification
+
+Compare Image 1 (`layout_ref_4x5.png`) and Image 2 (`palette_ref.png`) against generated slides:
 
 ```bash
 uv run carousel-engine compare-outputs \
@@ -34,8 +54,4 @@ uv run carousel-engine compare-outputs \
   --out-dir output/flux_run
 ```
 
-## Acceptance Check
-
-- Inspect `output/flux_run/comparison_sheet.png` alongside `comparison_report.json`.
-- Verify quoted slide headlines are spelled cleanly, visual hierarchy/UI cards mirror `layout_ref_4x5.png`, and surface/accent colors match `palette_ref.png` swatches.
-- If text/layout drifts, adjust `guidance_scale` / `controlnet_conditioning_scale` or tighten quoted copy in `flux-carousel-prompt-engineer` and re-run.
+Confirm `comparison_sheet.png` shows crisp spelled headlines, zero `#RRGGBB` literal text artifacts on cards, faithful layout zones from Image 1, and `palette_match_ratio >= 0.75` from Image 2.

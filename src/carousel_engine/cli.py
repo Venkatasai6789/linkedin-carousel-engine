@@ -15,6 +15,12 @@ from carousel_engine.extraction.layout_extractor import (
     OfflineDesignAnalyzer,
     extract_references as run_extract_references,
 )
+from carousel_engine.generators.inference_sh import (
+    BeltRunnerError,
+    DEFAULT_MULTIREF_APP,
+    export_belt_manifest,
+    run_belt_carousel,
+)
 from carousel_engine.models import (
     BrandConfig,
     CarouselDeck,
@@ -30,6 +36,11 @@ from carousel_engine.models import (
     TemplateEntry,
 )
 from carousel_engine.pinterest.client import PinterestClient, sync_local_inspirations
+from carousel_engine.pinterest.downloader import (
+    PinDownloadError,
+    download_pin_from_url,
+    download_pins_with_playwright,
+)
 from carousel_engine.pinterest.oauth import run_local_oauth_flow
 from carousel_engine.prompt_engineer.engine import GeminiPromptEngineerBackend, engineer_flux_carousel_job
 from carousel_engine.renderer.comparison import build_comparison_sheet, compare_flux_outputs
@@ -148,6 +159,52 @@ def sync_pins(
     else:
         pins = sync_local_inspirations(inspirations_dir, index_path=inspirations_dir / "pins_index.json")
         typer.echo(f"Synced {len(pins)} new local inspiration images from {inspirations_dir}.")
+
+
+@app.command("download-pin")
+def download_pin_cmd(
+    pin_url: list[str] = typer.Option(..., help="Public Pinterest pin URL(s) (never screenshots; downloads original image)"),
+    out_dir: Path = typer.Option(Path("assets/inspirations"), help="Directory to store downloaded full-res pins"),
+    min_width: int = typer.Option(700, help="Minimum image width in pixels"),
+    min_height: int = typer.Option(700, help="Minimum image height in pixels"),
+    allow_banner: bool = typer.Option(False, help="Allow wide banner collages where height >= 250px and width >= min_width"),
+    browser: bool = typer.Option(False, help="Use Chromium DOM original-image download instead of direct HTTP"),
+    profile_dir: Optional[Path] = typer.Option(None, help="Persistent Chromium profile directory for signed-in sessions"),
+    headless: bool = typer.Option(False, help="Run Chromium headless when --browser is set"),
+) -> None:
+    """Download high-resolution original images from Pinterest pin URLs without taking screenshots."""
+    try:
+        if browser:
+            assets = download_pins_with_playwright(
+                pin_urls=pin_url,
+                dest_dir=out_dir,
+                profile_dir=profile_dir,
+                headed=not headless,
+                min_width=min_width,
+                min_height=min_height,
+                allow_banner=allow_banner,
+            )
+        else:
+            assets = [
+                download_pin_from_url(
+                    u,
+                    dest_dir=out_dir,
+                    min_width=min_width,
+                    min_height=min_height,
+                    allow_banner=allow_banner,
+                )
+                for u in pin_url
+            ]
+    except PinDownloadError as exc:
+        typer.echo(f"Download failed: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    from PIL import Image
+
+    for asset in assets:
+        with Image.open(asset.local_path) as im:
+            w, h = im.size
+        typer.echo(f"Downloaded pin {asset.pin_id} ({w}x{h}) -> {asset.local_path} [source={asset.image_url}]")
 
 
 @app.command("extract-palette")
@@ -390,6 +447,29 @@ def compare_outputs_cmd(
         f"Comparison Sheet: {report.comparison_image_path}\n"
         f"Palette Match: {report.palette_match_ratio * 100:.0f}% | Missing Swatches: {report.missing_swatches}"
     )
+
+
+@app.command("generate-belt")
+def generate_belt_cmd(
+    flux_job: Path = typer.Option(Path("output/refs/flux_job.json"), help="Path to flux_job.json"),
+    out_dir: Path = typer.Option(Path("output/belt_run"), help="Directory to write belt_manifest.json and slides"),
+    app_id: str = typer.Option(DEFAULT_MULTIREF_APP, help="/ai-image-generation app ID supporting multi-image inputs"),
+    manifest_only: bool = typer.Option(False, help="Only write belt_manifest.json without invoking belt CLI"),
+) -> None:
+    """Run 3-input (/ai-image-generation belt CLI) generation: [Layout Ref, Palette Ref] + prompt."""
+    job = FluxCarouselJob.model_validate_json(flux_job.read_text(encoding="utf-8"))
+    if manifest_only:
+        manifest_path = export_belt_manifest(job, out_dir=out_dir, app_id=app_id)
+        typer.echo(f"Exported 3-input belt manifest ({app_id}) -> {manifest_path}")
+        return
+
+    try:
+        slide_paths = run_belt_carousel(job, out_dir=out_dir, app_id=app_id)
+    except BeltRunnerError as exc:
+        typer.echo(f"{exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    typer.echo(f"Generated {len(slide_paths)} slides via {app_id} -> {out_dir}")
 
 
 if __name__ == "__main__":

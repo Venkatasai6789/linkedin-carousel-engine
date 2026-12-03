@@ -45,6 +45,7 @@ def run_flux2_klein_multiref(
     model_dir: Path,
     out_dir: Path,
     steps: int = 4,
+    guidance_scale: float = 1.0,
     seed: int = 42,
 ) -> list[Path]:
     import diffusers
@@ -89,7 +90,7 @@ def run_flux2_klein_multiref(
             width=TARGET_GEN_SIZE[0],
             height=TARGET_GEN_SIZE[1],
             num_inference_steps=steps,
-            guidance_scale=1.0,
+            guidance_scale=guidance_scale,
             generator=gen,
         ).images[0]
         upscaled = result.resize(LINKEDIN_SLIDE_SIZE, Image.Resampling.LANCZOS)
@@ -117,7 +118,8 @@ def main() -> None:
     parser.add_argument("--work-dir", type=Path, default=default_work)
     parser.add_argument("--out-dir", type=Path, default=default_out)
     parser.add_argument("--model-dir", type=Path, default=None)
-    parser.add_argument("--steps", type=int, default=4)
+    parser.add_argument("--steps", type=int, default=None)
+    parser.add_argument("--guidance-scale", type=float, default=None)
     parser.add_argument("--seed", type=int, default=42)
     args, _ = parser.parse_known_args()
 
@@ -128,9 +130,22 @@ def main() -> None:
     if model_dir is None:
         raise FileNotFoundError("No local model_index.json found under /kaggle/input")
 
+    is_base_model = "base" in str(model_dir).lower()
+    resolved_steps = args.steps if args.steps is not None else (20 if is_base_model else 4)
+    resolved_cfg = args.guidance_scale if args.guidance_scale is not None else (3.5 if is_base_model else 1.0)
+    print(f"Inference settings: steps={resolved_steps} guidance_scale={resolved_cfg} base={is_base_model}", flush=True)
+
     args.out_dir.mkdir(parents=True, exist_ok=True)
     job = json.loads((args.work_dir / "flux_job.json").read_text(encoding="utf-8"))
-    slide_paths = run_flux2_klein_multiref(job, args.work_dir, model_dir, args.out_dir, steps=args.steps, seed=args.seed)
+    slide_paths = run_flux2_klein_multiref(
+        job,
+        args.work_dir,
+        model_dir,
+        args.out_dir,
+        steps=resolved_steps,
+        guidance_scale=resolved_cfg,
+        seed=args.seed,
+    )
     _export_pdf(slide_paths, args.out_dir / "carousel.pdf")
     print(f"DONE: Generated {len(slide_paths)} FLUX.2 slides + carousel.pdf in {args.out_dir}", flush=True)
 

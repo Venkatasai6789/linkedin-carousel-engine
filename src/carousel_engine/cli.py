@@ -10,9 +10,16 @@ import typer
 
 from carousel_engine.config import load_brand_config, load_palettes, save_palettes, validate_palette_accessibility
 from carousel_engine.content.writer import GeminiTextBackend, classify_topic_pillar, generate_carousel_deck
+from carousel_engine.extraction.layout_extractor import (
+    GeminiDesignAnalyzer,
+    OfflineDesignAnalyzer,
+    extract_references as run_extract_references,
+)
 from carousel_engine.models import (
     BrandConfig,
     CarouselDeck,
+    ExtractedReferences,
+    FluxCarouselJob,
     LayoutBlueprint,
     PaletteSpec,
     PillarId,
@@ -24,7 +31,8 @@ from carousel_engine.models import (
 )
 from carousel_engine.pinterest.client import PinterestClient, sync_local_inspirations
 from carousel_engine.pinterest.oauth import run_local_oauth_flow
-from carousel_engine.renderer.comparison import build_comparison_sheet
+from carousel_engine.prompt_engineer.engine import GeminiPromptEngineerBackend, engineer_flux_carousel_job
+from carousel_engine.renderer.comparison import build_comparison_sheet, compare_flux_outputs
 from carousel_engine.renderer.slide_renderer import render_carousel
 from carousel_engine.renderer.visual_qa import run_visual_qa
 from carousel_engine.templates.analyzer import (
@@ -293,6 +301,94 @@ def generate_carousel(
         f"Generated {len(rendered.slide_paths)} slides -> {out_dir}\n"
         f"PDF: {rendered.pdf_path}\n"
         f"Comparison Sheet: {report.comparison_image_path} (Palette Match: {report.palette_match_ratio * 100:.0f}%)"
+    )
+
+
+@app.command("extract-references")
+def extract_references_cmd(
+    layout_pin_path: Path = typer.Option(..., help="Pinterest image providing layout inspiration (Image 1)"),
+    palette_pin_path: Path = typer.Option(..., help="Pinterest image providing color mood inspiration (Image 2)"),
+    pillar: PillarId = typer.Option(PillarId.BACKEND, help="Target Full-Stack pillar"),
+    out_dir: Path = typer.Option(Path("output/refs"), help="Directory for isolated 4:5 refs, Canny edges, and specs"),
+    offline: bool = typer.Option(False, help="Use offline heuristic layout extractor instead of Gemini Vision"),
+) -> None:
+    """Isolate single-slide Layout Ref (896x1120) + Canny edges and extract pixel Palette Ref."""
+    if offline:
+        backend = OfflineDesignAnalyzer()
+    else:
+        api_key = os.environ.get("GEMINI_API_KEY")
+        if not api_key:
+            typer.echo("Set GEMINI_API_KEY or pass --offline.", err=True)
+            raise typer.Exit(code=1)
+        backend = GeminiDesignAnalyzer(api_key=api_key)
+
+    refs = run_extract_references(
+        layout_pin=_pin_from_path(layout_pin_path),
+        palette_pin=_pin_from_path(palette_pin_path),
+        pillar=pillar,
+        out_dir=out_dir,
+        backend=backend,
+    )
+    typer.echo(
+        f"Extracted references -> {out_dir}\n"
+        f"Layout Ref: {refs.layout_ref_path} (archetype={refs.design_analysis.design_archetype}, collage_isolated={refs.design_analysis.is_collage})\n"
+        f"Canny Map: {refs.layout_canny_path}\n"
+        f"Palette ({refs.palette.polarity.value}): canvas={refs.palette.bg_canvas}, card={refs.palette.bg_card}, accent={refs.palette.accent}"
+    )
+
+
+@app.command("engineer-prompts")
+def engineer_prompts_cmd(
+    topic: str = typer.Option(..., help="Full-Stack / SWE carousel topic"),
+    refs_dir: Path = typer.Option(Path("output/refs"), help="Directory containing refs_manifest.json"),
+    brand_file: Path = typer.Option(Path("config/brand.yaml"), help="Brand config YAML"),
+    pillar: Optional[PillarId] = typer.Option(None, help="Override topic pillar classification"),
+    out_file: Optional[Path] = typer.Option(None, help="Output flux_job.json path"),
+    offline: bool = typer.Option(False, help="Use offline prompt builder instead of Gemini multimodal prompt engineer"),
+) -> None:
+    """Run experienced FLUX prompt engineer over Layout Ref + Palette Ref + Topic."""
+    manifest_path = refs_dir / "refs_manifest.json"
+    if not manifest_path.exists():
+        typer.echo(f"Missing {manifest_path}. Run `extract-references` first.", err=True)
+        raise typer.Exit(code=1)
+
+    refs = ExtractedReferences.model_validate_json(manifest_path.read_text(encoding="utf-8"))
+    brand = load_brand_config(brand_file)
+
+    if offline:
+        backend = None
+    else:
+        api_key = os.environ.get("GEMINI_API_KEY")
+        if not api_key:
+            typer.echo("Set GEMINI_API_KEY or pass --offline.", err=True)
+            raise typer.Exit(code=1)
+        backend = GeminiPromptEngineerBackend(api_key=api_key)
+
+    job = engineer_flux_carousel_job(
+        topic=topic,
+        refs=refs,
+        brand=brand,
+        pillar=pillar,
+        backend=backend,
+        offline=offline,
+        out_file=out_file,
+    )
+    resolved_out = out_file or (refs.layout_ref_path.parent / "flux_job.json")
+    typer.echo(f"Engineered {len(job.slides)} FLUX slide prompts -> {resolved_out} (pillar={job.pillar.value}).")
+
+
+@app.command("compare-outputs")
+def compare_outputs_cmd(
+    flux_job: Path = typer.Option(Path("output/refs/flux_job.json"), help="Path to flux_job.json"),
+    slides_dir: Path = typer.Option(Path("output/flux_run"), help="Directory containing FLUX-generated slide_01.png.."),
+    out_dir: Path = typer.Option(Path("output/flux_run"), help="Directory to write comparison_sheet.png and report"),
+) -> None:
+    """Compare Pinterest Layout Ref + Palette Ref side-by-side against FLUX-generated slides."""
+    job = FluxCarouselJob.model_validate_json(flux_job.read_text(encoding="utf-8"))
+    report = compare_flux_outputs(job, slides_dir=slides_dir, out_dir=out_dir)
+    typer.echo(
+        f"Comparison Sheet: {report.comparison_image_path}\n"
+        f"Palette Match: {report.palette_match_ratio * 100:.0f}% | Missing Swatches: {report.missing_swatches}"
     )
 
 

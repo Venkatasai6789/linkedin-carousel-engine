@@ -1,0 +1,13 @@
+{
+  "id": "your-kaggle-username/flux-carousel-generator",
+  "title": "FLUX Carousel Generator",
+  "code_file": "run_flux_carousel.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

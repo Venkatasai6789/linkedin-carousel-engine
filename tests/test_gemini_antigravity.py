@@ -1,0 +1,116 @@
+import base64
+import io
+import json
+from pathlib import Path
+
+from PIL import Image
+import httpx
+import pytest
+import respx
+
+from carousel_engine.extraction.layout_extractor import OfflineDesignAnalyzer, extract_references
+from carousel_engine.generators.gemini_antigravity import (
+    AntigravityAutomationError,
+    AntigravityConversationClient,
+    build_gemini_3input_prompt,
+    export_gemini_antigravity_manifest,
+    generate_gemini_carousel,
+    load_image_generation_skills,
+)
+from carousel_engine.models import BrandConfig, PillarId, PinAsset
+from carousel_engine.prompt_engineer.engine import engineer_flux_carousel_job
+
+
+def _make_job(tmp_path: Path):
+    lpath = tmp_path / "layout_pin.png"
+    ppath = tmp_path / "palette_pin.png"
+    Image.new("RGB", (896, 1120), (255, 255, 255)).save(lpath)
+    Image.new("RGB", (896, 1120), (7, 7, 7)).save(ppath)
+    refs = extract_references(
+        layout_pin=PinAsset(pin_id="l1", source="local", title="L", local_path=lpath),
+        palette_pin=PinAsset(pin_id="p1", source="local", title="P", local_path=ppath),
+        pillar=PillarId.BACKEND,
+        out_dir=tmp_path / "refs",
+        backend=OfflineDesignAnalyzer(),
+    )
+    brand = BrandConfig(author_name="Priya Dev", author_title="Staff SWE", linkedin_handle="@priyadev", cta_text="Follow")
+    return engineer_flux_carousel_job("PostgreSQL Connection Pooling", refs, brand=brand, offline=True)
+
+
+def test_load_image_generation_skills_collects_markdown_rules(tmp_path: Path):
+    skills_dir = tmp_path / ".agents" / "skills"
+    (skills_dir / "flux-carousel-prompt-engineer").mkdir(parents=True)
+    (skills_dir / "flux-carousel-prompt-engineer" / "SKILL.md").write_text("# Prompt Skill\nKeep headlines crisp.", encoding="utf-8")
+    (skills_dir / "gemini-antigravity-carousel").mkdir(parents=True)
+    (skills_dir / "gemini-antigravity-carousel" / "SKILL.md").write_text("# Gemini Skill\nRender 4:5 slides.", encoding="utf-8")
+
+    bundle = load_image_generation_skills(skills_dir)
+    assert "Keep headlines crisp." in bundle
+    assert "Render 4:5 slides." in bundle
+
+
+def test_build_gemini_3input_prompt_binds_both_images_palette_and_skills(tmp_path: Path):
+    job = _make_job(tmp_path)
+    prompt = build_gemini_3input_prompt(
+        job.slides[0],
+        job=job,
+        skills_context="Skill Rule: Preserve left-aligned display hierarchy.",
+    )
+    assert "image 1" in prompt.lower()
+    assert "image 2" in prompt.lower()
+    assert job.slides[0].quoted_headline in prompt
+    assert job.palette.accent in prompt
+    assert "Preserve left-aligned display hierarchy." in prompt
+
+
+def test_generate_gemini_carousel_saves_1080x1350_slides_and_pdf(tmp_path: Path):
+    job = _make_job(tmp_path)
+    buf = io.BytesIO()
+    Image.new("RGB", (896, 1120), (10, 20, 12)).save(buf, format="PNG")
+    raw_png = buf.getvalue()
+
+    class _StubGeminiBackend:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, int, int]] = []
+
+        def generate_slide_image(self, prompt: str, layout_bytes: bytes, palette_bytes: bytes) -> bytes:
+            self.calls.append((prompt, len(layout_bytes), len(palette_bytes)))
+            return raw_png
+
+    backend = _StubGeminiBackend()
+    out_dir = tmp_path / "gemini_out"
+    paths, pdf_path = generate_gemini_carousel(job, out_dir=out_dir, backend=backend)
+
+    assert len(paths) == 6
+    assert len(backend.calls) == 6
+    assert all(p[1] > 0 and p[2] > 0 for p in backend.calls)
+    with Image.open(paths[0]) as im:
+        assert im.size == (1080, 1350)
+    assert pdf_path.exists()
+    assert (out_dir / "gemini_manifest.json").exists()
+
+
+@respx.mock
+def test_antigravity_conversation_client_creates_automation_conversation(tmp_path: Path):
+    job = _make_job(tmp_path)
+    manifest = export_gemini_antigravity_manifest(job, out_dir=tmp_path / "agy_out", model="gemini-2.5-flash-image")
+    assert manifest.exists()
+
+    route = respx.post("http://127.0.0.1:43210/product.v1.ConversationService/CreateConversation").mock(
+        return_value=httpx.Response(200, json={"conversation": {"id": "conv-123", "title": "Carousel Automation"}})
+    )
+    client = AntigravityConversationClient(
+        ls_address="127.0.0.1:43210",
+        csrf_token="tok-xyz",
+        project_id="proj-1",
+    )
+    result = client.create_carousel_task(job, manifest_path=manifest)
+    assert route.called
+    assert result["conversation"]["id"] == "conv-123"
+
+
+def test_antigravity_conversation_client_from_env_errors_when_unconfigured(monkeypatch):
+    monkeypatch.delenv("ANTIGRAVITY_LS_ADDRESS", raising=False)
+    monkeypatch.delenv("ANTIGRAVITY_CSRF_TOKEN", raising=False)
+    with pytest.raises(AntigravityAutomationError):
+        AntigravityConversationClient.from_env()

@@ -1,0 +1,286 @@
+"""Gemini Multimodal Image & Antigravity CLI Automation Runner (3-input conditioning + skills)."""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import shutil
+from typing import Any, Protocol
+
+import httpx
+from PIL import Image
+
+from carousel_engine.models import FluxCarouselJob, FluxSlidePrompt
+
+DEFAULT_GEMINI_IMAGE_MODEL = "gemini-2.5-flash-image"
+LINKEDIN_SLIDE_SIZE = (1080, 1350)
+
+
+class GeminiImageError(RuntimeError):
+    """Raised when Gemini image generation fails or returns no image bytes."""
+
+
+class AntigravityAutomationError(RuntimeError):
+    """Raised when Antigravity ConversationService or `agy` CLI automation is unavailable."""
+
+
+class GeminiImageBackend(Protocol):
+    def generate_slide_image(self, prompt: str, layout_bytes: bytes, palette_bytes: bytes) -> bytes: ...
+
+
+class GoogleGenAIImageBackend:
+    """Calls Gemini multimodal image models (`gemini-2.5-flash-image`, `gemini-3-pro-image-preview`) with 3 inputs."""
+
+    def __init__(self, api_key: str, model: str = DEFAULT_GEMINI_IMAGE_MODEL) -> None:
+        from google import genai
+
+        self._client = genai.Client(api_key=api_key)
+        self._model = model
+
+    def generate_slide_image(self, prompt: str, layout_bytes: bytes, palette_bytes: bytes) -> bytes:
+        from google.genai import types
+
+        cfg = types.GenerateContentConfig(response_modalities=["IMAGE"])
+        resp = self._client.models.generate_content(
+            model=self._model,
+            contents=[
+                types.Part.from_bytes(data=layout_bytes, mime_type="image/png"),
+                types.Part.from_bytes(data=palette_bytes, mime_type="image/jpeg"),
+                prompt,
+            ],
+            config=cfg,
+        )
+        candidates = getattr(resp, "candidates", None) or []
+        for cand in candidates:
+            content = getattr(cand, "content", None)
+            for part in getattr(content, "parts", None) or []:
+                inline = getattr(part, "inline_data", None)
+                if inline and getattr(inline, "data", None):
+                    return bytes(inline.data)
+        raise GeminiImageError(f"Gemini model {self._model} returned no inline image bytes.")
+
+
+def load_image_generation_skills(skills_root: Path) -> str:
+    """Load all workspace image-generation and prompt-engineering SKILL markdown directives."""
+    if not skills_root.exists():
+        return ""
+    preferred_names = (
+        "gemini-antigravity-carousel",
+        "flux-carousel-prompt-engineer",
+        "pinterest-inspiration-research",
+    )
+    sections: list[str] = []
+    seen_files: set[Path] = set()
+
+    for name in preferred_names:
+        skill_dir = skills_root / name
+        if not skill_dir.exists():
+            continue
+        for md in sorted(skill_dir.rglob("*.md")):
+            seen_files.add(md.resolve())
+            sections.append(f"### Skill: {name}/{md.name}\n{md.read_text(encoding='utf-8').strip()}")
+
+    for md in sorted(skills_root.rglob("SKILL.md")):
+        resolved = md.resolve()
+        if resolved not in seen_files:
+            seen_files.add(resolved)
+            sections.append(f"### Skill: {md.parent.name}\n{md.read_text(encoding='utf-8').strip()}")
+
+    return "\n\n".join(sections)
+
+
+def build_gemini_3input_prompt(
+    slide: FluxSlidePrompt,
+    job: FluxCarouselJob,
+    skills_context: str = "",
+) -> str:
+    """Build a crisp 3-input prompt grounding Image 1 layout + Image 2 palette + loaded skills."""
+    da = job.design_analysis
+    pal = job.palette
+    ui_list = ", ".join(da.ui_elements)
+    zones = json.dumps(da.spatial_zones)
+    skill_block = f"\nLOADED IMAGE SKILLS:\n{skills_context[:1800]}\n" if skills_context else ""
+    return (
+        "Follow the loaded visual design skills and generate ONE crisp vertical LinkedIn carousel slide.\n"
+        "YOU RECEIVE THREE EXPLICIT INPUTS:\n"
+        "- IMAGE 1 (first image): Spatial Layout, Progressive Typography, Margins, and 3D Hardware Illustration Reference.\n"
+        "- IMAGE 2 (second image): Pixel-Grounded Color Palette & Surface Lighting Reference.\n"
+        "- THIS DETAILED PROMPT.\n\n"
+        f"TOPIC: {job.topic} (Pillar: {job.pillar.value}) | SLIDE {slide.index}/{len(job.slides)} ({slide.kind.value})\n"
+        f"IMAGE 1 LAYOUT SPEC:\n"
+        f"- Archetype: {da.design_archetype}\n"
+        f"- Typography: {da.typography_style}\n"
+        f"- UI Elements: {ui_list}\n"
+        f"- Illustration Style: {da.illustration_style}\n"
+        f"- Spatial Zones: {zones}\n\n"
+        f"IMAGE 2 PIXEL-EXTRACTED COLOR PALETTE:\n"
+        f"- Polarity: {pal.polarity.value}\n"
+        f"- Canvas: {pal.bg_canvas} | Surface: {pal.bg_surface} | Card: {pal.bg_card}\n"
+        f"- Accent Glow: {pal.accent} | Primary Text: {pal.text_primary} | Secondary Text: {pal.text_secondary}\n\n"
+        f"EXACT SLIDE CONTENT (100% legible, zero spelling errors):\n"
+        f'- Primary Headline: "{slide.quoted_headline}"\n'
+        f'- Supporting Copy: "{slide.quoted_body}"\n'
+        f"- Focal 3D Visual Prop: {slide.tech_visual_prop}\n"
+        "- Rules: Preserve Image 1 exact margins and typography hierarchy, invert/transfer colors strictly to Image 2's palette, "
+        "no watermarks, no collages, no literal hex text on the image.\n"
+        f"{skill_block}"
+    ).strip()
+
+
+def _export_pdf(slide_paths: list[Path], pdf_path: Path) -> None:
+    imgs = [Image.open(p).convert("RGB") for p in slide_paths]
+    if not imgs:
+        return
+    imgs[0].save(pdf_path, save_all=True, append_images=imgs[1:], resolution=100.0)
+
+
+def export_gemini_antigravity_manifest(
+    job: FluxCarouselJob,
+    out_dir: Path,
+    model: str = DEFAULT_GEMINI_IMAGE_MODEL,
+    skills_dir: Path | None = None,
+) -> Path:
+    """Export 3-input Gemini / Antigravity slide generation briefs and metadata."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    skills_text = load_image_generation_skills(skills_dir) if skills_dir else ""
+    slides_data: list[dict[str, Any]] = []
+    for slide in job.slides:
+        prompt = build_gemini_3input_prompt(slide, job=job, skills_context=skills_text)
+        slides_data.append(
+            {
+                "index": slide.index,
+                "kind": slide.kind.value,
+                "model": model,
+                "images": [
+                    str(job.layout_ref_path.resolve()),
+                    str(job.palette_ref_path.resolve()),
+                ],
+                "prompt": prompt,
+            }
+        )
+    manifest = {
+        "engine": "gemini-antigravity",
+        "model": model,
+        "topic": job.topic,
+        "pillar": job.pillar.value,
+        "layout_ref_path": str(job.layout_ref_path.resolve()),
+        "palette_ref_path": str(job.palette_ref_path.resolve()),
+        "slides": slides_data,
+    }
+    manifest_path = out_dir / "gemini_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return manifest_path
+
+
+def generate_gemini_carousel(
+    job: FluxCarouselJob,
+    out_dir: Path,
+    backend: GeminiImageBackend,
+    model: str = DEFAULT_GEMINI_IMAGE_MODEL,
+    skills_dir: Path | None = None,
+) -> tuple[list[Path], Path]:
+    """Generate 1080x1350 carousel slides + PDF using a Gemini multimodal 3-input image backend."""
+    import io
+
+    export_gemini_antigravity_manifest(job, out_dir=out_dir, model=model, skills_dir=skills_dir)
+    layout_bytes = job.layout_ref_path.read_bytes()
+    palette_bytes = job.palette_ref_path.read_bytes()
+    skills_text = load_image_generation_skills(skills_dir) if skills_dir else ""
+
+    slide_paths: list[Path] = []
+    for slide in job.slides:
+        prompt = build_gemini_3input_prompt(slide, job=job, skills_context=skills_text)
+        raw = backend.generate_slide_image(prompt=prompt, layout_bytes=layout_bytes, palette_bytes=palette_bytes)
+        with Image.open(io.BytesIO(raw)) as im:
+            rgb = im.convert("RGB")
+            if rgb.size != LINKEDIN_SLIDE_SIZE:
+                rgb = rgb.resize(LINKEDIN_SLIDE_SIZE, Image.Resampling.LANCZOS)
+            out_path = out_dir / f"slide_{slide.index:02d}.png"
+            rgb.save(out_path)
+            slide_paths.append(out_path)
+
+    pdf_path = out_dir / "carousel.pdf"
+    _export_pdf(slide_paths, pdf_path)
+    return slide_paths, pdf_path
+
+
+class AntigravityConversationClient:
+    """Automates Antigravity workflows via Connect HTTP ConversationService or `agy` CLI."""
+
+    def __init__(
+        self,
+        ls_address: str,
+        csrf_token: str,
+        project_id: str | None = None,
+        http_client: httpx.Client | None = None,
+    ) -> None:
+        self.ls_address = ls_address.strip()
+        self.csrf_token = csrf_token.strip()
+        self.project_id = project_id
+        self._external_client = http_client
+
+    @classmethod
+    def from_env(cls, http_client: httpx.Client | None = None) -> "AntigravityConversationClient":
+        ls_addr = os.environ.get("ANTIGRAVITY_LS_ADDRESS", "").strip()
+        csrf = os.environ.get("ANTIGRAVITY_CSRF_TOKEN", "").strip()
+        if not ls_addr or not csrf:
+            raise AntigravityAutomationError(
+                "ANTIGRAVITY_LS_ADDRESS and ANTIGRAVITY_CSRF_TOKEN are not set in this shell. "
+                "Run inside an active Antigravity IDE/CLI session, install `agy`, or set GEMINI_API_KEY for `generate-gemini`."
+            )
+        return cls(
+            ls_address=ls_addr,
+            csrf_token=csrf,
+            project_id=os.environ.get("ANTIGRAVITY_PROJECT_ID"),
+            http_client=http_client,
+        )
+
+    def create_carousel_task(
+        self,
+        job: FluxCarouselJob,
+        manifest_path: Path,
+        model: str = "pro",
+    ) -> dict[str, Any]:
+        """Submit an automated Antigravity conversation task referencing the 3-input manifest."""
+        prompt_text = (
+            f"Generate {len(job.slides)} vertical 4:5 carousel slides for topic '{job.topic}' using image-generator "
+            f"with layout_ref={job.layout_ref_path} and palette_ref={job.palette_ref_path}. "
+            f"Read exact per-slide 3-input briefs from {manifest_path} and save slides next to the manifest."
+        )
+        payload: dict[str, Any] = {
+            "title": f"Carousel: {job.topic}",
+            "model": model,
+            "tags": ["carousel-engine", "gemini-image", job.pillar.value],
+            "prompt": [{"text": prompt_text}],
+        }
+        if self.project_id:
+            payload["projectId"] = self.project_id
+
+        headers = {
+            "Content-Type": "application/json",
+            "Connect-Protocol-Version": "1",
+            "x-antigravity-csrf-token": self.csrf_token,
+        }
+        client = self._external_client or httpx.Client(timeout=30.0)
+        close_after = self._external_client is None
+        try:
+            resp = client.post(
+                f"http://{self.ls_address}/product.v1.ConversationService/CreateConversation",
+                headers=headers,
+                json=payload,
+            )
+        finally:
+            if close_after:
+                client.close()
+
+        if resp.status_code >= 400:
+            raise AntigravityAutomationError(
+                f"Antigravity ConversationService failed ({resp.status_code}): {resp.text}"
+            )
+        return resp.json()
+
+
+def detect_antigravity_cli() -> str | None:
+    """Return path to `agy` CLI if installed on PATH."""
+    return shutil.which("agy")

@@ -15,6 +15,16 @@ from carousel_engine.extraction.layout_extractor import (
     OfflineDesignAnalyzer,
     extract_references as run_extract_references,
 )
+from carousel_engine.generators.gemini_antigravity import (
+    AntigravityAutomationError,
+    AntigravityConversationClient,
+    DEFAULT_GEMINI_IMAGE_MODEL,
+    GeminiImageError,
+    GoogleGenAIImageBackend,
+    detect_antigravity_cli,
+    export_gemini_antigravity_manifest,
+    generate_gemini_carousel,
+)
 from carousel_engine.generators.inference_sh import (
     BeltRunnerError,
     DEFAULT_MULTIREF_APP,
@@ -507,6 +517,75 @@ def generate_belt_cmd(
         raise typer.Exit(code=1) from exc
 
     typer.echo(f"Generated {len(slide_paths)} slides via {app_id} -> {out_dir}")
+
+
+@app.command("generate-gemini")
+def generate_gemini_cmd(
+    flux_job: Path = typer.Option(Path("output/flux_refs_hires/flux_job.json"), help="Path to flux_job.json"),
+    out_dir: Path = typer.Option(Path("output/gemini_run"), help="Directory for 1080x1350 slides, PDF, and manifest"),
+    model: str = typer.Option(DEFAULT_GEMINI_IMAGE_MODEL, help="Gemini multimodal image model ID"),
+    skills_dir: Optional[Path] = typer.Option(Path(".agents/skills"), help="Workspace skills directory to load into prompts"),
+    manifest_only: bool = typer.Option(False, help="Export skill-loaded gemini_manifest.json without calling API"),
+) -> None:
+    """Generate 1080x1350 carousel slides + PDF using Gemini multimodal 3-input image generation."""
+    job = FluxCarouselJob.model_validate_json(flux_job.read_text(encoding="utf-8"))
+    resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
+    if manifest_only:
+        manifest_path = export_gemini_antigravity_manifest(job, out_dir=out_dir, model=model, skills_dir=resolved_skills)
+        typer.echo(f"Exported skill-loaded Gemini manifest ({model}) -> {manifest_path}")
+        return
+
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        manifest_path = export_gemini_antigravity_manifest(job, out_dir=out_dir, model=model, skills_dir=resolved_skills)
+        typer.echo(
+            f"GEMINI_API_KEY is not set. Exported manifest -> {manifest_path}. "
+            "Set GEMINI_API_KEY, enable the Gemini API plugin, or run `antigravity-automate`.",
+            err=True,
+        )
+        raise typer.Exit(code=1)
+
+    try:
+        slide_paths, pdf_path = generate_gemini_carousel(
+            job,
+            out_dir=out_dir,
+            backend=GoogleGenAIImageBackend(api_key=api_key, model=model),
+            model=model,
+            skills_dir=resolved_skills,
+        )
+    except GeminiImageError as exc:
+        typer.echo(f"Gemini image generation failed: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+    typer.echo(f"Generated {len(slide_paths)} Gemini slides + PDF -> {pdf_path}")
+
+
+@app.command("antigravity-automate")
+def antigravity_automate_cmd(
+    flux_job: Path = typer.Option(Path("output/flux_refs_hires/flux_job.json"), help="Path to flux_job.json"),
+    out_dir: Path = typer.Option(Path("output/gemini_run"), help="Directory for 3-input manifest and outputs"),
+    skills_dir: Optional[Path] = typer.Option(Path(".agents/skills"), help="Workspace skills directory to load into prompts"),
+    model: str = typer.Option("pro", help="Antigravity conversation model tier (flash, pro)"),
+    manifest_only: bool = typer.Option(False, help="Only write gemini_manifest.json without calling ConversationService"),
+) -> None:
+    """Automate Antigravity 3-input carousel generation via ConversationService or `agy` CLI."""
+    job = FluxCarouselJob.model_validate_json(flux_job.read_text(encoding="utf-8"))
+    resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
+    manifest_path = export_gemini_antigravity_manifest(job, out_dir=out_dir, skills_dir=resolved_skills)
+    if manifest_only:
+        typer.echo(f"Exported Antigravity automation manifest -> {manifest_path}")
+        return
+
+    try:
+        client = AntigravityConversationClient.from_env()
+        res = client.create_carousel_task(job, manifest_path=manifest_path, model=model)
+        conv_id = res.get("conversation", {}).get("id", "unknown")
+        typer.echo(f"Started Antigravity automation conversation {conv_id} -> {manifest_path}")
+        return
+    except AntigravityAutomationError as exc:
+        agy_bin = detect_antigravity_cli()
+        typer.echo(f"{exc} (`agy` on PATH: {agy_bin or 'not installed'}). Manifest ready at {manifest_path}.", err=True)
+        raise typer.Exit(code=1) from exc
 
 
 if __name__ == "__main__":

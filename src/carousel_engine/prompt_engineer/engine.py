@@ -102,7 +102,7 @@ class PromptEngineerBackend(Protocol):
 class GeminiPromptEngineerBackend:
     """Multimodal experienced prompt engineer seeing both Layout Ref and Palette Ref."""
 
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash") -> None:
+    def __init__(self, api_key: str, model: str = "gemini-4-hydrogen") -> None:
         from google import genai
 
         self._client = genai.Client(api_key=api_key)

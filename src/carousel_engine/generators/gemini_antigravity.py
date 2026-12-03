@@ -193,12 +193,14 @@ def export_gemini_antigravity_manifest(
     out_dir: Path,
     model: str = DEFAULT_GEMINI_IMAGE_MODEL,
     skills_dir: Path | None = None,
+    max_slides: int | None = None,
 ) -> Path:
     """Export 3-input Gemini / Antigravity slide generation briefs and metadata."""
     out_dir.mkdir(parents=True, exist_ok=True)
     skills_text = load_image_generation_skills(skills_dir) if skills_dir else ""
+    selected_slides = job.slides[:max_slides] if max_slides is not None else job.slides
     slides_data: list[dict[str, Any]] = []
-    for slide in job.slides:
+    for slide in selected_slides:
         prompt = build_gemini_3input_prompt(slide, job=job, skills_context=skills_text)
         slides_data.append(
             {
@@ -226,23 +228,55 @@ def export_gemini_antigravity_manifest(
     return manifest_path
 
 
+class OfflineGeminiSpecimenBackend:
+    """Deterministic Obsidian/Lime 1080x1350 preview backend for --offline QA without network calls."""
+
+    def __init__(self, palette_bg: tuple[int, int, int] = (7, 7, 7), accent: tuple[int, int, int] = (77, 172, 6)) -> None:
+        self.palette_bg = palette_bg
+        self.accent = accent
+
+    def generate_slide_image(self, prompt: str, layout_bytes: bytes, palette_bytes: bytes) -> bytes:
+        import io
+        from PIL import ImageDraw
+
+        canvas = Image.new("RGB", LINKEDIN_SLIDE_SIZE, self.palette_bg)
+        draw = ImageDraw.Draw(canvas)
+        draw.rectangle([72, 90, 260, 102], fill=self.accent)
+        draw.rounded_rectangle([72, 760, 1008, 1180], radius=24, outline=self.accent, width=3)
+        headline_match = [ln for ln in prompt.splitlines() if "Primary Headline:" in ln]
+        label = headline_match[0].split("Primary Headline:", 1)[1].strip(' "') if headline_match else "LinkedIn Visual"
+        draw.text((72, 240), label[:64], fill=(248, 250, 252))
+        draw.text((72, 1240), "@fullstack.notes | Gemini 3-Input Offline Specimen", fill=(166, 167, 169))
+        buf = io.BytesIO()
+        canvas.save(buf, format="PNG")
+        return buf.getvalue()
+
+
 def generate_gemini_carousel(
     job: FluxCarouselJob,
     out_dir: Path,
     backend: GeminiImageBackend,
     model: str = DEFAULT_GEMINI_IMAGE_MODEL,
     skills_dir: Path | None = None,
+    max_slides: int | None = None,
 ) -> tuple[list[Path], Path]:
     """Generate 1080x1350 carousel slides + PDF using a Gemini multimodal 3-input image backend."""
     import io
 
-    export_gemini_antigravity_manifest(job, out_dir=out_dir, model=model, skills_dir=skills_dir)
+    export_gemini_antigravity_manifest(
+        job,
+        out_dir=out_dir,
+        model=model,
+        skills_dir=skills_dir,
+        max_slides=max_slides,
+    )
     layout_bytes = job.layout_ref_path.read_bytes()
     palette_bytes = job.palette_ref_path.read_bytes()
     skills_text = load_image_generation_skills(skills_dir) if skills_dir else ""
+    selected_slides = job.slides[:max_slides] if max_slides is not None else job.slides
 
     slide_paths: list[Path] = []
-    for slide in job.slides:
+    for slide in selected_slides:
         prompt = build_gemini_3input_prompt(slide, job=job, skills_context=skills_text)
         raw = backend.generate_slide_image(prompt=prompt, layout_bytes=layout_bytes, palette_bytes=palette_bytes)
         with Image.open(io.BytesIO(raw)) as im:
@@ -254,7 +288,8 @@ def generate_gemini_carousel(
             slide_paths.append(out_path)
 
     pdf_path = out_dir / "carousel.pdf"
-    _export_pdf(slide_paths, pdf_path)
+    if len(slide_paths) > 1:
+        _export_pdf(slide_paths, pdf_path)
     return slide_paths, pdf_path
 
 

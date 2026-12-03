@@ -105,13 +105,44 @@ def test_cli_linkedin_autopost_dry_run_offline_carousel_passes_qa(tmp_path: Path
         ],
     )
     assert res.exit_code == 0, res.output
-    draft_path = out_dir / "2026-12-08" / "draft.json"
+    day_dir = out_dir / "2026-12-08"
+    draft_path = day_dir / "draft.json"
     assert draft_path.exists()
     draft = LinkedInPostDraft.model_validate_json(draft_path.read_text(encoding="utf-8"))
     assert draft.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL
     assert "http://" not in draft.post_body and "https://" not in draft.post_body
     assert draft.pdf_path is not None and draft.pdf_path.exists()
+    assert (day_dir / "flux_job.json").exists()
+    manifest = json.loads((day_dir / "rendered" / "gemini_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["engine"] == "gemini-antigravity"
+    assert len(manifest["slides"]) == 6
+    assert "layout_ref_4x5.png" in manifest["layout_ref_path"]
+    assert "palette_ref.jpg" in manifest["palette_ref_path"]
+    assert not (day_dir / "_template").exists()
     assert not history_path.exists()
+
+    # Friday (rich_trend) must produce a single visual slide_01.png via the same Gemini 3-input pipeline.
+    res_fri = runner.invoke(
+        app,
+        [
+            "linkedin-autopost",
+            "--date",
+            "2026-12-04",
+            "--dry-run",
+            "--offline",
+            "--out-dir",
+            str(out_dir),
+            "--history-path",
+            str(history_path),
+        ],
+    )
+    assert res_fri.exit_code == 0, res_fri.output
+    fri_dir = out_dir / "2026-12-04"
+    fri_draft = LinkedInPostDraft.model_validate_json((fri_dir / "draft.json").read_text(encoding="utf-8"))
+    assert fri_draft.image_path is not None and fri_draft.image_path.exists()
+    fri_manifest = json.loads((fri_dir / "rendered" / "gemini_manifest.json").read_text(encoding="utf-8"))
+    assert len(fri_manifest["slides"]) == 1
+    assert not (fri_dir / "_template").exists()
 
 
 def test_cli_linkedin_autopost_aborts_on_duplicate_ist_date_and_publishes_on_new_date(

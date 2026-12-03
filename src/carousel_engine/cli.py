@@ -30,6 +30,7 @@ from carousel_engine.generators.gemini_antigravity import (
     GeminiApiCliImageBackend,
     GeminiImageError,
     GoogleGenAIImageBackend,
+    OfflineGeminiSpecimenBackend,
     detect_antigravity_cli,
     export_gemini_antigravity_manifest,
     generate_gemini_carousel,
@@ -57,6 +58,7 @@ from carousel_engine.models import (
     SlideKind,
     TemplateEntry,
     TrendCandidate,
+    VisualDesignAnalysis,
 )
 from carousel_engine.linkedin import (
     DuplicateDayPublishError,
@@ -90,7 +92,11 @@ from carousel_engine.pinterest.downloader import (
     scrape_pinterest_search_pins,
 )
 from carousel_engine.pinterest.oauth import run_local_oauth_flow
-from carousel_engine.prompt_engineer.engine import GeminiPromptEngineerBackend, engineer_flux_carousel_job
+from carousel_engine.prompt_engineer.engine import (
+    GeminiPromptEngineerBackend,
+    PromptEngineeringError,
+    engineer_flux_carousel_job,
+)
 from carousel_engine.renderer.comparison import build_comparison_sheet, compare_flux_outputs
 from carousel_engine.renderer.slide_renderer import render_carousel
 from carousel_engine.renderer.visual_qa import run_visual_qa
@@ -635,23 +641,8 @@ def antigravity_automate_cmd(
         raise typer.Exit(code=1) from exc
 
 
-def _load_autopost_palette(palettes_path: Path, pillar: PillarId) -> PaletteSpec:
-    if palettes_path.exists():
-        palettes = load_palettes(palettes_path)
-        if pillar in palettes:
-            return palettes[pillar]
-        if palettes:
-            return next(iter(palettes.values()))
-    return _qa_test_palette(Polarity.DARK, "autopost_default")
-
-
-def _smart_headline(topic: str, max_len: int = 72) -> str:
-    clean = " ".join(topic.strip().split())
-    if len(clean) <= max_len:
-        return clean
-    head = clean[: max_len - 3]
-    cut = head.rsplit(" ", 1)[0].rstrip(" ,;:-")
-    return (cut if len(cut) >= 12 else head.rstrip(" ,;:-")) + "..."
+DEFAULT_AUTOPOST_LAYOUT_REF = Path("carousels/postgres-connection-pooling/refs/layout_ref_4x5.png")
+DEFAULT_AUTOPOST_PALETTE_REF = Path("carousels/postgres-connection-pooling/refs/palette_ref.jpg")
 
 
 def _load_history_filters(history_path: Path) -> tuple[list[PublishRecord], set[str], set[str]]:
@@ -661,15 +652,60 @@ def _load_history_filters(history_path: Path) -> tuple[list[PublishRecord], set[
     return history, used_urls, used_topics
 
 
+def _load_autopost_references(
+    layout_ref_path: Path,
+    palette_ref_path: Path,
+    pillar: PillarId,
+    day_dir: Path,
+    gemini_key: str,
+    offline: bool,
+) -> ExtractedReferences:
+    if not layout_ref_path.exists():
+        raise PublishGateError(f"Layout reference image missing: {layout_ref_path}")
+    if not palette_ref_path.exists():
+        raise PublishGateError(f"Palette reference image missing: {palette_ref_path}")
+
+    layout_spec_file = layout_ref_path.parent / "layout_spec.json"
+    palette_spec_file = palette_ref_path.parent / "palette_spec.json"
+    if layout_spec_file.exists() and palette_spec_file.exists():
+        da = VisualDesignAnalysis.model_validate_json(layout_spec_file.read_text(encoding="utf-8"))
+        palette = PaletteSpec.model_validate_json(palette_spec_file.read_text(encoding="utf-8"))
+        palette = palette.model_copy(update={"pillar": pillar})
+        canny_path = layout_ref_path.parent / "layout_canny.png"
+        return ExtractedReferences(
+            layout_pin_id=da.source_pin_id,
+            palette_pin_id=palette.source_pin_id,
+            layout_ref_path=layout_ref_path,
+            layout_canny_path=canny_path if canny_path.exists() else layout_ref_path,
+            palette_ref_path=palette_ref_path,
+            design_analysis=da,
+            palette=palette,
+        )
+
+    analyzer = (
+        GeminiDesignAnalyzer(api_key=gemini_key)
+        if (gemini_key and not offline)
+        else OfflineDesignAnalyzer()
+    )
+    return run_extract_references(
+        layout_pin=_pin_from_path(layout_ref_path),
+        palette_pin=_pin_from_path(palette_ref_path),
+        pillar=pillar,
+        out_dir=day_dir / "refs",
+        backend=analyzer,
+    )
+
+
 def _render_autopost_media(
     planned,
     draft: LinkedInPostDraft,
     day_dir: Path,
     brand_config_path: Path,
-    palettes_path: Path,
+    layout_ref_path: Path,
+    palette_ref_path: Path,
     offline: bool,
+    dry_run: bool,
 ) -> LinkedInPostDraft:
-    palette = _load_autopost_palette(palettes_path, planned.pillar)
     brand = (
         load_brand_config(brand_config_path)
         if brand_config_path.exists()
@@ -680,84 +716,63 @@ def _render_autopost_media(
             cta_text="Save this breakdown & follow for daily architecture notes.",
         )
     )
-
-    is_carousel = planned.slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL
-    template_dir: Path | None = None
-    if is_carousel:
-        registry_path = Path("templates/verified/registry.json")
-        if registry_path.exists():
-            for entry in load_verified_templates(registry_path):
-                matches_polarity = (
-                    entry.verified_dark if palette.polarity == Polarity.DARK else entry.verified_light
-                )
-                if matches_polarity and entry.template_dir.exists():
-                    template_dir = entry.template_dir
-                    break
-
-    if template_dir is None:
-        blueprint = LayoutBlueprint(
-            template_id="tpl_autopost_navy",
-            archetype="navy_case_study",
-            source_pin_id=palette.source_pin_id,
-        )
-        template_dir = compile_blueprint_to_template(blueprint, day_dir / "_template")
-
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    text_backend = (
-        GeminiTextBackend(
+    refs = _load_autopost_references(
+        layout_ref_path=layout_ref_path,
+        palette_ref_path=palette_ref_path,
+        pillar=planned.pillar,
+        day_dir=day_dir,
+        gemini_key=gemini_key,
+        offline=offline,
+    )
+    prompt_backend = (
+        GeminiPromptEngineerBackend(
             api_key=gemini_key,
             model=os.environ.get("GEMINI_TEXT_MODEL", "gemini-4-hydrogen"),
         )
         if (gemini_key and not offline)
         else None
     )
-    deck = generate_carousel_deck(
+    job = engineer_flux_carousel_job(
         topic=planned.topic,
-        pillar=planned.pillar,
-        backend=text_backend,
-        offline=(text_backend is None),
-    )
-
-    if not is_carousel:
-        slides = list(deck.slides)
-        headline = _smart_headline(planned.topic, max_len=72)
-        card_body = draft.hook_line
-        if ":" in planned.topic:
-            prefix, rest = planned.topic.split(":", 1)
-            if 6 <= len(prefix.strip()) <= 56 and rest.strip():
-                headline = prefix.strip()
-                card_body = _smart_headline(rest.strip(), max_len=135)
-        slides[0] = SlideContent(
-            index=1,
-            kind=SlideKind.COVER,
-            badge=planned.slot.series_title.upper()[:20],
-            headline=headline,
-            body=card_body,
-        )
-        deck = deck.model_copy(update={"slides": slides})
-
-    single_visual = not is_carousel
-    html = render_deck_html(
-        template_dir=template_dir,
-        deck=deck,
-        palette=palette,
+        refs=refs,
         brand=brand,
-        single_visual=single_visual,
+        pillar=planned.pillar,
+        backend=prompt_backend,
+        offline=(prompt_backend is None),
+        out_file=day_dir / "flux_job.json",
     )
-    expected_count = 1 if single_visual else len(deck.slides)
-    qa_report = run_visual_qa(
-        html=html,
-        template_id=template_dir.name,
-        polarity=palette.polarity,
-        expected_slides=expected_count,
-    )
-    if not qa_report.passed:
-        raise PublishGateError(f"Playwright Visual QA failed: {'; '.join(qa_report.issues)}")
 
-    rendered = render_carousel(html=html, out_dir=day_dir / "rendered")
+    cli_bin = shutil.which("gemini-api")
+    if gemini_key and not offline:
+        image_backend = GoogleGenAIImageBackend(api_key=gemini_key, model=DEFAULT_GEMINI_IMAGE_MODEL)
+    elif cli_bin and not offline:
+        image_backend = GeminiApiCliImageBackend(
+            layout_ref_path=job.layout_ref_path,
+            palette_ref_path=job.palette_ref_path,
+            model=DEFAULT_GEMINI_IMAGE_MODEL,
+            cli_bin=cli_bin,
+        )
+    elif offline or dry_run:
+        image_backend = OfflineGeminiSpecimenBackend()
+    else:
+        raise PublishGateError(
+            "GEMINI_API_KEY or `gemini-api` CLI is required for Gemini 3-input visual generation."
+        )
+
+    is_carousel = planned.slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL
+    skills_dir = Path(".agents/skills") if Path(".agents/skills").exists() else None
+    slide_paths, pdf_path = generate_gemini_carousel(
+        job=job,
+        out_dir=day_dir / "rendered",
+        backend=image_backend,
+        model=DEFAULT_GEMINI_IMAGE_MODEL,
+        skills_dir=skills_dir,
+        max_slides=(None if is_carousel else 1),
+    )
     if is_carousel:
-        return draft.model_copy(update={"pdf_path": rendered.pdf_path})
-    return draft.model_copy(update={"image_path": rendered.slide_paths[0]})
+        return draft.model_copy(update={"pdf_path": pdf_path})
+    return draft.model_copy(update={"image_path": slide_paths[0]})
 
 
 @app.command("scrape-trends")
@@ -892,11 +907,12 @@ def linkedin_autopost_cmd(
     brand_profile: Path = typer.Option(Path("config/brand_profile.md"), help="Brand profile markdown"),
     voice_guide: Path = typer.Option(Path("config/voice.md"), help="Brand voice guide markdown"),
     brand_config: Path = typer.Option(Path("config/brand.yaml"), help="Visual footer brand config YAML"),
-    palettes_path: Path = typer.Option(Path("config/topic_palettes.yaml"), help="WCAG topic palette YAML"),
+    layout_ref: Path = typer.Option(DEFAULT_AUTOPOST_LAYOUT_REF, help="Gemini 3-input Layout Reference image (4:5)"),
+    palette_ref: Path = typer.Option(DEFAULT_AUTOPOST_PALETTE_REF, help="Gemini 3-input Color Palette Reference image"),
     history_path: Path = typer.Option(Path("data/published_history.json"), help="IST idempotency ledger JSON"),
     out_dir: Path = typer.Option(Path("output/autopost"), help="Output directory for draft and rendered assets"),
 ) -> None:
-    """Execute daily fail-safe LinkedIn auto-post pipeline (Scrape -> Plan -> Copy -> QA -> Publish -> First Comment)."""
+    """Execute daily fail-safe LinkedIn auto-post pipeline (Scrape -> Plan -> Gemini 3-Input Visual -> QA -> Publish)."""
     target_date = date.fromisoformat(date_str) if date_str else today_ist()
     date_ist = target_date.isoformat()
 
@@ -972,8 +988,10 @@ def linkedin_autopost_cmd(
                 draft=draft,
                 day_dir=day_dir,
                 brand_config_path=brand_config,
-                palettes_path=palettes_path,
+                layout_ref_path=layout_ref,
+                palette_ref_path=palette_ref,
                 offline=offline,
+                dry_run=dry_run,
             )
 
         draft_path = day_dir / "draft.json"
@@ -985,7 +1003,14 @@ def linkedin_autopost_cmd(
             verify_links=not offline,
             force=force,
         )
-    except (LinkedInCopyError, DeckGenerationError, DuplicateDayPublishError, PublishGateError) as exc:
+    except (
+        LinkedInCopyError,
+        DeckGenerationError,
+        PromptEngineeringError,
+        GeminiImageError,
+        DuplicateDayPublishError,
+        PublishGateError,
+    ) as exc:
         typer.echo(f"Pre-publish gate aborted for {date_ist}: {exc}", err=True)
         raise typer.Exit(code=1) from exc
 

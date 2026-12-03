@@ -169,3 +169,68 @@ class ComparisonReport(BaseModel):
     missing_swatches: list[str] = Field(default_factory=list)
     comparison_image_path: Path
     visual_qa_passed: bool
+
+
+class BoundingBoxNorm(BaseModel):
+    x_min: float = Field(ge=0.0, lt=1.0)
+    y_min: float = Field(ge=0.0, lt=1.0)
+    x_max: float = Field(gt=0.0, le=1.0)
+    y_max: float = Field(gt=0.0, le=1.0)
+
+    @model_validator(mode="after")
+    def validate_order(self) -> "BoundingBoxNorm":
+        if self.x_max <= self.x_min or self.y_max <= self.y_min:
+            raise ValueError("BoundingBoxNorm requires x_max > x_min and y_max > y_min")
+        return self
+
+
+class VisualDesignAnalysis(BaseModel):
+    source_pin_id: str = Field(min_length=1)
+    is_collage: bool = False
+    primary_card_box: BoundingBoxNorm
+    design_archetype: str = Field(min_length=1)
+    typography_style: str = Field(min_length=1)
+    ui_elements: list[str] = Field(min_length=1)
+    surface_texture: str = Field(min_length=1)
+    illustration_style: str = Field(min_length=1)
+    spatial_zones: dict[str, str] = Field(default_factory=dict)
+    background_notes: str = ""
+
+
+class ExtractedReferences(BaseModel):
+    layout_pin_id: str = Field(min_length=1)
+    palette_pin_id: str = Field(min_length=1)
+    layout_ref_path: Path
+    layout_canny_path: Path
+    palette_ref_path: Path
+    design_analysis: VisualDesignAnalysis
+    palette: PaletteSpec
+
+
+class FluxSlidePrompt(BaseModel):
+    index: int = Field(ge=1)
+    kind: SlideKind
+    quoted_headline: str = Field(min_length=1)
+    quoted_body: str = Field(min_length=1)
+    tech_visual_prop: str = Field(min_length=1)
+    kontext_prompt: str = Field(min_length=1)
+    dual_adapter_prompt: str = Field(min_length=1)
+    negative_prompt: str = Field(min_length=1)
+
+
+class FluxCarouselJob(BaseModel):
+    topic: str = Field(min_length=1)
+    pillar: PillarId
+    caption: str = Field(min_length=1)
+    layout_ref_path: Path
+    layout_canny_path: Path
+    palette_ref_path: Path
+    design_analysis: VisualDesignAnalysis
+    palette: PaletteSpec
+    slides: list[FluxSlidePrompt]
+
+    @model_validator(mode="after")
+    def validate_slides_len(self) -> "FluxCarouselJob":
+        if not (6 <= len(self.slides) <= 8):
+            raise ValueError(f"FluxCarouselJob requires 6 to 8 slides, got {len(self.slides)}")
+        return self

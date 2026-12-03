@@ -16,30 +16,32 @@ DEFAULT_KONTEXT_REPO = "AlekseyCalvin/Flux_Kontext_Dev_fp8_scaled_diffusers"
 
 
 def _ensure_dependencies() -> None:
+    missing: list[str] = []
     try:
         from diffusers import FluxKontextPipeline  # noqa: F401
-        import bitsandbytes  # noqa: F401
-        return
     except Exception:
-        pass
-    print("Installing latest diffusers, bitsandbytes, accelerate, transformers...", flush=True)
-    subprocess.check_call(
-        [
-            sys.executable,
-            "-m",
-            "pip",
-            "install",
-            "-q",
-            "-U",
-            "git+https://github.com/huggingface/diffusers.git",
-            "bitsandbytes",
-            "accelerate",
-            "transformers",
-            "sentencepiece",
-            "protobuf",
-            "safetensors",
-        ]
+        missing.append("diffusers>=0.35.0")
+    for pkg in ("bitsandbytes", "accelerate", "transformers", "sentencepiece", "protobuf", "safetensors"):
+        try:
+            __import__(pkg)
+        except Exception:
+            missing.append(pkg)
+
+    if missing:
+        print(f"Installing missing PyPI packages: {missing}", flush=True)
+        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "-U", *missing])
+
+    import torch
+    import diffusers
+    print(
+        f"Env ready: torch={torch.__version__} diffusers={diffusers.__version__} "
+        f"cuda={torch.cuda.is_available()} devices={torch.cuda.device_count()}",
+        flush=True,
     )
+    if torch.cuda.is_available():
+        for i in range(torch.cuda.device_count()):
+            props = torch.cuda.get_device_properties(i)
+            print(f"  GPU {i}: {props.name} ({props.total_memory / 1e9:.1f} GB)", flush=True)
 
 
 def _export_pdf(slide_paths: list[Path], pdf_path: Path) -> None:

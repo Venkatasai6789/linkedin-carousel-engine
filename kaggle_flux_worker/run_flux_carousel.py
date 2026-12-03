@@ -61,6 +61,8 @@ def run_flux2_klein_multiref(
 
     pipe = Flux2KleinPipeline.from_pretrained(str(model_dir), torch_dtype=torch.bfloat16)
     pipe.enable_model_cpu_offload()
+    if hasattr(pipe, "enable_attention_slicing"):
+        pipe.enable_attention_slicing()
 
     layout_name = PureWindowsPath(job["layout_ref_path"]).name
     palette_name = PureWindowsPath(job["palette_ref_path"]).name
@@ -114,7 +116,7 @@ def main() -> None:
     parser.add_argument("--model-dir", type=Path, default=None)
     parser.add_argument("--steps", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
-    args = parser.parse_args()
+    args, _ = parser.parse_known_args()
 
     if Path("/kaggle/input").exists():
         print("Kaggle inputs mounted:", [str(p) for p in Path("/kaggle/input").iterdir()], flush=True)

@@ -1,0 +1,23 @@
+{
+  "date_ist": "2026-12-05",
+  "slot_kind": "knowledge_carousel",
+  "topic": "PostgreSQL Connection Pooling",
+  "pillar": "backend",
+  "domain": "full_stack",
+  "experimental_format": null,
+  "hook_line": "Most Postgres outages start with connection exhaustion, not disk space.",
+  "post_body": "Most Postgres outages start with connection exhaustion, not disk space.\n\nEvery incoming request spinning up a fresh TCP handshake and backend process destroys your connection pool under peak load. Default configurations treat max_connections like an open invitation until memory collapses.\n\nPlace PgBouncer or Odyssey in transaction mode between your API and the database layer. This limits active backend processes and keeps memory overhead predictable.\n\nHow do you currently handle connection limits during sudden traffic spikes?",
+  "first_comment": "Official Postgres documentation on runtime connection configuration: https://www.postgresql.org/docs/current/runtime-config-connection.html",
+  "source_urls": [
+    "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+  ],
+  "hashtags": [
+    "#PostgreSQL",
+    "#BackendEngineering",
+    "#DatabaseDesign",
+    "#SystemArchitecture"
+  ],
+  "pdf_path": null,
+  "image_path": null,
+  "ai_disclosure": false
+}

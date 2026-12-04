@@ -1,0 +1,62 @@
+{
+  "layout_pin_id": "layout_ref_f6f96fdab1",
+  "palette_pin_id": "palette_ref_b5c88898bf",
+  "layout_ref_path": "queue/2026-12-05/refs/layout_ref_4x5.png",
+  "layout_canny_path": "queue/2026-12-05/refs/layout_canny.png",
+  "palette_ref_path": "queue/2026-12-05/refs/palette_ref.jpg",
+  "design_analysis": {
+    "source_pin_id": "layout_ref_f6f96fdab1",
+    "is_collage": true,
+    "primary_card_box": {
+      "x_min": 0.029,
+      "y_min": 0.474,
+      "x_max": 0.971,
+      "y_max": 0.738
+    },
+    "design_archetype": "dark_swiss_editorial_deck",
+    "typography_style": "Clean geometric sans-serif; bold white and coral-red KPI numerals, medium sentence-case headings, tight tracking, left-aligned layout.",
+    "ui_elements": [
+      "small circular diagonal-arrow badge",
+      "pill-shaped double-ring arrow icon",
+      "oversized percentage stat blocks",
+      "high-contrast asymmetric grid layout"
+    ],
+    "surface_texture": "Flat matte pure-black slide background on a dark charcoal canvas.",
+    "illustration_style": "Minimalist monochrome geometric vector icons with subtle thin-line graphics.",
+    "spatial_zones": {
+      "header": "Small 'At a Glance' eyebrow label top-left",
+      "headline": "Bold left-aligned title 'The Fundamentals of Our Growth' in upper-left",
+      "visual_body": "Right-hand vertical stack of 3 large KPI stats (20%, 48%, 56% in red) paired with icons and micro-copy",
+      "footer": "Muted grey summary paragraph anchored bottom-left"
+    },
+    "background_notes": "Isolated middle slide card from vertical template preview banner, excluding promo header and adjacent slides."
+  },
+  "palette": {
+    "pillar": "backend",
+    "name": "Palette Ref (dark)",
+    "polarity": "dark",
+    "source_pin_id": "palette_ref_b5c88898bf",
+    "extracted_swatches": [
+      "#033579",
+      "#021633",
+      "#2E72C9",
+      "#F8FAFC",
+      "#020F23",
+      "#02285D"
+    ],
+    "bg_canvas": "#033579",
+    "bg_surface": "#022452",
+    "bg_card": "#021633",
+    "bg_glass": "rgba(2, 22, 51, 0.78)",
+    "text_primary": "#F8FAFC",
+    "text_secondary": "#A5B7CF",
+    "accent": "#2E72C9",
+    "accent_glow": "rgba(46, 114, 201, 0.28)",
+    "border_subtle": "#293A53",
+    "code_theme": "tokyo-night",
+    "mood_keywords": [
+      "dark",
+      "pin:palette_ref_b5c88898bf"
+    ]
+  }
+}

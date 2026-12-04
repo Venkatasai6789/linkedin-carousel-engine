@@ -1,0 +1,14 @@
+{
+  "date_ist": "2026-12-05",
+  "slot_kind": "knowledge_carousel",
+  "topic": "PostgreSQL Connection Pooling",
+  "status": "pending",
+  "draft_path": "queue/2026-12-05/draft.json",
+  "flux_job_path": "queue/2026-12-05/flux_job.json",
+  "manifest_path": "queue/2026-12-05/gemini_manifest.json",
+  "layout_ref_path": "queue/2026-12-05/layout_ref.png",
+  "palette_ref_path": "queue/2026-12-05/palette_ref.jpg",
+  "expected_slides": 6,
+  "post_urn": null,
+  "comment_urn": null
+}

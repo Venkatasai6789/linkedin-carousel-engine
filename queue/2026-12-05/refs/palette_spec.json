@@ -1,0 +1,28 @@
+{
+  "pillar": "backend",
+  "name": "Palette Ref (dark)",
+  "polarity": "dark",
+  "source_pin_id": "palette_ref_b5c88898bf",
+  "extracted_swatches": [
+    "#033579",
+    "#021633",
+    "#2E72C9",
+    "#F8FAFC",
+    "#020F23",
+    "#02285D"
+  ],
+  "bg_canvas": "#033579",
+  "bg_surface": "#022452",
+  "bg_card": "#021633",
+  "bg_glass": "rgba(2, 22, 51, 0.78)",
+  "text_primary": "#F8FAFC",
+  "text_secondary": "#A5B7CF",
+  "accent": "#2E72C9",
+  "accent_glow": "rgba(46, 114, 201, 0.28)",
+  "border_subtle": "#293A53",
+  "code_theme": "tokyo-night",
+  "mood_keywords": [
+    "dark",
+    "pin:palette_ref_b5c88898bf"
+  ]
+}

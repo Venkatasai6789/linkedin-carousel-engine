@@ -1,0 +1,125 @@
+{
+  "topic": "PostgreSQL Connection Pooling",
+  "pillar": "backend",
+  "caption": "Postgres connection pooling saves backend performance from sudden death under high traffic.\n\n• Mitigates fork overhead\n• Slashes idle memory\n• Stabilizes throughput spikes\n\nHow do you manage pool limits?",
+  "layout_ref_path": "queue/2026-12-05/layout_ref.png",
+  "layout_canny_path": "queue/2026-12-05/refs/layout_canny.png",
+  "palette_ref_path": "queue/2026-12-05/refs/palette_ref.jpg",
+  "design_analysis": {
+    "source_pin_id": "layout_ref_f6f96fdab1",
+    "is_collage": true,
+    "primary_card_box": {
+      "x_min": 0.029,
+      "y_min": 0.474,
+      "x_max": 0.971,
+      "y_max": 0.738
+    },
+    "design_archetype": "dark_swiss_editorial_deck",
+    "typography_style": "Clean geometric sans-serif; bold white and coral-red KPI numerals, medium sentence-case headings, tight tracking, left-aligned layout.",
+    "ui_elements": [
+      "small circular diagonal-arrow badge",
+      "pill-shaped double-ring arrow icon",
+      "oversized percentage stat blocks",
+      "high-contrast asymmetric grid layout"
+    ],
+    "surface_texture": "Flat matte pure-black slide background on a dark charcoal canvas.",
+    "illustration_style": "Minimalist monochrome geometric vector icons with subtle thin-line graphics.",
+    "spatial_zones": {
+      "header": "Small 'At a Glance' eyebrow label top-left",
+      "headline": "Bold left-aligned title 'The Fundamentals of Our Growth' in upper-left",
+      "visual_body": "Right-hand vertical stack of 3 large KPI stats (20%, 48%, 56% in red) paired with icons and micro-copy",
+      "footer": "Muted grey summary paragraph anchored bottom-left"
+    },
+    "background_notes": "Isolated middle slide card from vertical template preview banner, excluding promo header and adjacent slides."
+  },
+  "palette": {
+    "pillar": "backend",
+    "name": "Palette Ref (dark)",
+    "polarity": "dark",
+    "source_pin_id": "palette_ref_b5c88898bf",
+    "extracted_swatches": [
+      "#033579",
+      "#021633",
+      "#2E72C9",
+      "#F8FAFC",
+      "#020F23",
+      "#02285D"
+    ],
+    "bg_canvas": "#033579",
+    "bg_surface": "#022452",
+    "bg_card": "#021633",
+    "bg_glass": "rgba(2, 22, 51, 0.78)",
+    "text_primary": "#F8FAFC",
+    "text_secondary": "#A5B7CF",
+    "accent": "#2E72C9",
+    "accent_glow": "rgba(46, 114, 201, 0.28)",
+    "border_subtle": "#293A53",
+    "code_theme": "tokyo-night",
+    "mood_keywords": [
+      "dark",
+      "pin:palette_ref_b5c88898bf"
+    ]
+  },
+  "slides": [
+    {
+      "index": 1,
+      "kind": "cover",
+      "quoted_headline": "Postgres Pooling Architecture",
+      "quoted_body": "Scaling database throughput under load",
+      "tech_visual_prop": "A glowing central connection multiplexer routing inbound database client requests into persistent worker pipelines",
+      "kontext_prompt": "Dark editorial presentation slide layout matching Image 1 geometry and layout. Bold modern grotesque sans-serif title at upper left reads 'Postgres Pooling Architecture'. Below in lower left, clean medium grey caption reads 'Scaling database throughput under load'. On the right half, stacked oversized metric numerals show 10x, 85%, and 99% with small circular arrow badges and compact technical metadata text beside each. Minimalist vector tech iconography of database nodes and synchronized pipelines. Surface lighting and deep dark cobalt blue tones transferred from Image 2, featuring rich midnight blue backdrop, smooth matte finishes, soft pastel cobalt blue typography, and subtle electric cobalt accents.",
+      "dual_adapter_prompt": "Compositional blueprint faithfully preserves Image 1 layout: left-aligned bold editorial headline, bottom-left descriptive paragraph, and right-hand vertical stack of massive statistical indicators with circular status tags. Palette strictly mapped to Image 2: deep dark midnight blue matte backdrop, vivid cobalt blue lighting highlights, and high-contrast soft pale blue text. No hex codes visible. Clean vector graphic representing database routing multiplexer.",
+      "negative_prompt": "hex codes, #, raw hex strings, blurry, text artifacts, cluttered layout, low resolution, warped fonts, distorted geometry, saturated neon yellow, green"
+    },
+    {
+      "index": 2,
+      "kind": "body",
+      "quoted_headline": "The Process Overhead",
+      "quoted_body": "Every direct connection forks memory",
+      "tech_visual_prop": "Abstract system diagram depicting multiple heavyweight OS process threads consuming memory blocks",
+      "kontext_prompt": "Editorial dark technical deck slide following the exact layout of Image 1. Bold headline in upper-left corner reads 'The Process Overhead'. Lower-left supporting paragraph reads 'Every direct connection forks memory'. The right column displays stacked large percentage figures 10MB, 500, and 90% in crisp sans-serif type, paired with neat micro-captions explaining per-connection RAM consumption. Color palette and contrast derived directly from Image 2, with a velvety deep midnight blue canvas, glowing cobalt blue accents, and clean light ice-blue typography.",
+      "dual_adapter_prompt": "Image 1 layout adaptation maintaining precise asymmetrical grid: prominent typography on the left quadrant, stacked metric callouts with mini technical icons on the right. Image 2 color system applied: dark cobalt base, deep navy panel gradients, bright electric cobalt focal glows, soft white-blue font rendering. Diagram of backend server memory allocation.",
+      "negative_prompt": "hex codes, #, hexadecimal tags, watermark, signature, messy alignment, bad kerning, bright red background, 3d glossy render"
+    },
+    {
+      "index": 3,
+      "kind": "comparison",
+      "quoted_headline": "Direct Versus Pooled",
+      "quoted_body": "Reusable pipes prevent server crashes",
+      "tech_visual_prop": "Dual comparative pathways contrasting chaotic unmanaged connections against disciplined orderly pooled channels",
+      "kontext_prompt": "Asymmetric data presentation slide matching Image 1 structure. Large left headline reads 'Direct Versus Pooled'. Supporting subtext anchored at bottom-left states 'Reusable pipes prevent server crashes'. On the right side, three vertical data tiers display large bold typography 12ms, 4x, and 0% latency spikes alongside circular directional badges and tidy process labels. Atmospheric color scheme matching Image 2 with deep dark cobalt blue substrate, muted dark blue framing, electric cobalt status highlights, and legible pale blue text.",
+      "dual_adapter_prompt": "Layout follows Image 1 precise grid hierarchy: strong headline anchored left, high-impact comparative metrics aligned right with micro-labels and pill icons. Surface texture and lighting matched to Image 2: deep blue-black minimal canvas, glowing cobalt highlights, refined typography in soft ice blue. Technical diagram showing worker reuse pools.",
+      "negative_prompt": "hex codes, hex values, low-res, messy composition, disorganized layout, bright orange, saturated warm colors, distorted letterforms"
+    },
+    {
+      "index": 4,
+      "kind": "code",
+      "quoted_headline": "PgBouncer Pool Modes",
+      "quoted_body": "Session transaction and statement levels",
+      "tech_visual_prop": "Clean architectural layer stack showing client layer, transaction pool router, and Postgres worker daemons",
+      "kontext_prompt": "Dark mode software architecture slide adhering strictly to Image 1 layout. Upper-left bold header displays 'PgBouncer Pool Modes'. Explanatory subtext in lower-left area reads 'Session transaction and statement levels'. Right column structured with three vertical stat callouts with numbers 01, 02, and 03 alongside micro-architecture definitions and thin geometric node icons. Color harmony transferred directly from Image 2, featuring deep navy and midnight blue backdrop, rich cobalt illumination, and stark high-contrast pastel blue labels.",
+      "dual_adapter_prompt": "Image 1 geometric layout faithful execution: left column narrative block, right column sequenced 3-tier parameter breakdown with circular arrow badges. Aesthetic and tones extracted from Image 2: deep nocturnal blue canvas, fine cobalt outlines, crisp pale ice-blue headlines and numbers. Technical backend pipeline diagram.",
+      "negative_prompt": "hex color strings, # symbols, illegible text, crowded widgets, oversaturated rainbow colors, cartoonish shapes, blurry icons"
+    },
+    {
+      "index": 5,
+      "kind": "body",
+      "quoted_headline": "Sizing Your Pool",
+      "quoted_body": "Core count dictates concurrent queries",
+      "tech_visual_prop": "Formula visual showing balanced CPU core distribution and minimal lock contention",
+      "kontext_prompt": "Modern Swiss editorial presentation slide styled precisely like Image 1. Left upper headline reads 'Sizing Your Pool'. Bottom-left explanatory statement reads 'Core count dictates concurrent queries'. Right area features three prominent typographic blocks displaying 2x, 16, and 95% utilization targets, adorned with small circular arrow icons and minimalist technical annotations. Color mood matched to Image 2: dark midnight cobalt field, deep blue matte surface, bright cobalt energy pulses, and soft pale text ink.",
+      "dual_adapter_prompt": "Direct layout transfer from Image 1: left typographic anchor with clear whitespace, right-side trio of bold vertical KPI statistics and metadata notes. Visual palette of Image 2: deep dark cobalt blue atmosphere, subtle ambient neon cobalt accents, soft chalky blue typography. Minimalist database query optimization diagram.",
+      "negative_prompt": "hex values, #, code syntax errors, illegible text, low resolution, cluttered elements, yellow, red, warm tones"
+    },
+    {
+      "index": 6,
+      "kind": "cta",
+      "quoted_headline": "Master Backend Systems",
+      "quoted_body": "Save this breakdown for later",
+      "tech_visual_prop": "A minimalist bookmark node icon interlocking with a verified database network badge",
+      "kontext_prompt": "Clean closing slide in the strict layout style of Image 1. Upper-left bold headline reads 'Master Backend Systems'. Lower-left call-to-action text reads 'Save this breakdown for later'. On the right half, three large sequential stat badges display 24/7, 100%, and NEXT with circular arrow markers and author handle metadata underneath. Color palette strictly inherited from Image 2: immersive dark cobalt blue background, layered deep navy tone cards, vivid cobalt outline accents, and clear pastel blue text.",
+      "dual_adapter_prompt": "Image 1 structural template: prominent title top-left, descriptive callout bottom-left, right-aligned vertical metric summary cards with icon markers. Color styling strictly derived from Image 2: rich midnight blue dark mode styling, electric cobalt edge glow, and crisp light blue-white editorial text.",
+      "negative_prompt": "hex codes, #, raw strings, fuzzy graphics, distorted badges, chaotic layout, overexposed lighting, green, magenta"
+    }
+  ]
+}

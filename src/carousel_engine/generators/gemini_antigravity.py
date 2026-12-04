@@ -482,10 +482,28 @@ class AntigravityIdeImageBackend:
         self.poll_interval = poll_interval
         self.client = client or AntigravityConversationClient.from_env()
 
+    @staticmethod
+    def _find_brain_generated_image(conv_id: str) -> bytes | None:
+        if not conv_id:
+            return None
+        app_dir = os.environ.get("ANTIGRAVITY_APP_DATA_DIR", "").strip()
+        base = Path(app_dir) if app_dir else (Path.home() / ".gemini" / "antigravity")
+        conv_brain = base / "brain" / conv_id
+        if not conv_brain.exists():
+            return None
+        imgs = [
+            p
+            for p in sorted(conv_brain.iterdir(), key=lambda item: item.stat().st_mtime, reverse=True)
+            if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"} and p.stat().st_size > 1024
+        ]
+        return imgs[0].read_bytes() if imgs else None
+
     def generate_slide_image(self, prompt: str, layout_bytes: bytes, palette_bytes: bytes) -> bytes:
         import time
 
-        with tempfile.TemporaryDirectory() as tmp_dir:
+        work_tmp = self.layout_ref_path.parent / ".ag_tmp"
+        work_tmp.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=work_tmp) as tmp_dir:
             target_out = Path(tmp_dir) / "slide.png"
             created = self.client.create_slide_image_task(
                 prompt_text=prompt,
@@ -502,9 +520,12 @@ class AntigravityIdeImageBackend:
                 if conv_id:
                     meta = self.client.get_conversation(conv_id)
                     run_state = str(((meta.get("conversation") or meta).get("state") or {}).get("runState") or "")
-                    if run_state == "RUN_STATE_IDLE" and target_out.exists():
-                        return target_out.read_bytes()
                     if run_state == "RUN_STATE_IDLE":
+                        if target_out.exists() and target_out.stat().st_size > 1024:
+                            return target_out.read_bytes()
+                        brain_bytes = self._find_brain_generated_image(conv_id)
+                        if brain_bytes:
+                            return brain_bytes
                         break
                 time.sleep(self.poll_interval)
         raise GeminiImageError(

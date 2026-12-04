@@ -24,5 +24,18 @@
     "layout_ref_id": "63a96de6ae966d8ac98d605b68fb9bb0|search_63a96de6ae96|sha:b8b372720419feb3",
     "palette_ref_id": "8bec89a0042946fd607c356aef159ee6|search_8bec89a00429|sha:77b245e40d58ff53",
     "published_at_utc": "2026-12-04T09:08:25Z"
+  },
+  {
+    "date_ist": "2026-12-04",
+    "slot_kind": "rich_trend",
+    "topic": "ORGWorld: Benchmarking AI Agents as Collaborative Coworkers in Realistic Company Environments",
+    "post_urn": "urn:li:ugcPost:7534553830575874048",
+    "comment_urn": null,
+    "source_urls": [
+      "https://arxiv.org/abs/2612.04464"
+    ],
+    "layout_ref_id": "layout_ref|sha:15336cb39a08a4a2",
+    "palette_ref_id": "palette_ref|sha:2e521c863cc63e1d",
+    "published_at_utc": "2026-12-04T09:46:59Z"
   }
 ]

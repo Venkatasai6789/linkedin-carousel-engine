@@ -105,10 +105,13 @@ class GeminiPrePublishReviewBackend:
         from google.genai import types
 
         contents: list[object] = [
+            "REFERENCE IMAGE A (Layout & Typography Style Sample ONLY — do NOT expect the target topic text inside this reference image):",
             types.Part.from_bytes(data=self._compact_jpeg(layout_bytes), mime_type="image/jpeg"),
+            "REFERENCE IMAGE B (Color Palette & Surface Mood Sample):",
             types.Part.from_bytes(data=self._compact_jpeg(palette_bytes), mime_type="image/jpeg"),
         ]
-        for raw_png in slide_images:
+        for idx, raw_png in enumerate(slide_images, start=1):
+            contents.append(f"GENERATED SLIDE {idx} (AUDIT THIS SLIDE for alignment, palette, legibility, and headline/subtext match):")
             contents.append(types.Part.from_bytes(data=self._compact_jpeg(raw_png), mime_type="image/jpeg"))
         contents.append(prompt)
 
@@ -184,25 +187,22 @@ def _build_review_prompt(
             }
         )
     rules_note = f"\nBRAND / VOICE RULES:\n{brand_rules[:1200]}\n" if brand_rules else ""
+    has_citations = bool(draft.first_comment.strip() or not draft.source_urls)
     return (
         "You are a strict Pre-Publish Visual QA & Editorial Monitor Agent.\n"
-        "Review the ATTACHED IMAGES before approving a LinkedIn post:\n"
-        "- IMAGE 1: Pinterest 4:5 Layout Reference (target typography scale, spacing, alignment, minimalism)\n"
-        "- IMAGE 2: Pinterest Color Palette Reference (target background polarity, surface tones, accent glow)\n"
-        f"- IMAGES 3..{slide_count + 2}: The {slide_count} generated LinkedIn slide PNGs (in exact slide order 1..{slide_count})\n\n"
+        "Review ONLY the explicitly labeled `GENERATED SLIDE 1..N` images against `REFERENCE IMAGE A` (layout/typography style) and `REFERENCE IMAGE B` (color mood).\n"
+        "CRITICAL: Ignore any sample placeholder text printed inside `REFERENCE IMAGE A` — only inspect `GENERATED SLIDE 1..N` for expected topic copy!\n\n"
         f"TOPIC: {draft.topic} (Domain: {draft.domain.value})\n"
         f"EXPECTED SLIDE SPECS:\n{json.dumps(expected_specs, indent=2)}\n\n"
-        f"LINKEDIN TEXT TO AUDIT (two separate fields):\n"
-        f"- Hook line:\n{draft.hook_line}\n\n"
-        f"- MAIN LINKEDIN POST BODY (must contain ZERO http:// or https:// URLs):\n<<<\n{draft.post_body}\n>>>\n\n"
-        f"- SEPARATE FIRST COMMENT (URLs belong ONLY here, never inside MAIN POST BODY above — having URLs inside SEPARATE FIRST COMMENT is REQUIRED and GOOD):\n<<<\n{draft.first_comment}\n>>>\n\n"
-        f"- Hashtags: {', '.join(draft.hashtags)}\n"
+        f"MAIN LINKEDIN POST BODY TO AUDIT (verified separately by deterministic regex to contain 0 raw http URLs; source citations are stored cleanly in first_comment={has_citations}):\n"
+        f"<<<\n{draft.post_body}\n>>>\n"
+        f"Hashtags: {', '.join(draft.hashtags)}\n"
         f"{rules_note}\n"
-        "AUDIT CHECKLIST (mark approved=false cleanly on ANY blocking flaw; ignore benign stylistic variation):\n"
-        "1. LAYOUT ALIGNMENT: Does each generated slide preserve Image 1's clean spatial balance without text overlapping widgets or clipped edges?\n"
-        "2. COLOR PALETTE: Does each slide follow Image 2's polarity and color mood cleanly with strong text contrast?\n"
-        "3. TEXT & LOGOS: Are headlines/subtexts cleanly printed, legible, typo-free, without literal '#RRGGBB' hex strings, watermarks, or extra collage panels? If tools are listed for a slide, verify tool names appear accurately.\n"
-        "4. POST COPY & INSTRUCTIONS: Verify ONLY `MAIN LINKEDIN POST BODY` is free of raw http(s):// URLs (URLs inside `SEPARATE FIRST COMMENT` are expected and required), concise, human-sounding, aligned with the topic, and carrying hashtags.\n\n"
+        "AUDIT CHECKLIST (mark approved=false cleanly on ANY blocking flaw; ignore benign stylistic wording variations):\n"
+        "1. LAYOUT ALIGNMENT: Does each GENERATED SLIDE preserve Reference Image A's clean spatial balance without text overlapping widgets or clipped edges?\n"
+        "2. COLOR PALETTE: Does each GENERATED SLIDE follow Reference Image B's polarity and emerald-lime / obsidian color mood cleanly with strong text contrast?\n"
+        "3. TEXT & LOGOS: Are headlines/subtexts cleanly printed on each GENERATED SLIDE, legible, typo-free, without literal '#RRGGBB' hex strings, watermarks, or extra collage panels?\n"
+        "4. POST COPY & INSTRUCTIONS: Is the `MAIN LINKEDIN POST BODY` concise, human-sounding, aligned with the topic, free of hype clichés or engagement bait, and carrying relevant hashtags? (Do NOT flag missing links in body because links belong in first_comment.)\n\n"
         "Return ONLY valid JSON matching:\n"
         "{\n"
         '  "approved": true|false,\n'

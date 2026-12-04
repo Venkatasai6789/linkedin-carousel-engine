@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 from pathlib import Path
 from typing import Protocol
 
+from PIL import Image
 from pydantic import BaseModel, Field, ValidationError
 
 from carousel_engine.config import generate_with_model_fallback, strip_code_fences
@@ -74,11 +76,24 @@ def resolve_review_api_key() -> str:
 class GeminiPrePublishReviewBackend:
     """Multimodal Gemini reviewer auditing Pinterest references vs rendered slides + LinkedIn post copy."""
 
-    def __init__(self, api_key: str, model: str = DEFAULT_REVIEW_MODEL) -> None:
+    def __init__(self, api_key: str, model: str = DEFAULT_REVIEW_MODEL, timeout_ms: int = 45000) -> None:
         from google import genai
+        from google.genai import types
 
-        self._client = genai.Client(api_key=api_key)
+        self._client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=timeout_ms))
         self._model = model
+
+    @staticmethod
+    def _compact_jpeg(raw_bytes: bytes, max_dim: int = 960) -> bytes:
+        try:
+            with Image.open(io.BytesIO(raw_bytes)) as img:
+                rgb = img.convert("RGB")
+                rgb.thumbnail((max_dim, max_dim), Image.Resampling.LANCZOS)
+                buf = io.BytesIO()
+                rgb.save(buf, format="JPEG", quality=85)
+                return buf.getvalue()
+        except Exception:
+            return raw_bytes
 
     def review(
         self,
@@ -90,11 +105,11 @@ class GeminiPrePublishReviewBackend:
         from google.genai import types
 
         contents: list[object] = [
-            types.Part.from_bytes(data=layout_bytes, mime_type="image/png"),
-            types.Part.from_bytes(data=palette_bytes, mime_type="image/jpeg"),
+            types.Part.from_bytes(data=self._compact_jpeg(layout_bytes), mime_type="image/jpeg"),
+            types.Part.from_bytes(data=self._compact_jpeg(palette_bytes), mime_type="image/jpeg"),
         ]
         for raw_png in slide_images:
-            contents.append(types.Part.from_bytes(data=raw_png, mime_type="image/png"))
+            contents.append(types.Part.from_bytes(data=self._compact_jpeg(raw_png), mime_type="image/jpeg"))
         contents.append(prompt)
 
         cfg = types.GenerateContentConfig(response_mime_type="application/json")

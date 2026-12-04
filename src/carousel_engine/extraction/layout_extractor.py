@@ -385,10 +385,16 @@ def extract_references(
     pillar: PillarId,
     out_dir: Path,
     backend: VisionAnalyzerBackend,
+    target_size: tuple[int, int] = (896, 1120),
 ) -> ExtractedReferences:
     """Extract single-slide Layout Ref (Image 1) and pixel-grounded Palette Ref (Image 2)."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    ref_path, canny_path, analysis = isolate_and_analyze_layout(layout_pin, out_dir, backend=backend)
+    ref_path, canny_path, analysis = isolate_and_analyze_layout(
+        layout_pin,
+        out_dir,
+        backend=backend,
+        target_size=target_size,
+    )
 
     palette = extract_palette_from_pin(palette_pin, pillar=pillar)
     validate_palette_accessibility(palette)

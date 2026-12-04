@@ -443,6 +443,63 @@ def _synthesize_fallback_pin(path: Path, bg_rgb: tuple[int, int, int], accent_rg
     return path
 
 
+def _pin_resolution_score(path: Path) -> int:
+    """Return pixel area (w * h) for ranking scraped pins highest-resolution first while keeping equal sizes stable."""
+    try:
+        from PIL import Image as PILImage
+
+        with PILImage.open(path) as im:
+            w, h = im.size
+        return int(w) * int(h)
+    except Exception:
+        return 0
+
+
+def _select_highest_res_pin(
+    queries: list[str],
+    dest_dir: Path,
+    portrait_only: bool,
+    resolution_tiers: tuple[tuple[int, int], ...],
+    blocked_ids: set[str],
+    scrape_fn,
+    exclude_path: Path | None = None,
+) -> tuple[Path | None, str]:
+    """Scrape across HD quality tiers first, returning the highest-resolution non-blocked pin cleanly."""
+    fallback_candidate: PinAsset | None = None
+    for min_w, min_h in resolution_tiers:
+        for q in queries:
+            try:
+                pins = scrape_fn(
+                    queries=[q],
+                    dest_dir=dest_dir,
+                    limit_per_query=10,
+                    portrait_only=portrait_only,
+                    min_width=min_w,
+                    min_height=min_h,
+                )
+            except Exception:
+                continue
+            valid = [
+                cand
+                for cand in pins
+                if exclude_path is None or cand.local_path.resolve() != exclude_path.resolve()
+            ]
+            if not valid:
+                continue
+            valid.sort(key=lambda item: _pin_resolution_score(item.local_path), reverse=True)
+            if fallback_candidate is None or _pin_resolution_score(valid[0].local_path) > _pin_resolution_score(
+                fallback_candidate.local_path
+            ):
+                fallback_candidate = valid[0]
+            for cand in valid:
+                tokens = _pin_candidate_tokens(cand)
+                if not (tokens & blocked_ids):
+                    return cand.local_path, "|".join(sorted(tokens))
+        if fallback_candidate is not None:
+            return fallback_candidate.local_path, "|".join(sorted(_pin_candidate_tokens(fallback_candidate)))
+    return None, ""
+
+
 def resolve_dynamic_pinterest_refs_with_ids(
     date_ist: str,
     domain: TrendDomain,
@@ -481,62 +538,25 @@ def resolve_dynamic_pinterest_refs_with_ids(
         rotated_palette_queries = list(palette_pool[pal_offset:] + palette_pool[:pal_offset])
 
         if layout_path is None:
-            fallback_layout_pin: PinAsset | None = None
-            for lq in rotated_layout_queries[:3]:
-                try:
-                    layout_pins = scrape_fn(
-                        queries=[lq],
-                        dest_dir=pins_dir / "layout",
-                        limit_per_query=10,
-                        portrait_only=True,
-                        min_width=720,
-                        min_height=900,
-                    )
-                except Exception:
-                    continue
-                if layout_pins and fallback_layout_pin is None:
-                    fallback_layout_pin = layout_pins[0]
-                for candidate in layout_pins:
-                    tokens = _pin_candidate_tokens(candidate)
-                    if not (tokens & blocked_layouts):
-                        layout_path = candidate.local_path
-                        layout_ref_id = "|".join(sorted(tokens))
-                        break
-                if layout_path is not None:
-                    break
-            if layout_path is None and fallback_layout_pin is not None:
-                layout_path = fallback_layout_pin.local_path
-                layout_ref_id = "|".join(sorted(_pin_candidate_tokens(fallback_layout_pin)))
+            layout_path, layout_ref_id = _select_highest_res_pin(
+                queries=rotated_layout_queries[:3],
+                dest_dir=pins_dir / "layout",
+                portrait_only=True,
+                resolution_tiers=((900, 1100), (720, 900)),
+                blocked_ids=blocked_layouts,
+                scrape_fn=scrape_fn,
+            )
 
         if palette_path is None:
-            fallback_palette_pin: PinAsset | None = None
-            for pq in rotated_palette_queries:
-                try:
-                    palette_pins = scrape_fn(
-                        queries=[pq],
-                        dest_dir=pins_dir / "palette",
-                        limit_per_query=10,
-                        portrait_only=False,
-                        min_width=600,
-                        min_height=600,
-                    )
-                except Exception:
-                    continue
-                for candidate in palette_pins:
-                    if layout_path is not None and candidate.local_path.resolve() == layout_path.resolve():
-                        continue
-                    if fallback_palette_pin is None:
-                        fallback_palette_pin = candidate
-                    tokens = _pin_candidate_tokens(candidate)
-                    if not (tokens & blocked_palettes):
-                        palette_path = candidate.local_path
-                        palette_ref_id = "|".join(sorted(tokens))
-                        break
-                if palette_path is not None:
-                    break
-            if palette_path is None and fallback_palette_pin is not None:
-                palette_path = fallback_palette_pin.local_path
-                palette_ref_id = "|".join(sorted(_pin_candidate_tokens(fallback_palette_pin)))
+            palette_path, palette_ref_id = _select_highest_res_pin(
+                queries=rotated_palette_queries,
+                dest_dir=pins_dir / "palette",
+                portrait_only=False,
+                resolution_tiers=((800, 800), (600, 600)),
+                blocked_ids=blocked_palettes,
+                scrape_fn=scrape_fn,
+                exclude_path=layout_path,
+            )
 
     fallback_dir = work_dir / "offline_refs"
     if layout_path is None:
@@ -700,6 +720,11 @@ def prepare_daily_bundle(
             palette=palette,
         )
     else:
+        from PIL import Image as PILImage
+
+        with PILImage.open(local_layout) as l_im:
+            lw, lh = l_im.size
+        hd_target = (1080, 1350) if (lw >= 1000 or lh >= 1250) else (896, 1120)
         analyzer = GeminiDesignAnalyzer(api_key=gemini_key) if (gemini_key and not offline) else OfflineDesignAnalyzer()
         refs = extract_references(
             layout_pin=_local_pin(local_layout),
@@ -707,6 +732,7 @@ def prepare_daily_bundle(
             pillar=planned.pillar,
             out_dir=day_q / "refs",
             backend=analyzer,
+            target_size=hd_target,
         )
         if refs.layout_ref_path.exists() and refs.layout_ref_path.resolve() != local_layout.resolve():
             shutil.copy2(refs.layout_ref_path, local_layout)

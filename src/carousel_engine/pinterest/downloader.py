@@ -460,16 +460,33 @@ def scrape_pinterest_search_pins(
             page.goto(search_url, wait_until="domcontentloaded", timeout=timeout_ms)
             try:
                 page.wait_for_selector('img[src*="i.pinimg.com"]', timeout=min(timeout_ms, 8000))
+                page.evaluate("window.scrollBy(0, 900)")
+                page.wait_for_timeout(700)
             except Exception:
                 pass
             _abort_on_verification_challenge(page, search_url)
             items = page.evaluate(
-                """() => Array.from(document.querySelectorAll('img[src*="i.pinimg.com"]')).map(img => ({
-                    src: img.src,
-                    w: img.naturalWidth,
-                    h: img.naturalHeight,
-                }))"""
+                """() => Array.from(document.querySelectorAll('img[src*="i.pinimg.com"]')).map(img => {
+                    let bestUrl = img.currentSrc || img.src || "";
+                    if (img.srcset) {
+                        const candidates = img.srcset.split(',').map(part => {
+                            const tokens = part.trim().split(/\\s+/);
+                            const url = tokens[0] || "";
+                            const desc = tokens[1] || "1x";
+                            const weight = desc.endsWith('w') ? parseInt(desc, 10) : (parseFloat(desc) || 1) * 1000;
+                            return { url, weight: Number.isFinite(weight) ? weight : 1 };
+                        }).filter(c => c.url.includes('i.pinimg.com'));
+                        candidates.sort((a, b) => b.weight - a.weight);
+                        if (candidates.length) bestUrl = candidates[0].url;
+                    }
+                    return {
+                        src: bestUrl,
+                        w: img.naturalWidth || 0,
+                        h: img.naturalHeight || 0,
+                    };
+                })"""
             )
+            items.sort(key=lambda item: int(item.get("w") or 0) * int(item.get("h") or 0), reverse=True)
             return filter_portrait_seed_urls(items, portrait_only=portrait_only)
 
     collector = dom_collector or _collect_from_chromium

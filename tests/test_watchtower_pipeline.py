@@ -598,3 +598,44 @@ def test_reviewer_agent_blocks_flawed_publish_and_retries_failed_slide(tmp_path:
             max_daily_images=7,
             power_status=PowerStatus(ac_online=True, battery_percent=100),
         )
+
+
+def test_dynamic_pinterest_scraper_prefers_highest_resolution_pins(tmp_path: Path):
+    pins_dir = tmp_path / "hd_pool"
+    pins_dir.mkdir(parents=True, exist_ok=True)
+    low_layout = pins_dir / "layout_low.png"
+    hd_layout = pins_dir / "layout_hd.png"
+    low_pal = pins_dir / "pal_low.jpg"
+    hd_pal = pins_dir / "pal_hd.jpg"
+    Image.new("RGB", (736, 920), (15, 23, 42)).save(low_layout)
+    Image.new("RGB", (1080, 1350), (15, 23, 42)).save(hd_layout)
+    Image.new("RGB", (630, 800), (7, 7, 7)).save(low_pal)
+    Image.new("RGB", (1200, 1500), (7, 7, 7)).save(hd_pal)
+
+    all_layouts = [
+        PinAsset(pin_id="l_low", source="pinterest_web", image_url="https://i.pinimg.com/736x/l1.png", local_path=low_layout),
+        PinAsset(pin_id="l_hd", source="pinterest_web", image_url="https://i.pinimg.com/originals/l2.png", local_path=hd_layout),
+    ]
+    all_palettes = [
+        PinAsset(pin_id="p_low", source="pinterest_web", image_url="https://i.pinimg.com/736x/p1.jpg", local_path=low_pal),
+        PinAsset(pin_id="p_hd", source="pinterest_web", image_url="https://i.pinimg.com/originals/p2.jpg", local_path=hd_pal),
+    ]
+
+    def fake_scrape(queries, dest_dir, portrait_only=True, min_width=700, min_height=700, **_kw):
+        pool = all_layouts if portrait_only else all_palettes
+        matched = []
+        for item in pool:
+            with Image.open(item.local_path) as im:
+                if im.width >= min_width and im.height >= min_height:
+                    matched.append(item)
+        return matched
+
+    lp, pp, _, _ = resolve_dynamic_pinterest_refs_with_ids(
+        date_ist="2026-12-08",
+        domain=TrendDomain.UI_UX,
+        work_dir=tmp_path / "q",
+        offline=False,
+        scrape_fn=fake_scrape,
+    )
+    assert lp == hd_layout
+    assert pp == hd_pal

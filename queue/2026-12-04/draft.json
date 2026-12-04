@@ -5,18 +5,18 @@
   "pillar": "ai_engineering",
   "domain": "ai_tools",
   "experimental_format": null,
-  "hook_line": "Most agent benchmarks test isolated tasks. Real work breaks when priorities shift mid-day.",
-  "post_body": "Most agent benchmarks test isolated tasks. Real work breaks when priorities shift mid-day.\n\nORGWorld introduces a different evaluation target: can an AI agent carry out a full day of organizational work without supervision?\n\nReal shipping environments aren't clean, single-turn prompts. Obligations stay implicit, conditions shift mid-day, and teammates wait on your output under real time constraints.\n\nThat changes how we architect and evaluate workflow agents:\n\n- Infer obligations early: Agents need continuous state awareness across threads, not just tool-calling loops.\n- Reprioritize dynamically: Static queues break the moment an urgent blocker interrupts ongoing work.\n- Coordinate under constraints: Handoffs with colleagues expose timing and context gaps that single-task evals miss.\n\nBefore trusting an agent in daily ops, test how it handles an unscripted workday rather than an isolated ticket.\n\nWhere do your agents stall first when priorities shift mid-run: state tracking, reprioritization, or handoffs?",
-  "first_comment": "Paper: ORGWorld — Benchmarking AI Agents as Collaborative Coworkers in Realistic Company Environments (arXiv:2612.04464)\nhttps://arxiv.org/abs/2612.04464",
+  "hook_line": "Can an AI agent run a full org day solo? Production tests show they struggle with re-prioritization.",
+  "post_body": "Realistic company environments are the new benchmark for AI agents.\n\nRecent work explored agents handling organizational tasks autonomously. The challenge: inferring duties, adapting to changing priorities, and coordinating complex workflows under pressure.\n\nIn production, uncontrolled shifts in context and immediate colleague interactions break naive agent loops.\n\nInstead of pure task completion, agents need robust state management and dynamic planning to mimic effective human collaboration.\n\nThis shifts our focus from prompt engineering to designing agents with resilient operational awareness.",
+  "first_comment": "Source: ORGWorld: Benchmarking AI Agents as Collaborative Coworkers in Realistic Company Environments (arxiv.org/abs/2612.04464)\n\n#AIagents #AgentComputing #SystemDesign #ProductionAI\nPrimary source: https://arxiv.org/abs/2612.04464",
   "source_urls": [
     "https://arxiv.org/abs/2612.04464"
   ],
   "tool_mentions": [],
   "hashtags": [
-    "#AIEngineering",
-    "#AIAgents",
-    "#AgentEvals",
-    "#DeveloperTools"
+    "#AIagents",
+    "#AgentComputing",
+    "#SystemDesign",
+    "#ProductionAI"
   ],
   "pdf_path": null,
   "image_path": null,

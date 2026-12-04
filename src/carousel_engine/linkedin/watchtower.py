@@ -90,6 +90,8 @@ class DailyPrepBundle(BaseModel):
     manifest_path: Path
     layout_ref_path: Path
     palette_ref_path: Path
+    layout_ref_id: str = ""
+    palette_ref_id: str = ""
     expected_slides: int = 1
     post_urn: str | None = None
     comment_urn: str | None = None
@@ -319,15 +321,106 @@ _LAYOUT_QUERIES = (
     "dark UI architecture card infographic layout design",
     "modern developer slide deck typography layout dark",
     "clean editorial system architecture poster layout",
+    "saas product bento grid UI card carousel design",
+    "futuristic minimal glassmorphism presentation slide 4:5",
+    "swiss typography grid tech infographic card vertical",
+    "developer tool showcase slide carousel UI layout",
 )
 
-_PALETTE_QUERIES: dict[TrendDomain, str] = {
-    TrendDomain.AI_TOOLS: "dark neon lime obsidian tech UI color palette",
-    TrendDomain.UI_UX: "clean minimal bento UI UX design system color palette",
-    TrendDomain.CYBERSECURITY: "dark emerald charcoal cyber security UI color palette",
-    TrendDomain.FULL_STACK: "modern deep navy crisp minimal UI color palette",
-    TrendDomain.SOFTWARE_ENGINEERING: "minimalist dark slate amber editorial color palette",
+_PALETTE_QUERIES: dict[TrendDomain, tuple[str, ...]] = {
+    TrendDomain.AI_TOOLS: (
+        "dark neon lime obsidian tech UI color palette",
+        "cyber obsidian electric cyan violet UI color palette",
+        "dark carbon emerald glowing accent UI palette",
+    ),
+    TrendDomain.UI_UX: (
+        "clean minimal bento UI UX design system color palette",
+        "dark mode glassmorphism indigo neon UI color palette",
+        "warm editorial minimalist UI pastel cream slate palette",
+    ),
+    TrendDomain.CYBERSECURITY: (
+        "dark emerald charcoal cyber security UI color palette",
+        "obsidian crimson amber security dashboard palette",
+        "deep slate teal dark mode technical palette",
+    ),
+    TrendDomain.FULL_STACK: (
+        "modern deep navy crisp minimal UI color palette",
+        "midnight slate cobalt neon glow UI color palette",
+        "charcoal coral sky minimal developer UI palette",
+    ),
+    TrendDomain.SOFTWARE_ENGINEERING: (
+        "minimalist dark slate amber editorial color palette",
+        "nordic dark charcoal ice blue technical UI palette",
+        "deep graphite mint green clean engineering palette",
+    ),
 }
+
+
+def _file_sha16(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+
+
+def _pin_candidate_tokens(pin: PinAsset) -> set[str]:
+    tokens = {pin.pin_id}
+    if pin.image_url:
+        stem = Path(pin.image_url.split("?")[0]).stem
+        if stem:
+            tokens.add(stem)
+    if pin.local_path.exists():
+        tokens.add(f"sha:{_file_sha16(pin.local_path)}")
+    return tokens
+
+
+def _parse_ref_tokens(raw_id: str) -> set[str]:
+    return {part.strip() for part in (raw_id or "").split("|") if part.strip()}
+
+
+def collect_used_pin_ids(
+    history_path: Path = Path("data/published_history.json"),
+    queue_root: Path = DEFAULT_QUEUE_ROOT,
+    exclude_date_ist: str | None = None,
+) -> tuple[set[str], set[str]]:
+    """Collect previously used Pinterest layout & palette pin IDs and SHA-256 digests across past days."""
+    used_layouts: set[str] = set()
+    used_palettes: set[str] = set()
+
+    for rec in load_publish_history(history_path):
+        if exclude_date_ist and rec.date_ist == exclude_date_ist:
+            continue
+        used_layouts.update(_parse_ref_tokens(rec.layout_ref_id))
+        used_palettes.update(_parse_ref_tokens(rec.palette_ref_id))
+
+    if queue_root.exists():
+        for day_dir in sorted(queue_root.iterdir()):
+            if not day_dir.is_dir():
+                continue
+            if exclude_date_ist and day_dir.name == exclude_date_ist:
+                continue
+            bpath = day_dir / "bundle.json"
+            if bpath.exists():
+                try:
+                    b = DailyPrepBundle.model_validate_json(bpath.read_text(encoding="utf-8"))
+                    used_layouts.update(_parse_ref_tokens(b.layout_ref_id))
+                    used_palettes.update(_parse_ref_tokens(b.palette_ref_id))
+                except Exception:
+                    pass
+            mpath = day_dir / "refs" / "refs_manifest.json"
+            if mpath.exists():
+                try:
+                    m = json.loads(mpath.read_text(encoding="utf-8"))
+                    if m.get("layout_pin_id"):
+                        used_layouts.add(str(m["layout_pin_id"]))
+                    if m.get("palette_pin_id"):
+                        used_palettes.add(str(m["palette_pin_id"]))
+                except Exception:
+                    pass
+            lfile = day_dir / "layout_ref.png"
+            pfile = day_dir / "palette_ref.jpg"
+            if lfile.exists():
+                used_layouts.add(f"sha:{_file_sha16(lfile)}")
+            if pfile.exists():
+                used_palettes.add(f"sha:{_file_sha16(pfile)}")
+    return used_layouts, used_palettes
 
 
 def _synthesize_fallback_pin(path: Path, bg_rgb: tuple[int, int, int], accent_rgb: tuple[int, int, int]) -> Path:
@@ -342,58 +435,100 @@ def _synthesize_fallback_pin(path: Path, bg_rgb: tuple[int, int, int], accent_rg
     return path
 
 
-def resolve_dynamic_pinterest_refs(
+def resolve_dynamic_pinterest_refs_with_ids(
     date_ist: str,
     domain: TrendDomain,
     work_dir: Path,
     explicit_layout: Path | None = None,
     explicit_palette: Path | None = None,
     offline: bool = False,
-) -> tuple[Path, Path]:
-    """Scrape fresh Pinterest layout + color palette pins dynamically (no static presets needed)."""
+    used_layout_ids: set[str] | None = None,
+    used_palette_ids: set[str] | None = None,
+    scrape_fn=scrape_pinterest_search_pins,
+) -> tuple[Path, Path, str, str]:
+    """Scrape fresh Pinterest layout + palette pins dynamically while skipping any previously used pins."""
     if explicit_layout and explicit_layout.exists() and explicit_palette and explicit_palette.exists():
-        return explicit_layout, explicit_palette
+        return (
+            explicit_layout,
+            explicit_palette,
+            f"{explicit_layout.stem}|sha:{_file_sha16(explicit_layout)}",
+            f"{explicit_palette.stem}|sha:{_file_sha16(explicit_palette)}",
+        )
 
     layout_path = explicit_layout if (explicit_layout and explicit_layout.exists()) else None
     palette_path = explicit_palette if (explicit_palette and explicit_palette.exists()) else None
+    layout_ref_id = f"{layout_path.stem}|sha:{_file_sha16(layout_path)}" if layout_path else ""
+    palette_ref_id = f"{palette_path.stem}|sha:{_file_sha16(palette_path)}" if palette_path else ""
+    blocked_layouts = set(used_layout_ids or set())
+    blocked_palettes = set(used_palette_ids or set())
 
     if not offline and (layout_path is None or palette_path is None):
         pins_dir = work_dir / "scraped_pins"
-        idx = int(hashlib.sha256(date_ist.encode("utf-8")).hexdigest(), 16) % len(_LAYOUT_QUERIES)
-        layout_query = _LAYOUT_QUERIES[idx]
-        palette_query = _PALETTE_QUERIES.get(domain, _PALETTE_QUERIES[TrendDomain.AI_TOOLS])
+        date_seed = int(hashlib.sha256(date_ist.encode("utf-8")).hexdigest(), 16)
+        layout_offset = date_seed % len(_LAYOUT_QUERIES)
+        rotated_layout_queries = list(_LAYOUT_QUERIES[layout_offset:] + _LAYOUT_QUERIES[:layout_offset])
+
+        palette_pool = _PALETTE_QUERIES.get(domain, _PALETTE_QUERIES[TrendDomain.AI_TOOLS])
+        pal_offset = date_seed % len(palette_pool)
+        rotated_palette_queries = list(palette_pool[pal_offset:] + palette_pool[:pal_offset])
 
         if layout_path is None:
-            try:
-                layout_pins = scrape_pinterest_search_pins(
-                    queries=[layout_query],
-                    dest_dir=pins_dir / "layout",
-                    limit_per_query=2,
-                    portrait_only=True,
-                    min_width=720,
-                    min_height=900,
-                )
-                if layout_pins:
-                    layout_path = layout_pins[0].local_path
-            except Exception:
-                layout_path = None
+            fallback_layout_pin: PinAsset | None = None
+            for lq in rotated_layout_queries[:3]:
+                try:
+                    layout_pins = scrape_fn(
+                        queries=[lq],
+                        dest_dir=pins_dir / "layout",
+                        limit_per_query=10,
+                        portrait_only=True,
+                        min_width=720,
+                        min_height=900,
+                    )
+                except Exception:
+                    continue
+                if layout_pins and fallback_layout_pin is None:
+                    fallback_layout_pin = layout_pins[0]
+                for candidate in layout_pins:
+                    tokens = _pin_candidate_tokens(candidate)
+                    if not (tokens & blocked_layouts):
+                        layout_path = candidate.local_path
+                        layout_ref_id = "|".join(sorted(tokens))
+                        break
+                if layout_path is not None:
+                    break
+            if layout_path is None and fallback_layout_pin is not None:
+                layout_path = fallback_layout_pin.local_path
+                layout_ref_id = "|".join(sorted(_pin_candidate_tokens(fallback_layout_pin)))
 
         if palette_path is None:
-            try:
-                palette_pins = scrape_pinterest_search_pins(
-                    queries=[palette_query],
-                    dest_dir=pins_dir / "palette",
-                    limit_per_query=3,
-                    portrait_only=False,
-                    min_width=600,
-                    min_height=600,
-                )
+            fallback_palette_pin: PinAsset | None = None
+            for pq in rotated_palette_queries:
+                try:
+                    palette_pins = scrape_fn(
+                        queries=[pq],
+                        dest_dir=pins_dir / "palette",
+                        limit_per_query=10,
+                        portrait_only=False,
+                        min_width=600,
+                        min_height=600,
+                    )
+                except Exception:
+                    continue
                 for candidate in palette_pins:
-                    if layout_path is None or candidate.local_path.resolve() != layout_path.resolve():
+                    if layout_path is not None and candidate.local_path.resolve() == layout_path.resolve():
+                        continue
+                    if fallback_palette_pin is None:
+                        fallback_palette_pin = candidate
+                    tokens = _pin_candidate_tokens(candidate)
+                    if not (tokens & blocked_palettes):
                         palette_path = candidate.local_path
+                        palette_ref_id = "|".join(sorted(tokens))
                         break
-            except Exception:
-                palette_path = None
+                if palette_path is not None:
+                    break
+            if palette_path is None and fallback_palette_pin is not None:
+                palette_path = fallback_palette_pin.local_path
+                palette_ref_id = "|".join(sorted(_pin_candidate_tokens(fallback_palette_pin)))
 
     fallback_dir = work_dir / "offline_refs"
     if layout_path is None:
@@ -403,6 +538,7 @@ def resolve_dynamic_pinterest_refs(
             if (not offline and starter_layout.exists())
             else _synthesize_fallback_pin(fallback_dir / "layout_ref.png", (15, 23, 42), (56, 189, 248))
         )
+        layout_ref_id = f"{layout_path.stem}|sha:{_file_sha16(layout_path)}"
     if palette_path is None:
         starter_palette = Path("assets/inspirations/pin_obsidian_lime.png")
         palette_path = (
@@ -410,7 +546,32 @@ def resolve_dynamic_pinterest_refs(
             if (not offline and starter_palette.exists())
             else _synthesize_fallback_pin(fallback_dir / "palette_ref.png", (7, 7, 7), (77, 172, 6))
         )
-    return layout_path, palette_path
+        palette_ref_id = f"{palette_path.stem}|sha:{_file_sha16(palette_path)}"
+    return layout_path, palette_path, layout_ref_id, palette_ref_id
+
+
+def resolve_dynamic_pinterest_refs(
+    date_ist: str,
+    domain: TrendDomain,
+    work_dir: Path,
+    explicit_layout: Path | None = None,
+    explicit_palette: Path | None = None,
+    offline: bool = False,
+    used_layout_ids: set[str] | None = None,
+    used_palette_ids: set[str] | None = None,
+) -> tuple[Path, Path]:
+    """Scrape fresh Pinterest layout + color palette pins dynamically (no consecutive duplicates)."""
+    lp, pp, _, _ = resolve_dynamic_pinterest_refs_with_ids(
+        date_ist=date_ist,
+        domain=domain,
+        work_dir=work_dir,
+        explicit_layout=explicit_layout,
+        explicit_palette=explicit_palette,
+        offline=offline,
+        used_layout_ids=used_layout_ids,
+        used_palette_ids=used_palette_ids,
+    )
+    return lp, pp
 
 
 def _local_pin(path: Path) -> PinAsset:
@@ -459,13 +620,20 @@ def prepare_daily_bundle(
         used_topics=used_topics,
     )
 
-    src_layout, src_palette = resolve_dynamic_pinterest_refs(
+    used_layout_ids, used_palette_ids = collect_used_pin_ids(
+        history_path=history_path,
+        queue_root=queue_root,
+        exclude_date_ist=date_ist,
+    )
+    src_layout, src_palette, layout_ref_id, palette_ref_id = resolve_dynamic_pinterest_refs_with_ids(
         date_ist=date_ist,
         domain=planned.domain,
         work_dir=day_q,
         explicit_layout=layout_ref_path,
         explicit_palette=palette_ref_path,
         offline=offline,
+        used_layout_ids=used_layout_ids,
+        used_palette_ids=used_palette_ids,
     )
     local_layout = day_q / "layout_ref.png"
     local_palette = day_q / "palette_ref.jpg"
@@ -567,6 +735,8 @@ def prepare_daily_bundle(
         manifest_path=manifest_path,
         layout_ref_path=local_layout,
         palette_ref_path=local_palette,
+        layout_ref_id=layout_ref_id,
+        palette_ref_id=palette_ref_id,
         expected_slides=expected_slides,
     )
     (day_q / "bundle.json").write_text(bundle.model_dump_json(indent=2), encoding="utf-8")
@@ -769,6 +939,8 @@ def run_watchtower_once(
             post_urn=post_urn,
             comment_urn=comment_urn,
             source_urls=draft.source_urls,
+            layout_ref_id=bundle.layout_ref_id,
+            palette_ref_id=bundle.palette_ref_id,
             published_at_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         ),
     )

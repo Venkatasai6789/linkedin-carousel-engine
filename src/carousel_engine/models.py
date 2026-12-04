@@ -359,6 +359,8 @@ class PublishRecord(BaseModel):
     post_urn: str = Field(min_length=1)
     comment_urn: str | None = None
     source_urls: list[str] = Field(default_factory=list)
+    layout_ref_id: str = ""
+    palette_ref_id: str = ""
     published_at_utc: str = Field(min_length=1)
 
 

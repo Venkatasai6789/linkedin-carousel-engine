@@ -81,6 +81,7 @@ from carousel_engine.linkedin import (
     build_windows_powershell_task_commands,
     build_windows_schtasks_commands,
     capture_linkedin_callback,
+    collect_used_pin_ids,
     enable_windows_wake_timers_commands,
     exchange_linkedin_code,
     generate_linkedin_post,
@@ -90,6 +91,7 @@ from carousel_engine.linkedin import (
     record_published_post,
     resolve_day_slot,
     resolve_dynamic_pinterest_refs,
+    resolve_dynamic_pinterest_refs_with_ids,
     run_watchtower_bounded_window,
     run_watchtower_loop,
     run_watchtower_once,
@@ -690,14 +692,22 @@ def _load_autopost_references(
     day_dir: Path,
     gemini_key: str,
     offline: bool,
+    history_path: Path = Path("data/published_history.json"),
 ) -> ExtractedReferences:
-    resolved_layout, resolved_palette = resolve_dynamic_pinterest_refs(
+    used_layouts, used_palettes = collect_used_pin_ids(
+        history_path=history_path,
+        queue_root=Path("queue"),
+        exclude_date_ist=date_ist,
+    )
+    resolved_layout, resolved_palette, _, _ = resolve_dynamic_pinterest_refs_with_ids(
         date_ist=date_ist,
         domain=domain,
         work_dir=day_dir,
         explicit_layout=layout_ref_path,
         explicit_palette=palette_ref_path,
         offline=offline,
+        used_layout_ids=used_layouts,
+        used_palette_ids=used_palettes,
     )
     analyzer = (
         GeminiDesignAnalyzer(api_key=gemini_key)
@@ -722,6 +732,7 @@ def _render_autopost_media(
     palette_ref_path: Path | None,
     offline: bool,
     dry_run: bool,
+    history_path: Path = Path("data/published_history.json"),
 ) -> LinkedInPostDraft:
     brand = (
         load_brand_config(brand_config_path)
@@ -743,6 +754,7 @@ def _render_autopost_media(
         day_dir=day_dir,
         gemini_key=gemini_key,
         offline=offline,
+        history_path=history_path,
     )
     prompt_backend = (
         GeminiPromptEngineerBackend(

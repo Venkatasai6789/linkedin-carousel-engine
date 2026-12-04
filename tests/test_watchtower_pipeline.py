@@ -15,14 +15,18 @@ from carousel_engine.linkedin.watchtower import (
     WifiStatus,
     build_windows_powershell_task_commands,
     build_windows_schtasks_commands,
+    collect_used_pin_ids,
     parse_saved_wifi_profiles,
     prepare_daily_bundle,
+    resolve_dynamic_pinterest_refs_with_ids,
     run_watchtower_bounded_window,
     run_watchtower_once,
 )
 from carousel_engine.models import (
     DaySlotKind,
     PillarId,
+    PinAsset,
+    PublishRecord,
     TrendCandidate,
     TrendDomain,
 )
@@ -399,3 +403,72 @@ def test_watchtower_dynamically_builds_multi_slide_uiux_tool_pdf_on_rich_trend_d
     assert outcome.action == "dry_run"
     assert outcome.images_generated == 4
     assert (queue_root / "2026-12-07" / "rendered" / "carousel.pdf").exists()
+
+
+def test_cross_day_pinterest_layout_and_palette_never_duplicate(tmp_path: Path):
+    pins_dir = tmp_path / "pool"
+    pins_dir.mkdir(parents=True, exist_ok=True)
+    l1 = pins_dir / "layout_1.png"
+    l2 = pins_dir / "layout_2.png"
+    p1 = pins_dir / "palette_1.jpg"
+    p2 = pins_dir / "palette_2.jpg"
+    Image.new("RGB", (800, 1000), (15, 23, 42)).save(l1)
+    Image.new("RGB", (800, 1000), (30, 41, 59)).save(l2)
+    Image.new("RGB", (700, 700), (7, 7, 7)).save(p1)
+    Image.new("RGB", (700, 700), (20, 40, 20)).save(p2)
+
+    layout_assets = [
+        PinAsset(pin_id="pin_layout_day1", source="pinterest_web", image_url="https://i.pinimg.com/originals/aa.png", local_path=l1),
+        PinAsset(pin_id="pin_layout_day2", source="pinterest_web", image_url="https://i.pinimg.com/originals/bb.png", local_path=l2),
+    ]
+    palette_assets = [
+        PinAsset(pin_id="pin_palette_day1", source="pinterest_web", image_url="https://i.pinimg.com/originals/cc.jpg", local_path=p1),
+        PinAsset(pin_id="pin_palette_day2", source="pinterest_web", image_url="https://i.pinimg.com/originals/dd.jpg", local_path=p2),
+    ]
+
+    def fake_scrape(queries, dest_dir, portrait_only=True, **_kw):
+        return layout_assets if portrait_only else palette_assets
+
+    queue_root = tmp_path / "queue"
+    history_path = tmp_path / "published_history.json"
+
+    # Day 1 picks pin_layout_day1 + pin_palette_day1
+    lp1, pp1, lid1, pid1 = resolve_dynamic_pinterest_refs_with_ids(
+        date_ist="2026-12-06",
+        domain=TrendDomain.UI_UX,
+        work_dir=queue_root / "2026-12-06",
+        offline=False,
+        scrape_fn=fake_scrape,
+    )
+    assert lp1 == l1
+    assert pp1 == p1
+
+    # Record Day 1 in published_history.json -> Day 2 MUST skip pin_layout_day1 & pin_palette_day1!
+    history_path.write_text(
+        json.dumps(
+            [
+                PublishRecord(
+                    date_ist="2026-12-06",
+                    slot_kind=DaySlotKind.RICH_TREND,
+                    topic="Day 1",
+                    post_urn="urn:li:share:d1",
+                    layout_ref_id=lid1,
+                    palette_ref_id=pid1,
+                    published_at_utc="2026-12-06T03:30:00Z",
+                ).model_dump(mode="json")
+            ]
+        ),
+        encoding="utf-8",
+    )
+    used_l, used_p = collect_used_pin_ids(history_path=history_path, queue_root=queue_root, exclude_date_ist="2026-12-07")
+    lp2, pp2, _, _ = resolve_dynamic_pinterest_refs_with_ids(
+        date_ist="2026-12-07",
+        domain=TrendDomain.UI_UX,
+        work_dir=queue_root / "2026-12-07",
+        offline=False,
+        used_layout_ids=used_l,
+        used_palette_ids=used_p,
+        scrape_fn=fake_scrape,
+    )
+    assert lp2 == l2
+    assert pp2 == p2

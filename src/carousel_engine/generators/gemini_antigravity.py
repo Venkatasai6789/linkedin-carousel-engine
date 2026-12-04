@@ -17,6 +17,7 @@ from carousel_engine.config import generate_with_model_fallback
 from carousel_engine.models import FluxCarouselJob, FluxSlidePrompt
 
 DEFAULT_GEMINI_IMAGE_MODEL = "gemini-nano-banana-2.1"
+DEFAULT_IMAGE_SKILLS_DIR = Path(".agents/skills")
 LINKEDIN_SLIDE_SIZE = (1080, 1350)
 
 
@@ -214,7 +215,10 @@ def export_gemini_antigravity_manifest(
 ) -> Path:
     """Export 3-input Gemini / Antigravity slide generation briefs and metadata."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    skills_text = load_image_generation_skills(skills_dir) if skills_dir else ""
+    resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else (
+        DEFAULT_IMAGE_SKILLS_DIR if DEFAULT_IMAGE_SKILLS_DIR.exists() else None
+    )
+    skills_text = load_image_generation_skills(resolved_skills) if resolved_skills else ""
     selected_slides = job.slides[:max_slides] if max_slides is not None else job.slides
     slides_data: list[dict[str, Any]] = []
     for slide in selected_slides:
@@ -263,7 +267,7 @@ class OfflineGeminiSpecimenBackend:
         headline_match = [ln for ln in prompt.splitlines() if "Primary Headline:" in ln]
         label = headline_match[0].split("Primary Headline:", 1)[1].strip(' "') if headline_match else "LinkedIn Visual"
         draw.text((72, 240), label[:64], fill=(248, 250, 252))
-        draw.text((72, 1240), "@fullstack.notes | Gemini 3-Input Offline Specimen", fill=(166, 167, 169))
+        draw.text((72, 1240), "@P.VenkataSai | Gemini 3-Input Offline Specimen", fill=(166, 167, 169))
         buf = io.BytesIO()
         canvas.save(buf, format="PNG")
         return buf.getvalue()
@@ -289,7 +293,10 @@ def generate_gemini_carousel(
     )
     layout_bytes = job.layout_ref_path.read_bytes()
     palette_bytes = job.palette_ref_path.read_bytes()
-    skills_text = load_image_generation_skills(skills_dir) if skills_dir else ""
+    resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else (
+        DEFAULT_IMAGE_SKILLS_DIR if DEFAULT_IMAGE_SKILLS_DIR.exists() else None
+    )
+    skills_text = load_image_generation_skills(resolved_skills) if resolved_skills else ""
     selected_slides = job.slides[:max_slides] if max_slides is not None else job.slides
 
     slide_paths: list[Path] = []
@@ -384,6 +391,125 @@ class AntigravityConversationClient:
                 f"Antigravity ConversationService failed ({resp.status_code}): {resp.text}"
             )
         return resp.json()
+
+    def get_conversation(self, conversation_id: str) -> dict[str, Any]:
+        """Fetch conversation state via `ConversationService/GetConversation`."""
+        headers = {
+            "Content-Type": "application/json",
+            "Connect-Protocol-Version": "1",
+            "x-antigravity-csrf-token": self.csrf_token,
+        }
+        client = self._external_client or httpx.Client(timeout=30.0)
+        close_after = self._external_client is None
+        try:
+            resp = client.post(
+                f"http://{self.ls_address}/product.v1.ConversationService/GetConversation",
+                headers=headers,
+                json={"conversationId": conversation_id},
+            )
+        finally:
+            if close_after:
+                client.close()
+        if resp.status_code >= 400:
+            raise AntigravityAutomationError(
+                f"Antigravity GetConversation failed ({resp.status_code}): {resp.text}"
+            )
+        return resp.json()
+
+    def create_slide_image_task(
+        self,
+        prompt_text: str,
+        layout_ref_path: Path,
+        palette_ref_path: Path,
+        target_out_path: Path,
+        model: str = "flash",
+    ) -> dict[str, Any]:
+        """Submit a single-slide image generation conversation to Antigravity IDE using its built-in quota."""
+        instruction = (
+            "Generate ONE studio-grade LinkedIn slide image using the `image-generator` tool/subagent.\n"
+            f"- Image 1 (Layout Reference): {layout_ref_path.resolve()}\n"
+            f"- Image 2 (Color Palette Reference): {palette_ref_path.resolve()}\n"
+            f"- Required Output File Path (save/copy final image here): {target_out_path.resolve()}\n\n"
+            f"{prompt_text}"
+        )
+        payload: dict[str, Any] = {
+            "title": f"Slide Render: {target_out_path.name}",
+            "model": model,
+            "tags": ["carousel-engine", "image-generator", "auto"],
+            "prompt": [{"text": instruction}],
+        }
+        if self.project_id:
+            payload["projectId"] = self.project_id
+        headers = {
+            "Content-Type": "application/json",
+            "Connect-Protocol-Version": "1",
+            "x-antigravity-csrf-token": self.csrf_token,
+        }
+        client = self._external_client or httpx.Client(timeout=30.0)
+        close_after = self._external_client is None
+        try:
+            resp = client.post(
+                f"http://{self.ls_address}/product.v1.ConversationService/CreateConversation",
+                headers=headers,
+                json=payload,
+            )
+        finally:
+            if close_after:
+                client.close()
+        if resp.status_code >= 400:
+            raise AntigravityAutomationError(
+                f"Antigravity CreateConversation failed ({resp.status_code}): {resp.text}"
+            )
+        return resp.json()
+
+
+class AntigravityIdeImageBackend:
+    """Generates slides hands-free via running Antigravity IDE ConversationService quota."""
+
+    def __init__(
+        self,
+        layout_ref_path: Path,
+        palette_ref_path: Path,
+        model: str = "flash",
+        timeout_seconds: int = 180,
+        poll_interval: float = 3.0,
+        client: AntigravityConversationClient | None = None,
+    ) -> None:
+        self.layout_ref_path = layout_ref_path
+        self.palette_ref_path = palette_ref_path
+        self.model = model
+        self.timeout_seconds = timeout_seconds
+        self.poll_interval = poll_interval
+        self.client = client or AntigravityConversationClient.from_env()
+
+    def generate_slide_image(self, prompt: str, layout_bytes: bytes, palette_bytes: bytes) -> bytes:
+        import time
+
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            target_out = Path(tmp_dir) / "slide.png"
+            created = self.client.create_slide_image_task(
+                prompt_text=prompt,
+                layout_ref_path=self.layout_ref_path,
+                palette_ref_path=self.palette_ref_path,
+                target_out_path=target_out,
+                model=self.model,
+            )
+            conv_id = str((created.get("conversation") or {}).get("id") or "")
+            deadline = time.monotonic() + self.timeout_seconds
+            while time.monotonic() <= deadline:
+                if target_out.exists() and target_out.stat().st_size > 1024:
+                    return target_out.read_bytes()
+                if conv_id:
+                    meta = self.client.get_conversation(conv_id)
+                    run_state = str(((meta.get("conversation") or meta).get("state") or {}).get("runState") or "")
+                    if run_state == "RUN_STATE_IDLE" and target_out.exists():
+                        return target_out.read_bytes()
+                    if run_state == "RUN_STATE_IDLE":
+                        break
+                time.sleep(self.poll_interval)
+        raise GeminiImageError(
+            "Antigravity IDE ConversationService completed without writing target slide image."
+        )
 
 
 def detect_antigravity_cli() -> str | None:

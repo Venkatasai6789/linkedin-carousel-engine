@@ -1,6 +1,6 @@
-# Brand Profile — Full-Stack Builder
+# Brand Profile — P VenkataSai (@P.VenkataSai)
 
-- **Identity:** Full-Stack & Systems Engineer sharing high-signal architecture notes, AI engineering workflows, and production cybersecurity practices.
+- **Identity:** P VenkataSai — Full-Stack & Systems Engineer sharing high-signal architecture notes, UI/UX tool stacks, AI engineering workflows, and production cybersecurity practices.
 - **Target Audience:** Full-Stack Developers, Backend & Platform Engineers, AI Builders, and Tech Leads who want clear, actionable insights without hype.
 - **Core Pillars:**
   1. AI & Developer Tooling (practical workflows, agents, evals, real benchmarks)

@@ -250,6 +250,7 @@ def _build_prompt_engineer_instruction(
         "3) THIS ENGINEERED PROMPT.\n\n"
         f"TOPIC: {topic} (Pillar: {pillar.value})\n"
         f"DYNAMIC SLIDE COUNT: {target_slides} slide(s)\n"
+        f"AUTHOR HANDLE / FOOTER TAG: {brand.linkedin_handle} (render exact spelling '{brand.linkedin_handle}' in bottom-left; NEVER write '@fullstack.notes')\n"
         f"AUTHOR CTA: {brand.author_name} - '{brand.cta_text}'\n\n"
         f"FEATURED TOOLS & LOGO BADGES (if any, keep cards minimal with crisp vector brand logo mark + exact tool name):\n"
         f"{tool_block}\n\n"
@@ -425,6 +426,7 @@ def _offline_engineered_slides(
             f"Follow the exact spatial layout, card proportions, {da.typography_style}, "
             f"and recurring UI elements ({ui_desc}) from image 1 on a clean 4:5 vertical canvas. "
             f'Render crisp spelled headline reading "{q_head}" and short supporting copy reading "{q_body}". '
+            f'Place footer handle reading "{brand.linkedin_handle}" cleanly at the bottom-left. '
             f"Replace the central visual with {slide_prop} matching {da.illustration_style}.{logo_clause} "
             f"Strictly transfer the {pal.polarity.value} color harmony from image 2: {canvas_desc} background, "
             f"{card_desc} elevated surfaces, {accent_desc} glowing highlights, and sharp {text_desc} text on {da.surface_texture}."
@@ -433,6 +435,7 @@ def _offline_engineered_slides(
             f"High-craft LinkedIn carousel slide ({da.design_archetype}) in 4:5 vertical format, "
             f"preserving the exact layout zones, margins, and {ui_desc} from image 1 with {da.typography_style}, "
             f'bold razor-sharp headline reading "{q_head}", clean subtext reading "{q_body}", '
+            f'footer handle reading "{brand.linkedin_handle}", '
             f"featuring {slide_prop},{logo_clause} strictly styled with image 2 palette: {canvas_desc} canvas, {card_desc} glass cards, "
             f"{accent_desc} accents, and high-contrast {text_desc} lettering, {da.surface_texture}."
         )

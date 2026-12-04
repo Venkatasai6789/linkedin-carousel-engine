@@ -152,3 +152,77 @@ def test_gemini_api_cli_backend_passes_two_refs_prompt_and_4_5_aspect(tmp_path: 
     assert "-m" in calls[0] and "gemini-3-pro-image" in calls[0]
     assert "--aspect-ratio" in calls[0] and "4:5" in calls[0]
     assert calls[0].count("-i") == 2
+
+
+def test_antigravity_ide_backend_creates_conversation_polls_and_loads_skills(tmp_path: Path):
+    import io
+    import re
+    import httpx
+    from PIL import Image
+    from carousel_engine.config import load_brand_config
+    from carousel_engine.extraction.layout_extractor import OfflineDesignAnalyzer, extract_references
+    from carousel_engine.generators.gemini_antigravity import (
+        AntigravityConversationClient,
+        AntigravityIdeImageBackend,
+        export_gemini_antigravity_manifest,
+    )
+    from carousel_engine.models import PillarId, PinAsset
+    from carousel_engine.prompt_engineer.engine import engineer_flux_carousel_job
+
+    brand = load_brand_config(Path("config/brand.yaml"))
+    assert brand.author_name == "P VenkataSai"
+    assert brand.linkedin_handle == "@P.VenkataSai"
+    assert brand.pinned_layout_ref is not None and brand.pinned_layout_ref.exists()
+    assert brand.pinned_palette_ref is not None and brand.pinned_palette_ref.exists()
+
+    lpath = tmp_path / "l.png"
+    ppath = tmp_path / "p.jpg"
+    Image.new("RGB", (600, 750), (7, 7, 7)).save(lpath)
+    Image.new("RGB", (600, 750), (77, 172, 6)).save(ppath)
+    refs = extract_references(
+        layout_pin=PinAsset(pin_id="pl", source="local", title="L", local_path=lpath),
+        palette_pin=PinAsset(pin_id="pp", source="local", title="P", local_path=ppath),
+        pillar=PillarId.UI_UX if hasattr(PillarId, "UI_UX") else PillarId.FRONTEND,
+        out_dir=tmp_path / "refs",
+        backend=OfflineDesignAnalyzer(),
+    )
+    job = engineer_flux_carousel_job("UI Tokens", refs, brand=brand, offline=True)
+    # Even without explicit skills_dir, export automatically loads `.agents/skills`!
+    manifest_path = export_gemini_antigravity_manifest(job, out_dir=tmp_path / "m")
+    manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert "LOADED IMAGE SKILLS" in manifest_data["slides"][0]["prompt"]
+    assert "@P.VenkataSai" in job.slides[0].kontext_prompt
+
+    out_png_buf = io.BytesIO()
+    Image.new("RGB", (1080, 1350), (7, 7, 7)).save(out_png_buf, format="PNG")
+    out_bytes = out_png_buf.getvalue()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url).endswith("/CreateConversation"):
+            body = json.loads(request.content)
+            text = body["prompt"][0]["text"]
+            m = re.search(r"Required Output File Path \(save/copy final image here\): (.+)", text)
+            assert m is not None
+            target = Path(m.group(1).strip())
+            target.write_bytes(out_bytes)
+            return httpx.Response(200, json={"conversation": {"id": "conv_slide_1"}})
+        if str(request.url).endswith("/GetConversation"):
+            return httpx.Response(200, json={"conversation": {"id": "conv_slide_1", "state": {"runState": "RUN_STATE_IDLE"}}})
+        raise AssertionError(f"Unexpected URL {request.url}")
+
+    transport = httpx.MockTransport(handler)
+    with httpx.Client(transport=transport) as client:
+        ag_client = AntigravityConversationClient(
+            ls_address="127.0.0.1:43199",
+            csrf_token="csrf-1",
+            http_client=client,
+        )
+        ide_backend = AntigravityIdeImageBackend(
+            layout_ref_path=lpath,
+            palette_ref_path=ppath,
+            model="flash",
+            poll_interval=0.01,
+            client=ag_client,
+        )
+        raw = ide_backend.generate_slide_image("Render slide", lpath.read_bytes(), ppath.read_bytes())
+        assert raw == out_bytes

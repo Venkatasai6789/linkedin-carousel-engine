@@ -28,6 +28,7 @@ from carousel_engine.extraction.layout_extractor import (
 from carousel_engine.generators.gemini_antigravity import (
     AntigravityAutomationError,
     AntigravityConversationClient,
+    AntigravityIdeImageBackend,
     DEFAULT_GEMINI_IMAGE_MODEL,
     GeminiApiCliImageBackend,
     GeminiImageError,
@@ -618,7 +619,17 @@ def generate_gemini_cmd(
 
     api_key = os.environ.get("GEMINI_API_KEY")
     cli_bin = shutil.which("gemini-api")
-    if cli_bin and not api_key:
+    has_antigravity = bool(
+        os.environ.get("ANTIGRAVITY_LS_ADDRESS", "").strip()
+        and os.environ.get("ANTIGRAVITY_CSRF_TOKEN", "").strip()
+    )
+    if has_antigravity:
+        backend = AntigravityIdeImageBackend(
+            layout_ref_path=job.layout_ref_path,
+            palette_ref_path=job.palette_ref_path,
+            model="flash",
+        )
+    elif cli_bin:
         backend = GeminiApiCliImageBackend(
             layout_ref_path=job.layout_ref_path,
             palette_ref_path=job.palette_ref_path,
@@ -630,8 +641,8 @@ def generate_gemini_cmd(
     else:
         manifest_path = export_gemini_antigravity_manifest(job, out_dir=out_dir, model=model, skills_dir=resolved_skills)
         typer.echo(
-            f"Neither `gemini-api` CLI nor GEMINI_API_KEY is configured. Exported manifest -> {manifest_path}. "
-            "Configure the Gemini API CLI (`gemini-api configure --api-key ...`), set GEMINI_API_KEY, or run inside Antigravity.",
+            f"Neither Antigravity IDE session, `gemini-api` CLI, nor GEMINI_API_KEY is configured. Exported manifest -> {manifest_path}. "
+            "Run inside Antigravity IDE, configure `gemini-api`, or set GEMINI_API_KEY.",
             err=True,
         )
         raise typer.Exit(code=1)
@@ -736,23 +747,34 @@ def _render_autopost_media(
     offline: bool,
     dry_run: bool,
     history_path: Path = Path("data/published_history.json"),
+    dynamic_pinterest: bool = False,
 ) -> LinkedInPostDraft:
     brand = (
         load_brand_config(brand_config_path)
         if brand_config_path.exists()
         else BrandConfig(
-            author_name="Full-Stack Builder",
-            author_title="Full-Stack & Software Engineering",
-            linkedin_handle="@fullstack.notes",
-            cta_text="Save this breakdown & follow for daily architecture notes.",
+            author_name="P VenkataSai",
+            author_title="Full-Stack & AI Systems Builder",
+            linkedin_handle="@P.VenkataSai",
+            cta_text="Save this breakdown & follow @P.VenkataSai for daily architecture notes.",
         )
+    )
+    pinned_layout = (
+        brand.pinned_layout_ref
+        if (not dynamic_pinterest and brand.pinned_layout_ref and brand.pinned_layout_ref.exists())
+        else None
+    )
+    pinned_palette = (
+        brand.pinned_palette_ref
+        if (not dynamic_pinterest and brand.pinned_palette_ref and brand.pinned_palette_ref.exists())
+        else None
     )
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     refs = _load_autopost_references(
         date_ist=planned.date_ist,
         domain=planned.domain,
-        layout_ref_path=layout_ref_path,
-        palette_ref_path=palette_ref_path,
+        layout_ref_path=layout_ref_path or pinned_layout,
+        palette_ref_path=palette_ref_path or pinned_palette,
         pillar=planned.pillar,
         day_dir=day_dir,
         gemini_key=gemini_key,
@@ -1142,6 +1164,7 @@ def prepare_bundle_cmd(
     history_path: Path = typer.Option(Path("data/published_history.json"), help="IST idempotency ledger JSON"),
     layout_ref: Optional[Path] = typer.Option(None, help="Optional explicit 4:5 layout reference image"),
     palette_ref: Optional[Path] = typer.Option(None, help="Optional explicit color palette reference image"),
+    dynamic_pinterest: bool = typer.Option(False, help="Force cross-day Pinterest scraping instead of brand pinned signature layout"),
     offline: bool = typer.Option(False, help="Skip network scraping and external LLM calls"),
 ) -> None:
     """Cloud/Prep step: scrape trends + Pinterest specs + build humanized copy & 3-input prompts into `queue/YYYY-MM-DD/`."""
@@ -1175,6 +1198,7 @@ def prepare_bundle_cmd(
         layout_ref_path=layout_ref,
         palette_ref_path=palette_ref,
         offline=offline,
+        dynamic_pinterest=dynamic_pinterest,
     )
     typer.echo(
         f"Prepared 3-input bundle for {bundle.date_ist} ({bundle.slot_kind.value}, {bundle.expected_slides} slide(s)) -> {queue_root / bundle.date_ist}"

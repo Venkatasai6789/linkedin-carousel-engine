@@ -90,6 +90,8 @@ class BrandConfig(BaseModel):
     linkedin_handle: str = Field(min_length=1)
     cta_text: str = Field(min_length=1)
     avatar_path: Path | None = None
+    pinned_layout_ref: Path | None = None
+    pinned_palette_ref: Path | None = None
 
 
 class LayoutBlueprint(BaseModel):

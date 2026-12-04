@@ -24,6 +24,7 @@ from carousel_engine.extraction.layout_extractor import (
     extract_references,
 )
 from carousel_engine.generators.gemini_antigravity import (
+    AntigravityIdeImageBackend,
     DEFAULT_GEMINI_IMAGE_MODEL,
     GeminiApiCliImageBackend,
     GeminiImageBackend,
@@ -605,6 +606,7 @@ def prepare_daily_bundle(
     palette_ref_path: Path | None = None,
     skills_dir: Path | None = Path(".agents/skills"),
     offline: bool = False,
+    dynamic_pinterest: bool = False,
 ) -> DailyPrepBundle:
     """Prepare a portable cloud-built queue bundle (`queue/YYYY-MM-DD/`) ready for local Watchtower."""
     from datetime import date as date_cls
@@ -634,6 +636,30 @@ def prepare_daily_bundle(
         used_topics=used_topics,
     )
 
+    brand = (
+        load_brand_config(brand_config_path)
+        if brand_config_path.exists()
+        else BrandConfig(
+            author_name="P VenkataSai",
+            author_title="Full-Stack & AI Systems Builder",
+            linkedin_handle="@P.VenkataSai",
+            cta_text="Save & follow @P.VenkataSai for daily engineering notes.",
+        )
+    )
+
+    pinned_layout = (
+        brand.pinned_layout_ref
+        if (not dynamic_pinterest and brand.pinned_layout_ref and brand.pinned_layout_ref.exists())
+        else None
+    )
+    pinned_palette = (
+        brand.pinned_palette_ref
+        if (not dynamic_pinterest and brand.pinned_palette_ref and brand.pinned_palette_ref.exists())
+        else None
+    )
+    effective_layout = layout_ref_path or pinned_layout
+    effective_palette = palette_ref_path or pinned_palette
+
     used_layout_ids, used_palette_ids = collect_used_pin_ids(
         history_path=history_path,
         queue_root=queue_root,
@@ -643,8 +669,8 @@ def prepare_daily_bundle(
         date_ist=date_ist,
         domain=planned.domain,
         work_dir=day_q,
-        explicit_layout=layout_ref_path,
-        explicit_palette=palette_ref_path,
+        explicit_layout=effective_layout,
+        explicit_palette=effective_palette,
         offline=offline,
         used_layout_ids=used_layout_ids,
         used_palette_ids=used_palette_ids,
@@ -657,17 +683,6 @@ def prepare_daily_bundle(
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     text_model = os.environ.get("GEMINI_TEXT_MODEL", "gemini-4-hydrogen")
     resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
-
-    brand = (
-        load_brand_config(brand_config_path)
-        if brand_config_path.exists()
-        else BrandConfig(
-            author_name="Full-Stack Builder",
-            author_title="Full-Stack & Software Engineering",
-            linkedin_handle="@fullstack.notes",
-            cta_text="Save & follow for daily architecture notes.",
-        )
-    )
 
     spec_dir = src_layout.parent
     if (spec_dir / "layout_spec.json").exists() and (src_palette.parent / "palette_spec.json").exists():
@@ -776,6 +791,16 @@ def _resolve_local_image_backend(
     offline: bool,
     dry_run: bool,
 ) -> GeminiImageBackend:
+    has_antigravity = bool(
+        os.environ.get("ANTIGRAVITY_LS_ADDRESS", "").strip()
+        and os.environ.get("ANTIGRAVITY_CSRF_TOKEN", "").strip()
+    )
+    if not offline and not dry_run and has_antigravity:
+        return AntigravityIdeImageBackend(
+            layout_ref_path=job.layout_ref_path,
+            palette_ref_path=job.palette_ref_path,
+            model="flash",
+        )
     cli_bin = shutil.which("gemini-api")
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not offline and cli_bin:
@@ -790,8 +815,8 @@ def _resolve_local_image_backend(
     if offline or dry_run:
         return OfflineGeminiSpecimenBackend()
     raise RuntimeError(
-        "No local image backend ready (`gemini-api` CLI on PATH or billed GEMINI_API_KEY). "
-        "Install `gemini-api` CLI or pass --offline / --dry-run."
+        "No local image backend ready (Antigravity IDE session, `gemini-api` CLI, or billed GEMINI_API_KEY). "
+        "Run inside Antigravity IDE, install `gemini-api` CLI, or pass --offline / --dry-run."
     )
 
 

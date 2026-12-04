@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 156" width="880" height="156" role="img" aria-label="Pixel-Extracted Signature Color Palette Swatches">
+  <rect width="880" height="156" rx="14" fill="#080B08" stroke="#293C28" stroke-width="1.5"/>
+  <text x="24" y="30" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.8" fill="#9FA39E">PIXEL-EXTRACTED COLOR PALETTE (palette_spec.json)</text>
+
+  <!-- Swatches -->
+  <g transform="translate(24, 48)">
+    <rect x="0" y="0" width="120" height="58" rx="8" fill="#030303" stroke="#293C28" stroke-width="1.5"/>
+    <text x="0" y="76" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#F0F6EE">#030303</text>
+    <text x="0" y="92" font-family="Segoe UI, sans-serif" font-size="11" fill="#9FA39E">bg_canvas</text>
+
+    <rect x="142" y="0" width="120" height="58" rx="8" fill="#030F02" stroke="#293C28" stroke-width="1.5"/>
+    <text x="142" y="76" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#F0F6EE">#030F02</text>
+    <text x="142" y="92" font-family="Segoe UI, sans-serif" font-size="11" fill="#9FA39E">bg_surface</text>
+
+    <rect x="284" y="0" width="120" height="58" rx="8" fill="#031802" stroke="#293C28" stroke-width="1.5"/>
+    <text x="284" y="76" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#F0F6EE">#031802</text>
+    <text x="284" y="92" font-family="Segoe UI, sans-serif" font-size="11" fill="#9FA39E">bg_card</text>
+
+    <rect x="426" y="0" width="120" height="58" rx="8" fill="#5FBA0E" stroke="#7AA65D" stroke-width="1.5"/>
+    <text x="426" y="76" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#5FBA0E">#5FBA0E</text>
+    <text x="426" y="92" font-family="Segoe UI, sans-serif" font-size="11" fill="#9FA39E">accent_glow</text>
+
+    <rect x="568" y="0" width="120" height="58" rx="8" fill="#F0F6EE" stroke="#293C28" stroke-width="1.5"/>
+    <text x="568" y="76" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#F0F6EE">#F0F6EE</text>
+    <text x="568" y="92" font-family="Segoe UI, sans-serif" font-size="11" fill="#9FA39E">text_primary</text>
+
+    <rect x="710" y="0" width="120" height="58" rx="8" fill="#9FA39E" stroke="#293C28" stroke-width="1.5"/>
+    <text x="710" y="76" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#F0F6EE">#9FA39E</text>
+    <text x="710" y="92" font-family="Segoe UI, sans-serif" font-size="11" fill="#9FA39E">text_secondary</text>
+  </g>
+</svg>

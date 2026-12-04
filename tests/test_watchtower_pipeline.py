@@ -8,6 +8,10 @@ import respx
 from typer.testing import CliRunner
 
 from carousel_engine.cli import app
+from carousel_engine.linkedin.reviewer import (
+    OfflinePrePublishReviewBackend,
+    PrePublishReviewError,
+)
 from carousel_engine.linkedin.watchtower import (
     DailyPrepBundle,
     PowerStatus,
@@ -178,6 +182,7 @@ def test_watchtower_enforces_daily_image_quota_power_guard_and_publishes(tmp_pat
             state_path=state_path,
             target_date_str="2026-12-04",
             image_backend=backend,
+            review_backend=OfflinePrePublishReviewBackend(),
             linkedin_access_token="wt-token",
             verify_links=False,
             dry_run=False,
@@ -472,3 +477,124 @@ def test_cross_day_pinterest_layout_and_palette_never_duplicate(tmp_path: Path):
     )
     assert lp2 == l2
     assert pp2 == p2
+
+
+def test_reviewer_agent_blocks_flawed_publish_and_retries_failed_slide(tmp_path: Path):
+    queue_root = tmp_path / "queue"
+    history_path = tmp_path / "published_history.json"
+    state_path = tmp_path / "state.json"
+
+    prepare_daily_bundle(
+        target_date_str="2026-12-04",
+        queue_root=queue_root,
+        schedule_path=Path("config/linkedin_schedule.yaml"),
+        curriculum_path=Path("config/curriculum.yaml"),
+        brand_profile_path=Path("config/brand_profile.md"),
+        voice_path=Path("config/voice.md"),
+        brand_config_path=Path("config/brand.yaml"),
+        history_path=history_path,
+        trends=_sample_trends(),
+        offline=True,
+    )
+
+    class _FixOnRetryReviewer:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def review(self, prompt: str, layout_bytes: bytes, palette_bytes: bytes, slide_images: list[bytes]) -> str:
+            self.calls += 1
+            assert len(layout_bytes) > 0 and len(palette_bytes) > 0 and len(slide_images) == 1
+            assert "AUDIT CHECKLIST" in prompt
+            if self.calls == 1:
+                return json.dumps(
+                    {
+                        "approved": False,
+                        "layout_score": 0.45,
+                        "palette_score": 0.85,
+                        "typography_score": 0.40,
+                        "post_copy_approved": True,
+                        "summary": "Slide 1 headline overlaps UI badge.",
+                        "blocking_issues": ["Slide 1: text overlap"],
+                        "slide_findings": [
+                            {
+                                "index": 1,
+                                "layout_aligned": False,
+                                "palette_matched": True,
+                                "text_legible": False,
+                                "content_accurate": True,
+                                "issues": ["headline overlaps card border"],
+                            }
+                        ],
+                    }
+                )
+            return json.dumps(
+                {
+                    "approved": True,
+                    "layout_score": 0.94,
+                    "palette_score": 0.92,
+                    "typography_score": 0.96,
+                    "post_copy_approved": True,
+                    "summary": "Regenerated slide matches layout, palette, and crisp text.",
+                    "blocking_issues": [],
+                    "slide_findings": [
+                        {
+                            "index": 1,
+                            "layout_aligned": True,
+                            "palette_matched": True,
+                            "text_legible": True,
+                            "content_accurate": True,
+                            "issues": [],
+                        }
+                    ],
+                }
+            )
+
+    backend = _make_stub_image_backend()
+    reviewer = _FixOnRetryReviewer()
+    outcome = run_watchtower_once(
+        queue_root=queue_root,
+        history_path=history_path,
+        state_path=state_path,
+        target_date_str="2026-12-04",
+        image_backend=backend,
+        review_backend=reviewer,
+        verify_links=False,
+        dry_run=True,
+        max_daily_images=7,
+        power_status=PowerStatus(ac_online=True, battery_percent=100),
+    )
+    assert outcome.action == "dry_run"
+    assert reviewer.calls == 2
+    assert backend.calls == 2
+    assert (queue_root / "2026-12-04" / "review_report.json").exists()
+    assert (queue_root / "2026-12-04" / "comparison_sheet.png").exists()
+
+    # Permanent copy failure must raise PrePublishReviewError and NEVER post to LinkedIn!
+    class _RejectCopyReviewer:
+        def review(self, prompt: str, layout_bytes: bytes, palette_bytes: bytes, slide_images: list[bytes]) -> str:
+            return json.dumps(
+                {
+                    "approved": False,
+                    "layout_score": 0.9,
+                    "palette_score": 0.9,
+                    "typography_score": 0.9,
+                    "post_copy_approved": False,
+                    "summary": "Post copy does not align with slide claims.",
+                    "blocking_issues": ["Post body mismatches slide metrics"],
+                    "slide_findings": [],
+                }
+            )
+
+    with pytest.raises(PrePublishReviewError, match="blocked publishing"):
+        run_watchtower_once(
+            queue_root=queue_root,
+            history_path=history_path,
+            state_path=state_path,
+            target_date_str="2026-12-04",
+            image_backend=backend,
+            review_backend=_RejectCopyReviewer(),
+            verify_links=False,
+            dry_run=True,
+            max_daily_images=7,
+            power_status=PowerStatus(ac_online=True, battery_percent=100),
+        )

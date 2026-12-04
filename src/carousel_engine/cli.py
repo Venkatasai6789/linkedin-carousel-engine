@@ -74,6 +74,7 @@ from carousel_engine.linkedin import (
     LinkedInCopyError,
     LinkedInOAuthError,
     LinkedInPartialPublishError,
+    PrePublishReviewError,
     PublishGateError,
     WatchtowerQuotaError,
     build_linkedin_auth_url,
@@ -92,6 +93,8 @@ from carousel_engine.linkedin import (
     resolve_day_slot,
     resolve_dynamic_pinterest_refs,
     resolve_dynamic_pinterest_refs_with_ids,
+    resolve_review_api_key,
+    review_before_publish,
     run_watchtower_bounded_window,
     run_watchtower_loop,
     run_watchtower_once,
@@ -1050,12 +1053,31 @@ def linkedin_autopost_cmd(
             verify_links=not offline,
             force=force,
         )
+        if not skip_render and (day_dir / "flux_job.json").exists():
+            job_obj = FluxCarouselJob.model_validate_json((day_dir / "flux_job.json").read_text(encoding="utf-8"))
+            use_offline_review = offline or (dry_run and not resolve_review_api_key())
+            report = review_before_publish(
+                draft=draft,
+                job=job_obj,
+                slides_dir=day_dir / "rendered",
+                out_dir=day_dir,
+                expected_slides=len(job_obj.slides),
+                brand_profile_path=brand_profile,
+                voice_path=voice_guide,
+                offline=use_offline_review,
+                strict=True,
+            )
+            typer.echo(
+                f"Reviewer Agent ({report.reviewer_engine}): approved={report.approved} "
+                f"(layout={report.layout_score:.2f}, palette={report.palette_score:.2f}, typography={report.typography_score:.2f})"
+            )
     except (
         LinkedInCopyError,
         DeckGenerationError,
         PromptEngineeringError,
         GeminiImageError,
         DuplicateDayPublishError,
+        PrePublishReviewError,
         PublishGateError,
     ) as exc:
         typer.echo(f"Pre-publish gate aborted for {date_ist}: {exc}", err=True)
@@ -1231,11 +1253,60 @@ def watchtower_run_cmd(
             force=force,
             ac_only=not allow_on_battery,
         )
-    except (WatchtowerQuotaError, PublishGateError, LinkedInAuthError, LinkedInAPIError, RuntimeError) as exc:
+    except (
+        WatchtowerQuotaError,
+        PrePublishReviewError,
+        PublishGateError,
+        LinkedInAuthError,
+        LinkedInAPIError,
+        RuntimeError,
+    ) as exc:
         typer.echo(f"Watchtower aborted: {exc}", err=True)
         raise typer.Exit(code=1) from exc
 
     typer.echo(f"[{outcome.action.upper()}] {outcome.message}")
+
+
+@app.command("review-bundle")
+def review_bundle_cmd(
+    date_str: Optional[str] = typer.Option(None, "--date", help="Target date YYYY-MM-DD in Asia/Kolkata; defaults to today IST"),
+    queue_root: Path = typer.Option(DEFAULT_QUEUE_ROOT, help="Queued bundles root"),
+    brand_profile: Path = typer.Option(Path("config/brand_profile.md"), help="Brand profile markdown"),
+    voice_guide: Path = typer.Option(Path("config/voice.md"), help="Brand voice guide markdown"),
+    offline: bool = typer.Option(False, help="Use offline heuristic reviewer instead of Gemini Multimodal API"),
+) -> None:
+    """Run Pre-Publish Reviewer Agent over rendered slides + Pinterest references + post copy."""
+    date_ist = date_str or today_ist().isoformat()
+    day_q = queue_root / date_ist
+    if not (day_q / "draft.json").exists() or not (day_q / "flux_job.json").exists():
+        typer.echo(f"Missing draft.json or flux_job.json in {day_q}", err=True)
+        raise typer.Exit(code=1)
+    draft = LinkedInPostDraft.model_validate_json((day_q / "draft.json").read_text(encoding="utf-8"))
+    job = FluxCarouselJob.model_validate_json((day_q / "flux_job.json").read_text(encoding="utf-8"))
+    try:
+        report = review_before_publish(
+            draft=draft,
+            job=job,
+            slides_dir=day_q / "rendered",
+            out_dir=day_q,
+            brand_profile_path=brand_profile,
+            voice_path=voice_guide,
+            offline=offline,
+            strict=False,
+        )
+    except PrePublishReviewError as exc:
+        typer.echo(f"Review aborted: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(
+        f"Review ({report.reviewer_engine}): approved={report.approved} | "
+        f"layout={report.layout_score:.2f} | palette={report.palette_score:.2f} | "
+        f"typography={report.typography_score:.2f} | copy_ok={report.post_copy_approved}\n"
+        f"Summary: {report.summary}\n"
+        f"Report: {day_q / 'review_report.json'}"
+    )
+    if not report.approved:
+        typer.echo(f"Blocking issues: {report.blocking_issues}", err=True)
+        raise typer.Exit(code=1)
 
 
 @app.command("watchtower-install")

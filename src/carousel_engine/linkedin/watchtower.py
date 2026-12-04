@@ -41,6 +41,13 @@ from carousel_engine.linkedin.qa_gate import (
     record_published_post,
     verify_publish_readiness,
 )
+from carousel_engine.linkedin.reviewer import (
+    OfflinePrePublishReviewBackend,
+    PrePublishReviewBackend,
+    PrePublishReviewError,
+    resolve_review_api_key,
+    review_before_publish,
+)
 from carousel_engine.linkedin.writer import GeminiLinkedInCopyBackend, generate_linkedin_post
 from carousel_engine.models import (
     BrandConfig,
@@ -787,6 +794,7 @@ def run_watchtower_once(
     state_path: Path = DEFAULT_WATCHTOWER_STATE,
     target_date_str: str | None = None,
     image_backend: GeminiImageBackend | None = None,
+    review_backend: PrePublishReviewBackend | None = None,
     linkedin_access_token: str | None = None,
     skills_dir: Path | None = Path(".agents/skills"),
     max_daily_images: int = DEFAULT_MAX_DAILY_IMAGES,
@@ -797,6 +805,8 @@ def run_watchtower_once(
     ac_only: bool = True,
     min_battery_percent: int = 15,
     power_status: PowerStatus | None = None,
+    skip_visual_review: bool = False,
+    max_review_retries: int = 1,
 ) -> WatchtowerOutcome:
     """Process one pending queued bundle locally, guarding battery power and daily image quota."""
     date_ist = target_date_str or today_ist().isoformat()
@@ -880,7 +890,7 @@ def run_watchtower_once(
             backend=backend,
             model=DEFAULT_GEMINI_IMAGE_MODEL,
             skills_dir=resolved_skills,
-            max_slides=(None if is_carousel else 1),
+            max_slides=expected,
         )
         images_count = len(slide_paths)
         _increment_daily_image_count(state_path, date_ist, images_count)
@@ -902,6 +912,75 @@ def run_watchtower_once(
         verify_links=verify_links,
         force=force,
     )
+
+    if not skip_visual_review:
+        effective_review_backend = review_backend
+        use_offline_review = offline or (dry_run and effective_review_backend is None and not resolve_review_api_key())
+        review_report = review_before_publish(
+            draft=draft,
+            job=job,
+            slides_dir=rendered_dir,
+            out_dir=day_q,
+            expected_slides=expected,
+            backend=effective_review_backend,
+            offline=use_offline_review,
+            strict=False,
+        )
+        retry_num = 0
+        while not review_report.approved and retry_num < max_review_retries:
+            retry_num += 1
+            failed_indices = [f.index for f in review_report.slide_findings if not f.passed]
+            if not failed_indices:
+                break
+            _, used_today = _load_daily_image_count(state_path, date_ist)
+            if used_today + len(failed_indices) > max_daily_images:
+                break
+            regen_backend = image_backend or _resolve_local_image_backend(job, offline=offline, dry_run=dry_run)
+            resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
+            # Remove only failed slides so generate_gemini_carousel + _export_pdf rebuilds cleanly
+            from carousel_engine.generators.gemini_antigravity import (
+                _export_pdf,
+                build_gemini_3input_prompt,
+                load_image_generation_skills,
+                LINKEDIN_SLIDE_SIZE,
+            )
+            from PIL import Image as PILImage
+            import io
+
+            skills_text = load_image_generation_skills(resolved_skills) if resolved_skills else ""
+            l_bytes = job.layout_ref_path.read_bytes()
+            p_bytes = job.palette_ref_path.read_bytes()
+            for slide in job.slides[:expected]:
+                if slide.index not in failed_indices:
+                    continue
+                prompt = build_gemini_3input_prompt(slide, job=job, skills_context=skills_text)
+                raw_png = regen_backend.generate_slide_image(prompt=prompt, layout_bytes=l_bytes, palette_bytes=p_bytes)
+                with PILImage.open(io.BytesIO(raw_png)) as im:
+                    rgb = im.convert("RGB")
+                    if rgb.size != LINKEDIN_SLIDE_SIZE:
+                        rgb = rgb.resize(LINKEDIN_SLIDE_SIZE, PILImage.Resampling.LANCZOS)
+                    rgb.save(rendered_dir / f"slide_{slide.index:02d}.png")
+                images_count += 1
+            _increment_daily_image_count(state_path, date_ist, len(failed_indices))
+            if is_carousel:
+                _export_pdf([rendered_dir / f"slide_{i:02d}.png" for i in range(1, expected + 1)], pdf_path)
+
+            review_report = review_before_publish(
+                draft=draft,
+                job=job,
+                slides_dir=rendered_dir,
+                out_dir=day_q,
+                expected_slides=expected,
+                backend=effective_review_backend,
+                offline=use_offline_review,
+                strict=False,
+            )
+
+        if not review_report.approved:
+            raise PrePublishReviewError(
+                "Pre-Publish Reviewer Agent blocked publishing: "
+                + "; ".join(review_report.blocking_issues or [review_report.summary or "Visual/copy QA rejected"])
+            )
 
     if dry_run:
         updated = bundle.model_copy(update={"status": "rendered"})

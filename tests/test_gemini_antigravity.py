@@ -170,8 +170,8 @@ def test_antigravity_ide_backend_creates_conversation_polls_and_loads_skills(tmp
     from carousel_engine.prompt_engineer.engine import engineer_flux_carousel_job
 
     brand = load_brand_config(Path("config/brand.yaml"))
-    assert brand.author_name == "P VenkataSai"
-    assert brand.linkedin_handle == "@P.VenkataSai"
+    assert brand.author_name == "P Venkata Sai"
+    assert brand.linkedin_handle == "P Venkata Sai"
     assert brand.pinned_layout_ref is not None and brand.pinned_layout_ref.exists()
     assert brand.pinned_palette_ref is not None and brand.pinned_palette_ref.exists()
 
@@ -191,7 +191,7 @@ def test_antigravity_ide_backend_creates_conversation_polls_and_loads_skills(tmp
     manifest_path = export_gemini_antigravity_manifest(job, out_dir=tmp_path / "m")
     manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert "LOADED IMAGE SKILLS" in manifest_data["slides"][0]["prompt"]
-    assert "@P.VenkataSai" in job.slides[0].kontext_prompt
+    assert "P Venkata Sai" in job.slides[0].kontext_prompt
 
     out_png_buf = io.BytesIO()
     Image.new("RGB", (1080, 1350), (7, 7, 7)).save(out_png_buf, format="PNG")

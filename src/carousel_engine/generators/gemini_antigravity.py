@@ -267,7 +267,7 @@ class OfflineGeminiSpecimenBackend:
         headline_match = [ln for ln in prompt.splitlines() if "Primary Headline:" in ln]
         label = headline_match[0].split("Primary Headline:", 1)[1].strip(' "') if headline_match else "LinkedIn Visual"
         draw.text((72, 240), label[:64], fill=(248, 250, 252))
-        draw.text((72, 1240), "@P.VenkataSai | Gemini 3-Input Offline Specimen", fill=(166, 167, 169))
+        draw.text((72, 1240), "P Venkata Sai | Gemini 3-Input Offline Specimen", fill=(166, 167, 169))
         buf = io.BytesIO()
         canvas.save(buf, format="PNG")
         return buf.getvalue()

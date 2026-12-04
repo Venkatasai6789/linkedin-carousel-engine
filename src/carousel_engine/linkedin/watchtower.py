@@ -640,10 +640,10 @@ def prepare_daily_bundle(
         load_brand_config(brand_config_path)
         if brand_config_path.exists()
         else BrandConfig(
-            author_name="P VenkataSai",
+            author_name="P Venkata Sai",
             author_title="Full-Stack & AI Systems Builder",
-            linkedin_handle="@P.VenkataSai",
-            cta_text="Save & follow @P.VenkataSai for daily engineering notes.",
+            linkedin_handle="P Venkata Sai",
+            cta_text="Save & follow P Venkata Sai for daily engineering notes.",
         )
     )
 

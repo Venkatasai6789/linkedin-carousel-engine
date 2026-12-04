@@ -115,19 +115,26 @@ def test_cli_linkedin_autopost_dry_run_offline_carousel_passes_qa(tmp_path: Path
     assert (day_dir / "flux_job.json").exists()
     manifest = json.loads((day_dir / "rendered" / "gemini_manifest.json").read_text(encoding="utf-8"))
     assert manifest["engine"] == "gemini-antigravity"
-    assert len(manifest["slides"]) == 6
+    assert 3 <= len(manifest["slides"]) <= 7
     assert Path(manifest["layout_ref_path"]).exists()
     assert Path(manifest["palette_ref_path"]).exists()
     assert not (day_dir / "_template").exists()
     assert not history_path.exists()
 
-    # Friday (rich_trend) must produce a single visual slide_01.png via the same Gemini 3-input pipeline.
+    # Friday (rich_trend) with a concise single alert produces a single visual slide_01.png dynamically.
+    concise_trends = tmp_path / "concise_trends.json"
+    concise_trends.write_text(
+        json.dumps([_sample_trends()[0].model_dump(mode="json")]),
+        encoding="utf-8",
+    )
     res_fri = runner.invoke(
         app,
         [
             "linkedin-autopost",
             "--date",
             "2026-12-04",
+            "--trends-file",
+            str(concise_trends),
             "--dry-run",
             "--offline",
             "--out-dir",

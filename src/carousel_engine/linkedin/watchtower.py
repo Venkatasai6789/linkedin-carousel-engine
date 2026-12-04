@@ -323,6 +323,7 @@ _LAYOUT_QUERIES = (
 
 _PALETTE_QUERIES: dict[TrendDomain, str] = {
     TrendDomain.AI_TOOLS: "dark neon lime obsidian tech UI color palette",
+    TrendDomain.UI_UX: "clean minimal bento UI UX design system color palette",
     TrendDomain.CYBERSECURITY: "dark emerald charcoal cyber security UI color palette",
     TrendDomain.FULL_STACK: "modern deep navy crisp minimal UI color palette",
     TrendDomain.SOFTWARE_ENGINEERING: "minimalist dark slate amber editorial color palette",
@@ -528,6 +529,7 @@ def prepare_daily_bundle(
 
     prompt_backend = GeminiPromptEngineerBackend(api_key=gemini_key, model=text_model) if (gemini_key and not offline) else None
     flux_job_path = day_q / "flux_job.json"
+    summary_hint = planned.trend.summary if planned.trend is not None else str((planned.curriculum_topic or {}).get("hook", ""))
     job = engineer_flux_carousel_job(
         topic=planned.topic,
         refs=refs,
@@ -536,10 +538,14 @@ def prepare_daily_bundle(
         backend=prompt_backend,
         offline=(prompt_backend is None),
         out_file=flux_job_path,
+        tool_mentions=planned.tool_mentions,
+        slot_kind=planned.slot.slot_kind,
+        domain=planned.domain,
+        experimental_format=planned.experimental_format,
+        summary=summary_hint,
     )
 
-    is_carousel = planned.slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL
-    expected_slides = len(job.slides) if is_carousel else 1
+    expected_slides = max(1, min(len(job.slides), DEFAULT_MAX_DAILY_IMAGES))
 
     from carousel_engine.generators.gemini_antigravity import export_gemini_antigravity_manifest
 
@@ -678,9 +684,9 @@ def run_watchtower_once(
         }
     )
 
-    is_carousel = bundle.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL
+    expected = max(1, min(bundle.expected_slides, max_daily_images))
+    is_carousel = expected > 1
     rendered_dir = day_q / "rendered"
-    expected = bundle.expected_slides
 
     already_rendered_slides = [
         rendered_dir / f"slide_{i:02d}.png"

@@ -223,3 +223,30 @@ def test_generate_linkedin_post_loads_copywriting_skills_and_scrubs_ai_cliches()
     assert "I'm excited to share" not in draft.post_body
     assert "delve into" not in draft.post_body.lower()
     assert 2 <= len(draft.hashtags) <= 4
+
+
+def test_ui_ux_curriculum_topic_includes_bare_domains_in_body_and_urls_in_comment():
+    slot = resolve_day_slot(
+        date(2026, 12, 8),  # Tuesday preferred ui_ux curriculum match
+        Path("config/linkedin_schedule.yaml"),
+        Path("config/curriculum.yaml"),
+        trends=[],
+        used_topics={
+            "postgresql connection pooling",
+            "zero-downtime database migrations",
+            "streaming server components & backpressure in full-stack apps",
+        },
+    )
+    assert slot.domain == TrendDomain.UI_UX
+    assert len(slot.tool_mentions) >= 2
+    draft = generate_linkedin_post(
+        slot,
+        brand_profile_path=Path("config/brand_profile.md"),
+        voice_path=Path("config/voice.md"),
+        offline=True,
+    )
+    assert "http://" not in draft.post_body.lower()
+    assert "https://" not in draft.post_body.lower()
+    assert "ui.shadcn.com" in draft.post_body
+    assert "https://ui.shadcn.com" in draft.first_comment
+    assert "#UIUX" in draft.hashtags or "#DesignSystems" in draft.hashtags

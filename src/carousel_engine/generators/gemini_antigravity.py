@@ -151,12 +151,25 @@ def build_gemini_3input_prompt(
     job: FluxCarouselJob,
     skills_context: str = "",
 ) -> str:
-    """Build a crisp 3-input prompt grounding Image 1 layout + Image 2 palette + loaded skills."""
+    """Build a crisp 3-input prompt grounding Image 1 layout + Image 2 palette + tool logos + loaded skills."""
     da = job.design_analysis
     pal = job.palette
     ui_list = ", ".join(da.ui_elements)
     zones = json.dumps(da.spatial_zones)
     skill_block = f"\nLOADED IMAGE SKILLS:\n{skills_context[:1800]}\n" if skills_context else ""
+    slide_tools = slide.tool_mentions or (job.tool_mentions[:2] if slide.index == 1 else [])
+    tool_lines = ""
+    if slide_tools:
+        rendered_badges = [
+            f"- Brand/Tool Badge: '{tm.name}' | logo mark: {tm.logo_cue or f'crisp minimalist vector badge for {tm.name}'}"
+            + (f" | label: {tm.domain}" if tm.domain else "")
+            for tm in slide_tools[:3]
+        ]
+        tool_lines = (
+            "\nTOOL LOGOS & NAMES (render ultra-clean minimalist vector icon marks with exact spelled names, no clutter):\n"
+            + "\n".join(rendered_badges)
+            + "\n"
+        )
     return (
         "Follow the loaded visual design skills and generate ONE crisp vertical LinkedIn carousel slide.\n"
         "YOU RECEIVE THREE EXPLICIT INPUTS:\n"
@@ -178,8 +191,9 @@ def build_gemini_3input_prompt(
         f'- Primary Headline: "{slide.quoted_headline}"\n'
         f'- Supporting Copy: "{slide.quoted_body}"\n'
         f"- Focal 3D Visual Prop: {slide.tech_visual_prop}\n"
+        f"{tool_lines}"
         "- Rules: Preserve Image 1 exact margins and typography hierarchy, invert/transfer colors strictly to Image 2's palette, "
-        "no watermarks, no collages, no literal hex text on the image.\n"
+        "keep cards clean and uncrowded, no watermarks, no collages, no literal hex text on the image.\n"
         f"{skill_block}"
     ).strip()
 

@@ -12,7 +12,11 @@ from carousel_engine.trends.sources import (
     fetch_huggingface_papers,
     fetch_rss_trends,
 )
-from carousel_engine.trends.vetter import classify_domain_and_pillar, vet_and_rank_trends
+from carousel_engine.trends.vetter import (
+    classify_domain_and_pillar,
+    extract_tool_mentions,
+    vet_and_rank_trends,
+)
 
 
 @respx.mock
@@ -112,6 +116,8 @@ def test_fetch_hacker_news_github_hf_cisa_and_rss_tolerate_partial_failures():
     respx.get("https://blog.cloudflare.com/rss/").mock(return_value=httpx.Response(503))
     respx.get("https://rss.arxiv.org/rss/cs.AI").mock(return_value=httpx.Response(503))
     respx.get("https://techcrunch.com/category/artificial-intelligence/feed/").mock(return_value=httpx.Response(503))
+    respx.get("https://www.smashingmagazine.com/feed/").mock(return_value=httpx.Response(503))
+    respx.get("https://tympanus.net/codrops/feed/").mock(return_value=httpx.Response(503))
 
     items = fetch_all_trends(max_per_source=5)
     sources_seen = {item.source for item in items}
@@ -196,6 +202,13 @@ def test_classify_domain_and_pillar_routes_cybersec_ai_fullstack_and_swe():
     # Boundary regression: "open-source" must NOT trigger "rce" -> cybersecurity
     d4, p4 = classify_domain_and_pillar("New open-source Postgres migration tool with clean API")
     assert (d4, p4) == (TrendDomain.FULL_STACK, PillarId.BACKEND)
+    d5, p5 = classify_domain_and_pillar("UI/UX design system patterns with shadcn and Figma tokens")
+    assert (d5, p5) == (TrendDomain.UI_UX, PillarId.FRONTEND)
+
+    tools = extract_tool_mentions("UI/UX stack with shadcn/ui, Radix UI, and Tailwind CSS for clean apps")
+    names = [t.name for t in tools]
+    assert "shadcn/ui" in names and "Radix UI" in names
+    assert any(t.domain == "ui.shadcn.com" and "logo" in t.logo_cue.lower() or "mark" in t.logo_cue.lower() for t in tools)
 
 
 @respx.mock

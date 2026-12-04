@@ -4,9 +4,20 @@ from PIL import Image, ImageDraw
 import pytest
 
 from carousel_engine.extraction.layout_extractor import OfflineDesignAnalyzer, extract_references
-from carousel_engine.models import BrandConfig, FluxCarouselJob, PillarId, PinAsset
+from carousel_engine.generators.gemini_antigravity import build_gemini_3input_prompt
+from carousel_engine.models import (
+    BrandConfig,
+    DaySlotKind,
+    ExperimentalFormat,
+    FluxCarouselJob,
+    PillarId,
+    PinAsset,
+    ToolMention,
+    TrendDomain,
+)
 from carousel_engine.prompt_engineer.engine import (
     PromptEngineeringError,
+    compute_dynamic_slide_count,
     engineer_flux_carousel_job,
     hex_to_descriptive_color,
 )
@@ -101,3 +112,55 @@ def test_engineer_flux_carousel_job_rejects_malformed_json(tmp_path: Path):
     brand = BrandConfig(author_name="Priya Dev", author_title="Staff SWE", linkedin_handle="@priyadev", cta_text="Follow")
     with pytest.raises(PromptEngineeringError):
         engineer_flux_carousel_job("Postgres", refs, brand=brand, backend=_StubPromptEngineer("{bad json"))
+
+
+def test_dynamic_slide_count_and_tool_logos_scale_by_content(tmp_path: Path):
+    refs = _sample_refs(tmp_path)
+    brand = BrandConfig(author_name="Priya Dev", author_title="Staff SWE", linkedin_handle="@priyadev", cta_text="Follow")
+    ui_tools = [
+        ToolMention(name="shadcn/ui", domain="ui.shadcn.com", tagline="Copy-paste accessible UI", logo_cue="monochrome slash box badge"),
+        ToolMention(name="Magic UI", domain="magicui.design", tagline="Animated bento components", logo_cue="sparkle prism vector icon"),
+    ]
+
+    assert compute_dynamic_slide_count("Single security alert", slot_kind=DaySlotKind.RICH_TREND) == 1
+    assert (
+        compute_dynamic_slide_count(
+            "UI/UX Component Stack",
+            slot_kind=DaySlotKind.RICH_TREND,
+            domain=TrendDomain.UI_UX,
+            tool_mentions=ui_tools,
+        )
+        == 4
+    )
+    assert (
+        compute_dynamic_slide_count(
+            "Quick Contrarian",
+            slot_kind=DaySlotKind.EXPERIMENTAL,
+            experimental_format=ExperimentalFormat.CONTRARIAN_TAKE,
+        )
+        == 1
+    )
+
+    single_job = engineer_flux_carousel_job(
+        "Minimal Focus Rule",
+        refs,
+        brand=brand,
+        slot_kind=DaySlotKind.RICH_TREND,
+        offline=True,
+    )
+    assert len(single_job.slides) == 1
+
+    showcase_job = engineer_flux_carousel_job(
+        "UI/UX Component Stack",
+        refs,
+        brand=brand,
+        slot_kind=DaySlotKind.RICH_TREND,
+        domain=TrendDomain.UI_UX,
+        tool_mentions=ui_tools,
+        offline=True,
+    )
+    assert len(showcase_job.slides) == 4
+    assert "shadcn/ui" in showcase_job.slides[1].kontext_prompt
+    gemini_prompt = build_gemini_3input_prompt(showcase_job.slides[1], showcase_job)
+    assert "TOOL LOGOS & NAMES" in gemini_prompt
+    assert "shadcn/ui" in gemini_prompt

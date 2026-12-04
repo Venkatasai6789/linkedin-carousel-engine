@@ -752,6 +752,7 @@ def _render_autopost_media(
         if (gemini_key and not offline)
         else None
     )
+    summary_hint = planned.trend.summary if planned.trend is not None else str((planned.curriculum_topic or {}).get("hook", ""))
     job = engineer_flux_carousel_job(
         topic=planned.topic,
         refs=refs,
@@ -760,6 +761,11 @@ def _render_autopost_media(
         backend=prompt_backend,
         offline=(prompt_backend is None),
         out_file=day_dir / "flux_job.json",
+        tool_mentions=planned.tool_mentions,
+        slot_kind=planned.slot.slot_kind,
+        domain=planned.domain,
+        experimental_format=planned.experimental_format,
+        summary=summary_hint,
     )
 
     cli_bin = shutil.which("gemini-api")
@@ -779,7 +785,8 @@ def _render_autopost_media(
             "GEMINI_API_KEY or `gemini-api` CLI is required for Gemini 3-input visual generation."
         )
 
-    is_carousel = planned.slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL
+    dynamic_slides = max(1, min(len(job.slides), DEFAULT_MAX_DAILY_IMAGES))
+    is_carousel = dynamic_slides > 1
     skills_dir = Path(".agents/skills") if Path(".agents/skills").exists() else None
     slide_paths, pdf_path = generate_gemini_carousel(
         job=job,
@@ -787,7 +794,7 @@ def _render_autopost_media(
         backend=image_backend,
         model=DEFAULT_GEMINI_IMAGE_MODEL,
         skills_dir=skills_dir,
-        max_slides=(None if is_carousel else 1),
+        max_slides=dynamic_slides,
     )
     if is_carousel:
         return draft.model_copy(update={"pdf_path": pdf_path})

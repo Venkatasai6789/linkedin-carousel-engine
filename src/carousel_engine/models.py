@@ -116,6 +116,15 @@ class LayoutBlueprint(BaseModel):
     footer_style: Literal["minimal_handle", "progress_dots", "avatar_cta"] = "avatar_cta"
 
 
+class ToolMention(BaseModel):
+    name: str = Field(min_length=1)
+    tagline: str = ""
+    domain: str = ""
+    url: str = ""
+    category: str = ""
+    logo_cue: str = ""
+
+
 class SlideContent(BaseModel):
     index: int = Field(ge=1)
     kind: SlideKind
@@ -127,6 +136,7 @@ class SlideContent(BaseModel):
     comparison_left: str | None = None
     comparison_right: str | None = None
     visual_prompt: str | None = None
+    tool_mentions: list[ToolMention] = Field(default_factory=list)
 
 
 class CarouselDeck(BaseModel):
@@ -137,8 +147,8 @@ class CarouselDeck(BaseModel):
 
     @model_validator(mode="after")
     def validate_slide_count(self) -> "CarouselDeck":
-        if not (6 <= len(self.slides) <= 8):
-            raise ValueError(f"CarouselDeck requires 6 to 8 slides, got {len(self.slides)}")
+        if not (1 <= len(self.slides) <= 7):
+            raise ValueError(f"CarouselDeck requires 1 to 7 slides, got {len(self.slides)}")
         return self
 
 
@@ -213,6 +223,7 @@ class FluxSlidePrompt(BaseModel):
     quoted_headline: str = Field(min_length=1)
     quoted_body: str = Field(min_length=1)
     tech_visual_prop: str = Field(min_length=1)
+    tool_mentions: list[ToolMention] = Field(default_factory=list)
     kontext_prompt: str = Field(min_length=1)
     dual_adapter_prompt: str = Field(min_length=1)
     negative_prompt: str = Field(min_length=1)
@@ -227,12 +238,13 @@ class FluxCarouselJob(BaseModel):
     palette_ref_path: Path
     design_analysis: VisualDesignAnalysis
     palette: PaletteSpec
+    tool_mentions: list[ToolMention] = Field(default_factory=list)
     slides: list[FluxSlidePrompt]
 
     @model_validator(mode="after")
     def validate_slides_len(self) -> "FluxCarouselJob":
-        if not (6 <= len(self.slides) <= 8):
-            raise ValueError(f"FluxCarouselJob requires 6 to 8 slides, got {len(self.slides)}")
+        if not (1 <= len(self.slides) <= 7):
+            raise ValueError(f"FluxCarouselJob requires 1 to 7 slides, got {len(self.slides)}")
         return self
 
 
@@ -265,6 +277,7 @@ class ExperimentalFormat(StrEnum):
 
 class TrendDomain(StrEnum):
     AI_TOOLS = "ai_tools"
+    UI_UX = "ui_ux"
     SOFTWARE_ENGINEERING = "software_engineering"
     FULL_STACK = "full_stack"
     CYBERSECURITY = "cybersecurity"
@@ -284,6 +297,7 @@ class TrendCandidate(BaseModel):
     safety_passed: bool = True
     link_verified: bool = False
     series_name: str = ""
+    tool_mentions: list[ToolMention] = Field(default_factory=list)
 
     @field_validator("url")
     @classmethod
@@ -322,6 +336,7 @@ class LinkedInPostDraft(BaseModel):
     post_body: str = Field(min_length=80, max_length=3000)
     first_comment: str = ""
     source_urls: list[str] = Field(default_factory=list)
+    tool_mentions: list[ToolMention] = Field(default_factory=list)
     hashtags: list[str] = Field(default_factory=list, max_length=5)
     pdf_path: Path | None = None
     image_path: Path | None = None

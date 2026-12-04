@@ -343,3 +343,59 @@ def test_linkedin_autopost_skip_if_published_exits_zero(tmp_path: Path):
     )
     assert res.exit_code == 0, res.output
     assert "Skipped cleanly" in res.output
+
+
+def test_watchtower_dynamically_builds_multi_slide_uiux_tool_pdf_on_rich_trend_day(tmp_path: Path):
+    from carousel_engine.models import ToolMention
+
+    queue_root = tmp_path / "queue"
+    history_path = tmp_path / "published_history.json"
+    state_path = tmp_path / "state.json"
+
+    ui_trend = TrendCandidate(
+        trend_id="uiux_t1",
+        title="shadcn/ui + Magic UI Component Toolkit for Next.js",
+        url="https://ui.shadcn.com",
+        source="github_uiux_tools",
+        domain=TrendDomain.UI_UX,
+        pillar=PillarId.FRONTEND,
+        summary="Clean copy-paste accessible UI primitives paired with animated bento blocks.",
+        fit_score=0.95,
+        safety_passed=True,
+        link_verified=True,
+        tool_mentions=[
+            ToolMention(name="shadcn/ui", domain="ui.shadcn.com", url="https://ui.shadcn.com", tagline="Accessible copy-paste primitives", logo_cue="monochrome slash box badge"),
+            ToolMention(name="Magic UI", domain="magicui.design", url="https://magicui.design", tagline="Animated bento UI blocks", logo_cue="sparkle prism vector icon"),
+        ],
+    )
+
+    bundle = prepare_daily_bundle(
+        target_date_str="2026-12-07",  # Monday (rich_trend) with 2 UI/UX tools -> dynamic 4-slide PDF!
+        queue_root=queue_root,
+        schedule_path=Path("config/linkedin_schedule.yaml"),
+        curriculum_path=Path("config/curriculum.yaml"),
+        brand_profile_path=Path("config/brand_profile.md"),
+        voice_path=Path("config/voice.md"),
+        brand_config_path=Path("config/brand.yaml"),
+        history_path=history_path,
+        trends=[ui_trend],
+        offline=True,
+    )
+    assert bundle.slot_kind == DaySlotKind.RICH_TREND
+    assert bundle.expected_slides == 4
+
+    backend = _make_stub_image_backend()
+    outcome = run_watchtower_once(
+        queue_root=queue_root,
+        history_path=history_path,
+        state_path=state_path,
+        target_date_str="2026-12-07",
+        image_backend=backend,
+        verify_links=False,
+        dry_run=True,
+        ac_only=False,
+        power_status=PowerStatus(ac_online=True, battery_percent=100),
+    )
+    assert outcome.action == "dry_run"
+    assert outcome.images_generated == 4
+    assert (queue_root / "2026-12-07" / "rendered" / "carousel.pdf").exists()

@@ -45,6 +45,14 @@ _DOMAIN_HASHTAGS: dict[TrendDomain, list[str]] = {
         "#AgenticAI",
         "#TechTrends",
     ],
+    TrendDomain.UI_UX: [
+        "#UIUX",
+        "#DesignSystems",
+        "#FrontendDesign",
+        "#TailwindCSS",
+        "#WebDesign",
+        "#ProductDesign",
+    ],
     TrendDomain.SOFTWARE_ENGINEERING: [
         "#SoftwareEngineering",
         "#SystemDesign",
@@ -205,8 +213,33 @@ def _normalize_hashtags(raw_tags: object, domain: TrendDomain, topic_seed: str =
     return cleaned
 
 
-def _ensure_first_comment(comment: str, source_urls: list[str]) -> str:
+def _format_bare_tools_line(planned: DailyPlannedSlot) -> str:
+    """Format clean tool names + bare domains (zero http(s)://) when tools/domains are present."""
+    parts: list[str] = []
+    seen: set[str] = set()
+    for tm in planned.tool_mentions[:4]:
+        domain = (tm.domain or "").strip()
+        if not domain or "://" in domain:
+            continue
+        label = f"{tm.name} ({domain})"
+        if label.lower() not in seen:
+            seen.add(label.lower())
+            parts.append(label)
+    if not parts:
+        return ""
+    return f"Tools featured: {' • '.join(parts)}"
+
+
+def _ensure_first_comment(comment: str, source_urls: list[str], planned: DailyPlannedSlot | None = None) -> str:
     base = comment.strip()
+    tool_lines = []
+    if planned and planned.tool_mentions:
+        for tm in planned.tool_mentions[:5]:
+            if tm.url and tm.url not in base:
+                tool_lines.append(f"- {tm.name}: {tm.url}")
+    if tool_lines:
+        links_block = "Tool links:\n" + "\n".join(tool_lines)
+        base = f"{base}\n\n{links_block}".strip() if base else links_block
     missing = [url for url in source_urls if url not in base]
     if missing:
         refs = " | ".join(missing)
@@ -357,7 +390,17 @@ def generate_linkedin_post(
     hook_line = _clamp_hook(sanitized_hook or lines[0], fallback=planned.topic, limit=140)
 
     merged_urls = list(dict.fromkeys([*planned.source_urls, *leaked_body_urls, *leaked_hook_urls]))
-    first_comment = _ensure_first_comment(str(payload.get("first_comment", "")), merged_urls)
+    tools_line = _format_bare_tools_line(planned)
+    if tools_line and all(tm.name.lower() not in normalized_body.lower() for tm in planned.tool_mentions[:2]):
+        candidate_body = f"{normalized_body}\n\n{tools_line}"
+        if len(candidate_body) <= 3000:
+            normalized_body = candidate_body
+    elif tools_line and planned.tool_mentions and (planned.tool_mentions[0].domain or "") not in normalized_body:
+        candidate_body = f"{normalized_body}\n\n{tools_line}"
+        if len(candidate_body) <= 3000:
+            normalized_body = candidate_body
+
+    first_comment = _ensure_first_comment(str(payload.get("first_comment", "")), merged_urls, planned=planned)
     hashtags = _normalize_hashtags(payload.get("hashtags"), planned.domain, topic_seed=planned.topic)
 
     try:
@@ -372,6 +415,7 @@ def generate_linkedin_post(
             post_body=normalized_body,
             first_comment=first_comment,
             source_urls=merged_urls,
+            tool_mentions=planned.tool_mentions,
             hashtags=hashtags,
         )
     except ValidationError as exc:

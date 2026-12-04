@@ -8,43 +8,43 @@ days:
     slot_kind: rich_trend
     series_title: "AI & Tooling Radar"
     format_type: single_visual_post
-    preferred_domains: [ai_tools, software_engineering]
+    preferred_domains: [ai_tools, ui_ux, software_engineering]
 
   - day_of_week: tuesday
     slot_kind: knowledge_carousel
-    series_title: "Architecture Deep Dive"
+    series_title: "Architecture & UI Stack Deep Dive"
     format_type: pdf_carousel
-    preferred_domains: [full_stack, software_engineering]
+    preferred_domains: [ui_ux, full_stack, software_engineering]
 
   - day_of_week: wednesday
     slot_kind: rich_trend
-    series_title: "Security & Stack Brief"
+    series_title: "Security, UI/UX & Stack Brief"
     format_type: single_visual_post
-    preferred_domains: [cybersecurity, full_stack]
+    preferred_domains: [cybersecurity, ui_ux, full_stack]
 
   - day_of_week: thursday
     slot_kind: knowledge_carousel
-    series_title: "Production Playbook"
+    series_title: "Production Playbook & AI Tools"
     format_type: pdf_carousel
-    preferred_domains: [ai_tools, software_engineering]
+    preferred_domains: [ai_tools, ui_ux, software_engineering]
 
   - day_of_week: friday
     slot_kind: rich_trend
-    series_title: "Weekly Tech Pulse"
+    series_title: "Weekly Tech & Tool Pulse"
     format_type: single_visual_post
-    preferred_domains: [ai_tools, full_stack, cybersecurity]
+    preferred_domains: [ui_ux, ai_tools, full_stack, cybersecurity]
 
   - day_of_week: saturday
     slot_kind: knowledge_carousel
-    series_title: "Systems Craft Carousel"
+    series_title: "Systems & Component Craft"
     format_type: pdf_carousel
-    preferred_domains: [cybersecurity, full_stack]
+    preferred_domains: [ui_ux, cybersecurity, full_stack]
 
   - day_of_week: sunday
     slot_kind: experimental
     series_title: "Sunday Lab"
     format_type: experimental_post
-    preferred_domains: [ai_tools, software_engineering, full_stack, cybersecurity]
+    preferred_domains: [ui_ux, ai_tools, software_engineering, full_stack, cybersecurity]
     experimental_rotation:
       - tool_showdown
       - teardown_case_study

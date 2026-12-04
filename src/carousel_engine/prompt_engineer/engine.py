@@ -12,11 +12,15 @@ from carousel_engine.config import generate_with_model_fallback, hex_to_rgb
 from carousel_engine.content.writer import classify_topic_pillar
 from carousel_engine.models import (
     BrandConfig,
+    DaySlotKind,
+    ExperimentalFormat,
     ExtractedReferences,
     FluxCarouselJob,
     FluxSlidePrompt,
     PillarId,
     SlideKind,
+    ToolMention,
+    TrendDomain,
 )
 
 DEFAULT_NEGATIVE_PROMPT = (
@@ -137,11 +141,82 @@ def _strip_code_fences(raw: str) -> str:
     return match.group(1).strip() if match else text
 
 
+_DEEP_ARCHITECTURE_TERMS = (
+    "connection pooling",
+    "postgres",
+    "migrations",
+    "distributed",
+    "rate limiting",
+    "kubernetes",
+    "supply-chain",
+    "jwt",
+    "streaming",
+    "architecture",
+    "benchmark",
+    "pipeline",
+)
+
+
+def compute_dynamic_slide_count(
+    topic: str,
+    slot_kind: DaySlotKind = DaySlotKind.KNOWLEDGE_CAROUSEL,
+    domain: TrendDomain = TrendDomain.SOFTWARE_ENGINEERING,
+    experimental_format: ExperimentalFormat | None = None,
+    tool_mentions: list[ToolMention] | tuple[ToolMention, ...] = (),
+    summary: str = "",
+    max_slides: int = 7,
+) -> int:
+    """Compute an editorial-fit dynamic slide count bounded strictly within [1, min(max_slides, 7)]."""
+    cap = max(1, min(int(max_slides), 7))
+    text = f"{topic} {summary}".lower()
+    n_tools = len(tool_mentions)
+
+    if slot_kind == DaySlotKind.RICH_TREND:
+        if n_tools >= 2:
+            return min(cap, max(3, min(5, n_tools + 2)))
+        if (
+            domain == TrendDomain.UI_UX
+            or len(summary.strip()) > 130
+            or any(term in text for term in ("vs", "comparison", "workflow", "stack", "teardown", "benchmark", "steps"))
+        ):
+            return min(cap, 2)
+        return 1
+
+    if slot_kind == DaySlotKind.EXPERIMENTAL:
+        if experimental_format == ExperimentalFormat.TOOL_SHOWDOWN:
+            return min(cap, max(3, min(5, n_tools + 2 if n_tools >= 2 else 3)))
+        if experimental_format == ExperimentalFormat.TEARDOWN_CASE_STUDY:
+            return min(cap, 4 if n_tools >= 2 else 3)
+        return min(cap, 2 if n_tools >= 1 else 1)
+
+    # KNOWLEDGE_CAROUSEL
+    if n_tools >= 2 and not any(term in text for term in ("distributed", "migrations", "pooling")):
+        return min(cap, max(4, min(5, n_tools + 2)))
+    if any(term in text for term in _DEEP_ARCHITECTURE_TERMS):
+        return min(cap, 6)
+    if domain == TrendDomain.UI_UX or any(term in text for term in ("tokens", "contrast", "minimal", "storybook", "quick")):
+        return min(cap, 4)
+    return min(cap, 5)
+
+
+def _format_tool_directives(tool_mentions: list[ToolMention] | tuple[ToolMention, ...]) -> str:
+    if not tool_mentions:
+        return "None (keep illustration clean & purely architectural/conceptual)."
+    lines = []
+    for tm in tool_mentions[:4]:
+        logo_hint = tm.logo_cue or f"crisp minimalist geometric vector brand logo mark for {tm.name}"
+        role = tm.tagline or tm.category or "Developer tool"
+        lines.append(f"- {tm.name} ({tm.domain or 'official tool'}): tagline='{role}' | logo={logo_hint}")
+    return "\n".join(lines)
+
+
 def _build_prompt_engineer_instruction(
     topic: str,
     pillar: PillarId,
     refs: ExtractedReferences,
     brand: BrandConfig,
+    target_slides: int = 6,
+    tool_mentions: list[ToolMention] | tuple[ToolMention, ...] = (),
 ) -> str:
     da = refs.design_analysis
     pal = refs.palette
@@ -151,14 +226,33 @@ def _build_prompt_engineer_instruction(
     card_desc = hex_to_descriptive_color(pal.bg_card)
     accent_desc = hex_to_descriptive_color(pal.accent)
     text_desc = hex_to_descriptive_color(pal.text_primary)
+    tool_block = _format_tool_directives(tool_mentions)
+
+    if target_slides == 1:
+        structure_rule = (
+            "- Generate EXACTLY 1 high-impact self-contained Slide 1 (kind='cover') summarizing the core insight cleanly."
+        )
+    elif target_slides == 2:
+        structure_rule = (
+            "- Generate EXACTLY 2 crisp slides: Slide 1 kind='cover' (hook + core shift), Slide 2 kind='cta' (practical takeaway + author CTA)."
+        )
+    else:
+        structure_rule = (
+            f"- Generate EXACTLY {target_slides} tight slides: Slide 1 kind='cover', Slides 2..{target_slides - 1} kind='body'/'code'/'comparison' "
+            f"(focus 1 clear idea or 1-2 tools per slide so layouts stay simple), Slide {target_slides} kind='cta' featuring author name."
+        )
+
     return (
         "You are an experienced Visual Creative Director and senior FLUX Image Prompt Engineer.\n"
         "The image generation model receives THREE explicit inputs:\n"
         "1) IMAGE 1 (first reference image): Layout & Typography Reference. Faithfully preserve its exact spatial geometry, card hierarchy, font weight/personality, badges, margins, and editorial aesthetic.\n"
         "2) IMAGE 2 (second reference image): Color Mood & Surface Lighting Reference. Strictly transfer Image 2's extracted color harmony and contrast polarity.\n"
         "3) THIS ENGINEERED PROMPT.\n\n"
-        f"TOPIC: {topic} (Full-Stack Pillar: {pillar.value})\n"
+        f"TOPIC: {topic} (Pillar: {pillar.value})\n"
+        f"DYNAMIC SLIDE COUNT: {target_slides} slide(s)\n"
         f"AUTHOR CTA: {brand.author_name} - '{brand.cta_text}'\n\n"
+        f"FEATURED TOOLS & LOGO BADGES (if any, keep cards minimal with crisp vector brand logo mark + exact tool name):\n"
+        f"{tool_block}\n\n"
         f"IMAGE 1 LAYOUT ANALYSIS:\n"
         f"- Archetype: {da.design_archetype}\n"
         f"- Typography: {da.typography_style}\n"
@@ -172,16 +266,17 @@ def _build_prompt_engineer_instruction(
         f"- Card Surface: {card_desc}\n"
         f"- Accent Highlights: {accent_desc}\n"
         f"- Primary Text Ink: {text_desc}\n\n"
-        "TASK: Design a 6-slide storytelling LinkedIn carousel and write crisp 3-input FLUX conditioning prompts.\n"
-        "CRITICAL FLUX TYPOGRAPHY & COLOR RULES:\n"
+        f"TASK: Design a {target_slides}-slide minimalist LinkedIn deck and write crisp 3-input FLUX conditioning prompts.\n"
+        "CRITICAL FLUX TYPOGRAPHY, LOGO & COLOR RULES:\n"
         "- NEVER include raw #RRGGBB hex strings or hexadecimal values inside kontext_prompt or dual_adapter_prompt — diffusion models literally print hex strings on cards! Describe colors verbally and tie them to Image 2.\n"
-        "- Keep quoted text super short and clean so FLUX renders zero spelling errors: quoted_headline <= 4 words, quoted_body <= 6 words, plain words only (avoid punctuation-heavy handles like @user.notes).\n"
+        "- Keep quoted text super short and clean so visuals render zero spelling errors: quoted_headline <= 4 words, quoted_body <= 6 words, plain words only.\n"
+        "- When tools are present on a slide, populate `tool_mentions` on that slide (max 2 tools per slide) AND describe a crisp minimalist vector brand logo badge + exact tool name label cleanly integrated inside the card.\n"
         "- In EVERY slide's kontext_prompt and dual_adapter_prompt, explicitly specify:\n"
         "  1) Preserve exact composition, typography scale, spacing, and UI widgets from Image 1.\n"
         "  2) Exact short quoted headline and subtext strings (\"...\").\n"
-        "  3) Topic-relevant 3D/vector focal illustration matching Image 1's style.\n"
+        "  3) Topic-relevant 3D/vector focal illustration (and clean tool logo badges when tools appear) matching Image 1's style.\n"
         "  4) Strictly apply Image 2's color palette, surface contrast, and lighting using natural color descriptions.\n"
-        "- Slide 1 kind='cover', Slides 2-5 kind='body'/'code'/'comparison', Slide 6 kind='cta' featuring author name.\n\n"
+        f"{structure_rule}\n\n"
         "Return ONLY valid JSON:\n"
         "{\n"
         '  "caption": "Short punchy LinkedIn post (<180 char hook + 3 bullets + 1 question)",\n'
@@ -192,6 +287,7 @@ def _build_prompt_engineer_instruction(
         '      "quoted_headline": "...",\n'
         '      "quoted_body": "...",\n'
         '      "tech_visual_prop": "...",\n'
+        '      "tool_mentions": [{"name": "...", "tagline": "...", "domain": "...", "logo_cue": "..."}],\n'
         '      "kontext_prompt": "...",\n'
         '      "dual_adapter_prompt": "...",\n'
         '      "negative_prompt": "..."\n'
@@ -201,11 +297,17 @@ def _build_prompt_engineer_instruction(
     )
 
 
+def _clamp_words(text: str, max_words: int) -> str:
+    return " ".join((text or "").split()[:max_words]).strip()
+
+
 def _offline_engineered_slides(
     topic: str,
     pillar: PillarId,
     refs: ExtractedReferences,
     brand: BrandConfig,
+    target_slides: int = 6,
+    tool_mentions: list[ToolMention] | tuple[ToolMention, ...] = (),
 ) -> tuple[str, list[FluxSlidePrompt]]:
     da = refs.design_analysis
     pal = refs.palette
@@ -216,31 +318,114 @@ def _offline_engineered_slides(
     text_desc = hex_to_descriptive_color(pal.text_primary)
 
     prop_by_pillar: dict[PillarId, str] = {
-        PillarId.FRONTEND: "sleek 3D translucent browser component layers and glowing DOM nodes",
+        PillarId.FRONTEND: "sleek 3D translucent browser UI component cards and glowing layout grid nodes",
         PillarId.BACKEND: "isometric 3D database stack and glowing connection pool pipelines",
         PillarId.SYSTEM_DESIGN: "3D isometric distributed microservice clusters and traffic gateway beams",
-        PillarId.AI_ENGINEERING: "3D glowing vector embedding cubes connected by light beams",
+        PillarId.AI_ENGINEERING: "3D glowing vector embedding cubes and minimalist AI workflow nodes",
         PillarId.ENGINEERING_CRAFT: "clean 3D glass code module cards and git branch nodes",
     }
     prop = prop_by_pillar[pillar]
-    short_title = " ".join(topic.split()[:4])
+    short_title = _clamp_words(topic, 4)
+    tools = list(tool_mentions)
 
-    slide_specs: list[tuple[int, SlideKind, str, str, str]] = [
-        (1, SlideKind.COVER, short_title, "Why systems stall at scale", prop),
-        (2, SlideKind.BODY, "Hidden Bottleneck", "Unbounded requests stall workers fast", f"minimal {prop} bottleneck diagram"),
-        (3, SlideKind.CODE, "Safe Pool Config", "Bound connections and queue timeouts", "clean floating dark editor card showing 3 tidy code lines"),
-        (4, SlideKind.COMPARISON, "Naive vs Scaled", "Unbounded retries vs tight backpressure", "two clean side-by-side glass cards with check badge"),
-        (5, SlideKind.BODY, "Measure p95 Latency", "Track queue wait before shipping", "minimal 3D glowing telemetry line chart card"),
-        (6, SlideKind.CTA, "Save & Follow", f"Follow {brand.author_name}", "circular author avatar badge and glowing follow pill button"),
-    ]
+    specs: list[tuple[int, SlideKind, str, str, str, list[ToolMention]]] = []
+    if target_slides == 1:
+        lead_tools = tools[:2]
+        sub = _clamp_words(lead_tools[0].tagline, 6) if lead_tools and lead_tools[0].tagline else "Why simplicity wins in production"
+        specs.append((1, SlideKind.COVER, short_title, sub, prop, lead_tools))
+    elif target_slides == 2:
+        specs.append((1, SlideKind.COVER, short_title, "Key engineering pattern to keep", prop, tools[:2]))
+        specs.append(
+            (
+                2,
+                SlideKind.CTA,
+                "Save & Apply",
+                _clamp_words(f"Follow {brand.author_name}", 6),
+                "minimal checklist card with glowing check pill and author avatar",
+                [],
+            )
+        )
+    else:
+        specs.append(
+            (
+                1,
+                SlideKind.COVER,
+                short_title,
+                "Clean stack for modern builders" if tools else "Why systems stall at scale",
+                prop,
+                tools[:2] if tools else [],
+            )
+        )
+        middle_needed = target_slides - 2
+        if tools and middle_needed > 0:
+            for offset in range(middle_needed):
+                idx = offset + 2
+                if offset < len(tools):
+                    tm = tools[offset]
+                    q_head = _clamp_words(tm.name, 4)
+                    q_body = _clamp_words(tm.tagline or f"Official {tm.category}", 6)
+                    slide_prop = (
+                        f"clean minimalist card spotlight featuring vector logo emblem ({tm.logo_cue or tm.name}) "
+                        f"next to floating UI preview card"
+                    )
+                    specs.append((idx, SlideKind.BODY, q_head, q_body, slide_prop, [tm]))
+                elif offset == middle_needed - 1 and len(tools) >= 2:
+                    names = " + ".join(t.name for t in tools[:2])
+                    specs.append(
+                        (
+                            idx,
+                            SlideKind.COMPARISON,
+                            "How They Fit",
+                            _clamp_words(names, 6),
+                            f"side-by-side glass workflow cards linking {names} badges",
+                            tools[:2],
+                        )
+                    )
+                else:
+                    specs.append(
+                        (
+                            idx,
+                            SlideKind.BODY,
+                            "Verify UI States",
+                            "Test accessibility and contrast early",
+                            "clean dark UI token preview panel with subtle highlight glow",
+                            [],
+                        )
+                    )
+        else:
+            default_middle: list[tuple[SlideKind, str, str, str]] = [
+                (SlideKind.BODY, "Hidden Bottleneck", "Unbounded requests stall workers fast", f"minimal {prop} bottleneck diagram"),
+                (SlideKind.CODE, "Safe Pool Config", "Bound connections and queue timeouts", "clean floating dark editor card showing 3 tidy code lines"),
+                (SlideKind.COMPARISON, "Naive vs Scaled", "Unbounded retries vs tight backpressure", "two clean side-by-side glass cards with check badge"),
+                (SlideKind.BODY, "Measure p95 Latency", "Track queue wait before shipping", "minimal 3D glowing telemetry line chart card"),
+                (SlideKind.BODY, "Ship Clean Guardrails", "Automate health checks before deploy", "clean modular monitoring card with green status pill"),
+            ]
+            for offset in range(middle_needed):
+                kind, qh, qb, sp = default_middle[offset % len(default_middle)]
+                specs.append((offset + 2, kind, qh, qb, sp, []))
+
+        specs.append(
+            (
+                target_slides,
+                SlideKind.CTA,
+                "Save & Follow",
+                _clamp_words(f"Follow {brand.author_name}", 6),
+                "circular author avatar badge and glowing follow pill button",
+                [],
+            )
+        )
 
     slides: list[FluxSlidePrompt] = []
-    for idx, kind, q_head, q_body, slide_prop in slide_specs:
+    for idx, kind, q_head, q_body, slide_prop, slide_tools in specs:
+        logo_clause = ""
+        if slide_tools:
+            parts = [f"minimalist vector brand logo for '{t.name}' ({t.logo_cue or t.name})" for t in slide_tools]
+            logo_clause = f" Include crisp icon badges with exact spelled tool names: {', '.join(parts)}."
         kontext = sanitize_flux_prompt(
             f"Follow the exact spatial layout, card proportions, {da.typography_style}, "
             f"and recurring UI elements ({ui_desc}) from image 1 on a clean 4:5 vertical canvas. "
             f'Render crisp spelled headline reading "{q_head}" and short supporting copy reading "{q_body}". '
-            f"Replace the central visual with {slide_prop} matching {da.illustration_style}. "
+            f"Replace the central visual with {slide_prop} matching {da.illustration_style}.{logo_clause} "
             f"Strictly transfer the {pal.polarity.value} color harmony from image 2: {canvas_desc} background, "
             f"{card_desc} elevated surfaces, {accent_desc} glowing highlights, and sharp {text_desc} text on {da.surface_texture}."
         )
@@ -248,7 +433,7 @@ def _offline_engineered_slides(
             f"High-craft LinkedIn carousel slide ({da.design_archetype}) in 4:5 vertical format, "
             f"preserving the exact layout zones, margins, and {ui_desc} from image 1 with {da.typography_style}, "
             f'bold razor-sharp headline reading "{q_head}", clean subtext reading "{q_body}", '
-            f"featuring {slide_prop}, strictly styled with image 2 palette: {canvas_desc} canvas, {card_desc} glass cards, "
+            f"featuring {slide_prop},{logo_clause} strictly styled with image 2 palette: {canvas_desc} canvas, {card_desc} glass cards, "
             f"{accent_desc} accents, and high-contrast {text_desc} lettering, {da.surface_texture}."
         )
         slides.append(
@@ -258,6 +443,7 @@ def _offline_engineered_slides(
                 quoted_headline=q_head,
                 quoted_body=q_body,
                 tech_visual_prop=slide_prop,
+                tool_mentions=slide_tools,
                 kontext_prompt=kontext,
                 dual_adapter_prompt=dual,
                 negative_prompt=DEFAULT_NEGATIVE_PROMPT,
@@ -282,14 +468,47 @@ def engineer_flux_carousel_job(
     backend: PromptEngineerBackend | None = None,
     offline: bool = False,
     out_file: Path | None = None,
+    target_slides: int | None = None,
+    tool_mentions: list[ToolMention] | None = None,
+    slot_kind: DaySlotKind = DaySlotKind.KNOWLEDGE_CAROUSEL,
+    domain: TrendDomain = TrendDomain.SOFTWARE_ENGINEERING,
+    experimental_format: ExperimentalFormat | None = None,
+    summary: str = "",
 ) -> FluxCarouselJob:
-    """Build and persist a validated FluxCarouselJob combining Layout Ref + Palette Ref."""
+    """Build and persist a validated dynamic FluxCarouselJob combining Layout Ref + Palette Ref."""
     resolved_pillar = pillar or classify_topic_pillar(topic)
+    tools = list(tool_mentions or [])
+    resolved_slides = (
+        max(1, min(int(target_slides), 7))
+        if target_slides is not None
+        else compute_dynamic_slide_count(
+            topic=topic,
+            slot_kind=slot_kind,
+            domain=domain,
+            experimental_format=experimental_format,
+            tool_mentions=tools,
+            summary=summary,
+        )
+    )
 
     if offline or backend is None:
-        caption, slides = _offline_engineered_slides(topic, resolved_pillar, refs, brand)
+        caption, slides = _offline_engineered_slides(
+            topic,
+            resolved_pillar,
+            refs,
+            brand,
+            target_slides=resolved_slides,
+            tool_mentions=tools,
+        )
     else:
-        instruction = _build_prompt_engineer_instruction(topic, resolved_pillar, refs, brand)
+        instruction = _build_prompt_engineer_instruction(
+            topic,
+            resolved_pillar,
+            refs,
+            brand,
+            target_slides=resolved_slides,
+            tool_mentions=tools,
+        )
         raw = backend.generate_prompts(
             prompt=instruction,
             layout_image_bytes=refs.layout_ref_path.read_bytes(),
@@ -302,7 +521,7 @@ def engineer_flux_carousel_job(
                 raise PromptEngineeringError("Prompt engineer output must be a JSON object")
             caption = str(parsed["caption"])
             slides = []
-            for item in parsed["slides"]:
+            for item in list(parsed["slides"])[:7]:
                 slide_obj = FluxSlidePrompt.model_validate(item)
                 slide_obj = slide_obj.model_copy(
                     update={
@@ -323,6 +542,7 @@ def engineer_flux_carousel_job(
         palette_ref_path=refs.palette_ref_path,
         design_analysis=refs.design_analysis,
         palette=refs.palette,
+        tool_mentions=tools,
         slides=slides,
     )
     target_path = out_file or (refs.layout_ref_path.parent / "flux_job.json")

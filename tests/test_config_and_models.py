@@ -83,11 +83,18 @@ def test_carousel_deck_enforces_slide_count_bounds():
         slides=slides,
     )
     assert len(deck.slides) == 6
+    single_deck = CarouselDeck(
+        topic="Single Focus Pattern",
+        pillar=PillarId.FRONTEND,
+        caption="Hook\n\nTakeaway\n\nQuestion?",
+        slides=slides[:1],
+    )
+    assert len(single_deck.slides) == 1
 
     with pytest.raises(ValidationError):
-        CarouselDeck(topic="Too short", pillar=PillarId.BACKEND, caption="Hi", slides=slides[:3])
+        CarouselDeck(topic="Empty", pillar=PillarId.BACKEND, caption="Hi", slides=[])
     with pytest.raises(ValidationError):
-        CarouselDeck(topic="Too long", pillar=PillarId.BACKEND, caption="Hi", slides=slides + slides[:3])
+        CarouselDeck(topic="Too long", pillar=PillarId.BACKEND, caption="Hi", slides=slides + slides[:2])
 
 
 def test_brand_config_loads_yaml(tmp_path: Path):

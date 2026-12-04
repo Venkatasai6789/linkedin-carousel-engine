@@ -46,3 +46,103 @@ topics:
     domain: cybersecurity
     reference_source: "https://slsa.dev/"
     hook: "Unpinned dependency installs turn routine CI builds into supply-chain entry points."
+
+  - topic: "Full-Stack UI Component Stack: shadcn/ui, Radix UI & Tailwind CSS"
+    pillar: frontend
+    domain: ui_ux
+    reference_source: "https://ui.shadcn.com"
+    hook: "Great UI velocity comes from owning your component code, not wrestling rigid black-box libraries."
+    tools:
+      - name: "shadcn/ui"
+        domain: "ui.shadcn.com"
+        url: "https://ui.shadcn.com"
+        category: "UI Components"
+        tagline: "Accessible copy-paste React primitives"
+      - name: "Radix UI"
+        domain: "radix-ui.com"
+        url: "https://www.radix-ui.com"
+        category: "Primitives"
+        tagline: "Keyboard and screen-reader safe behavior"
+      - name: "Tailwind CSS"
+        domain: "tailwindcss.com"
+        url: "https://tailwindcss.com"
+        category: "Design Tokens"
+        tagline: "CSS-first utilities and semantic theme vars"
+
+  - topic: "Modern Animated UI Blocks: Magic UI, Aceternity UI & Motion"
+    pillar: frontend
+    domain: ui_ux
+    reference_source: "https://magicui.design"
+    hook: "Subtle physics-driven micro-interactions lift product polish without heavy layout shifts."
+    tools:
+      - name: "Magic UI"
+        domain: "magicui.design"
+        url: "https://magicui.design"
+        category: "Animated Blocks"
+        tagline: "Clean bento grids & landing micro-components"
+      - name: "Aceternity UI"
+        domain: "ui.aceternity.com"
+        url: "https://ui.aceternity.com"
+        category: "Showcase UI"
+        tagline: "Interactive Tailwind cards & spotlight effects"
+      - name: "Motion / Framer"
+        domain: "motion.dev"
+        url: "https://motion.dev"
+        category: "Animation"
+        tagline: "GPU-smooth spring layout transitions"
+
+  - topic: "AI UI & Full-Stack Builder Toolkit: v0, Cursor & Antigravity"
+    pillar: ai_engineering
+    domain: ui_ux
+    reference_source: "https://v0.app"
+    hook: "Shipping polished UI faster starts with pairing visual generators cleanly with multi-file agent editors."
+    tools:
+      - name: "v0 by Vercel"
+        domain: "v0.app"
+        url: "https://v0.app"
+        category: "AI UI Generator"
+        tagline: "Prompt-to-React shadcn screens in seconds"
+      - name: "Cursor"
+        domain: "cursor.com"
+        url: "https://cursor.com"
+        category: "AI IDE"
+        tagline: "Multi-file refactors & full-stack wiring"
+      - name: "Antigravity"
+        domain: "antigravity.google"
+        url: "https://antigravity.google"
+        category: "Agent IDE"
+        tagline: "Autonomous multi-step testing & visual workflows"
+
+  - topic: "Minimalist Design Tokens: Figma Variables to Accessible CSS"
+    pillar: frontend
+    domain: ui_ux
+    reference_source: "https://www.figma.com/community"
+    hook: "Three clean token tiers keep dark mode contrast intact when product screens scale."
+    tools:
+      - name: "Figma"
+        domain: "figma.com"
+        url: "https://www.figma.com"
+        category: "Design Tokens"
+        tagline: "Primitive to semantic mode variables"
+      - name: "Lucide Icons"
+        domain: "lucide.dev"
+        url: "https://lucide.dev"
+        category: "Iconography"
+        tagline: "Consistent minimalist 24px vector strokes"
+
+  - topic: "Component Quality Stack: Storybook & Playwright Visual Testing"
+    pillar: frontend
+    domain: ui_ux
+    reference_source: "https://storybook.js.org"
+    hook: "Visual regressions slip into production when component states aren't isolated and checked automatically."
+    tools:
+      - name: "Storybook"
+        domain: "storybook.js.org"
+        url: "https://storybook.js.org"
+        category: "Component Sandbox"
+        tagline: "Isolated edge states & a11y checks"
+      - name: "Playwright"
+        domain: "playwright.dev"
+        url: "https://playwright.dev"
+        category: "Visual QA"
+        tagline: "Automated viewport overflow & screenshot diffs"

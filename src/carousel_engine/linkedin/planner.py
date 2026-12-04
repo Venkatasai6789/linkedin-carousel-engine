@@ -11,10 +11,12 @@ from carousel_engine.models import (
     DaySlotKind,
     ExperimentalFormat,
     PillarId,
+    ToolMention,
     TrendCandidate,
     TrendDomain,
     WeeklyScheduleSlot,
 )
+from carousel_engine.trends.vetter import extract_tool_mentions
 
 _WEEKDAY_NAMES = (
     "monday",
@@ -52,6 +54,7 @@ class DailyPlannedSlot(BaseModel):
     curriculum_topic: dict | None = None
     experimental_format: ExperimentalFormat | None = None
     source_urls: list[str] = Field(default_factory=list)
+    tool_mentions: list[ToolMention] = Field(default_factory=list)
 
 
 def load_schedule(schedule_path: Path) -> dict[str, WeeklyScheduleSlot]:
@@ -109,12 +112,20 @@ def _pick_curriculum_topic(
     used_topics: set[str],
     target_date: date,
 ) -> dict:
-    """Pick an unused curriculum topic preferring domain affinity, with deterministic wrap-around."""
+    """Pick an unused curriculum topic preferring domain affinity order, with deterministic wrap-around."""
     unused = [item for item in topics if str(item.get("topic", "")).strip().lower() not in used_topics]
     pool = unused or topics
-    domain_values = {d.value for d in preferred_domains}
+    domain_order = [d.value for d in preferred_domains]
+    domain_values = set(domain_order)
     domain_matches = [item for item in pool if str(item.get("domain", "")).lower() in domain_values]
-    candidates = domain_matches or pool
+    candidates = sorted(
+        domain_matches or pool,
+        key=lambda item: (
+            domain_order.index(str(item.get("domain", "")).lower())
+            if str(item.get("domain", "")).lower() in domain_values
+            else 99
+        ),
+    )
     if unused:
         return candidates[0]
     return candidates[target_date.toordinal() % len(candidates)]
@@ -134,6 +145,13 @@ def _slot_from_curriculum(
     exp_format: ExperimentalFormat | None = None,
 ) -> DailyPlannedSlot:
     ref = str(chosen_topic.get("reference_source", "")).strip()
+    raw_tools = chosen_topic.get("tools") if isinstance(chosen_topic.get("tools"), list) else None
+    tools = extract_tool_mentions(
+        f"{chosen_topic.get('topic', '')} {chosen_topic.get('hook', '')}",
+        url=ref,
+        explicit_tools=raw_tools,
+    )
+    urls = list(dict.fromkeys(([ref] if ref else []) + [t.url for t in tools if t.url]))
     return DailyPlannedSlot(
         date_ist=date_str,
         slot=slot,
@@ -142,7 +160,8 @@ def _slot_from_curriculum(
         domain=TrendDomain(chosen_topic["domain"]),
         curriculum_topic=chosen_topic,
         experimental_format=exp_format,
-        source_urls=[ref] if ref else [],
+        source_urls=urls,
+        tool_mentions=tools,
     )
 
 
@@ -158,6 +177,8 @@ def _resolve_trend_or_curriculum(
 ) -> DailyPlannedSlot:
     chosen = _pick_trend(trends, slot.preferred_domains, blocked_urls, blocked_topics)
     if chosen is not None:
+        tools = chosen.tool_mentions or extract_tool_mentions(f"{chosen.title} {chosen.summary}", url=chosen.url)
+        urls = list(dict.fromkeys([chosen.url, *(t.url for t in tools if t.url)]))
         return DailyPlannedSlot(
             date_ist=date_str,
             slot=slot,
@@ -166,7 +187,8 @@ def _resolve_trend_or_curriculum(
             domain=chosen.domain,
             trend=chosen,
             experimental_format=exp_format,
-            source_urls=[chosen.url],
+            source_urls=urls,
+            tool_mentions=tools,
         )
     fallback = _pick_curriculum_topic(curriculum, slot.preferred_domains, blocked_topics, target_date)
     return _slot_from_curriculum(date_str, slot, fallback, exp_format=exp_format)

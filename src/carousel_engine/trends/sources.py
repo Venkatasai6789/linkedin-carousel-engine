@@ -11,7 +11,7 @@ import httpx
 from pydantic import ValidationError
 
 from carousel_engine.models import PillarId, TrendCandidate, TrendDomain
-from carousel_engine.trends.vetter import classify_domain_and_pillar
+from carousel_engine.trends.vetter import classify_domain_and_pillar, extract_tool_mentions
 
 DEFAULT_HEADERS = {"User-Agent": "linkedin-carousel-engine/1.0 (+public-feed-reader)"}
 DEFAULT_RSS_FEEDS: tuple[tuple[str, str, TrendDomain | None], ...] = (
@@ -20,6 +20,8 @@ DEFAULT_RSS_FEEDS: tuple[tuple[str, str, TrendDomain | None], ...] = (
     ("cloudflare_blog", "https://blog.cloudflare.com/rss/", TrendDomain.FULL_STACK),
     ("arxiv_ai", "https://rss.arxiv.org/rss/cs.AI", TrendDomain.AI_TOOLS),
     ("techcrunch_ai", "https://techcrunch.com/category/artificial-intelligence/feed/", TrendDomain.AI_TOOLS),
+    ("smashing_mag", "https://www.smashingmagazine.com/feed/", TrendDomain.UI_UX),
+    ("codrops", "https://tympanus.net/codrops/feed/", TrendDomain.UI_UX),
 )
 TAG_RE = re.compile(r"<[^>]+>")
 
@@ -134,6 +136,47 @@ def fetch_github_trending_repos(client: httpx.Client, limit: int = 6) -> list[Tr
             summary=desc,
             published_at=str(repo.get("created_at") or ""),
             score=float(repo.get("stargazers_count") or 0),
+        )
+        if cand is not None:
+            out.append(cand)
+    return out
+
+
+def fetch_github_uiux_and_tool_repos(client: httpx.Client, limit: int = 5) -> list[TrendCandidate]:
+    """Fetch trending UI/UX component libraries, design systems, and developer/AI tool repos."""
+    since = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%d")
+    resp = client.get(
+        "https://api.github.com/search/repositories",
+        params={
+            "q": f"(topic:ui-components OR topic:design-system OR topic:shadcn OR topic:ai-tools) pushed:>={since} stars:>200",
+            "sort": "stars",
+            "order": "desc",
+            "per_page": limit,
+        },
+    )
+    resp.raise_for_status()
+    payload = resp.json()
+    items = payload.get("items") if isinstance(payload, dict) else []
+    out: list[TrendCandidate] = []
+    for repo in (items or [])[:limit]:
+        name = str(repo.get("full_name") or "").strip()
+        url = str(repo.get("html_url") or "").strip()
+        desc = _clean_text(str(repo.get("description") or ""))
+        if not name or len(url) < 10:
+            continue
+        domain, pillar = classify_domain_and_pillar(f"{name} {desc} ui/ux component library")
+        tools = extract_tool_mentions(f"{name} {desc}", url=url)
+        cand = _safe_candidate(
+            trend_id=f"gh_uiux_{repo.get('id', name)}",
+            title=f"{name}: {desc or 'Trending UI/UX & developer tool repository'}",
+            url=url,
+            source="github_uiux_tools",
+            domain=domain,
+            pillar=pillar,
+            summary=desc,
+            published_at=str(repo.get("pushed_at") or repo.get("created_at") or ""),
+            score=float(repo.get("stargazers_count") or 0),
+            tool_mentions=tools,
         )
         if cand is not None:
             out.append(cand)
@@ -271,6 +314,8 @@ def fetch_rss_trends(
                 pillar = PillarId.ENGINEERING_CRAFT
             elif forced_domain == TrendDomain.AI_TOOLS:
                 pillar = PillarId.AI_ENGINEERING
+            elif forced_domain == TrendDomain.UI_UX:
+                pillar = PillarId.FRONTEND
         cand = _safe_candidate(
             trend_id=f"{source_name}_{idx}_{abs(hash(link)) % 100000}",
             title=title,
@@ -281,6 +326,7 @@ def fetch_rss_trends(
             summary=desc,
             published_at=pub,
             score=100.0 - idx * 5,
+            tool_mentions=extract_tool_mentions(f"{title} {desc}", url=link),
         )
         if cand is not None:
             out.append(cand)
@@ -300,6 +346,7 @@ def fetch_all_trends(
         lambda: fetch_hacker_news_trends(client, limit=max_per_source),
         lambda: fetch_huggingface_papers(client, limit=max_per_source),
         lambda: fetch_github_trending_repos(client, limit=max_per_source),
+        lambda: fetch_github_uiux_and_tool_repos(client, limit=max_per_source),
         lambda: fetch_dev_to_trends(client, limit=max_per_source),
         lambda: fetch_cisa_kev_trends(client, limit=max_per_source),
     ]

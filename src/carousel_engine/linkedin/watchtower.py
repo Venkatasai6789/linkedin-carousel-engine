@@ -613,6 +613,13 @@ def prepare_daily_bundle(
     date_ist = target_date.isoformat()
     day_q = queue_root / date_ist
     day_q.mkdir(parents=True, exist_ok=True)
+    # Clear stale generated assets/reviews whenever preparing a fresh pending bundle.
+    for stale_dir in (day_q / "rendered", day_q / "refs"):
+        if stale_dir.exists():
+            shutil.rmtree(stale_dir, ignore_errors=True)
+    for stale_file in (day_q / "review_report.json", day_q / "comparison_report.json", day_q / "comparison_sheet.png"):
+        if stale_file.exists():
+            stale_file.unlink(missing_ok=True)
 
     history = load_publish_history(history_path)
     used_urls = {url.rstrip("/") for rec in history for url in rec.source_urls if url.strip()}

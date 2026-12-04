@@ -667,7 +667,7 @@ def antigravity_automate_cmd(
     flux_job: Path = typer.Option(Path("output/flux_refs_hires/flux_job.json"), help="Path to flux_job.json"),
     out_dir: Path = typer.Option(Path("output/gemini_run"), help="Directory for 3-input manifest and outputs"),
     skills_dir: Optional[Path] = typer.Option(Path(".agents/skills"), help="Workspace skills directory to load into prompts"),
-    model: str = typer.Option("pro", help="Antigravity conversation model tier (flash, pro)"),
+    model: str = typer.Option("flash", help="Antigravity conversation model tier (flash, pro)"),
     manifest_only: bool = typer.Option(False, help="Only write gemini_manifest.json without calling ConversationService"),
 ) -> None:
     """Automate Antigravity 3-input carousel generation via ConversationService or `agy` CLI."""

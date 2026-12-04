@@ -997,6 +997,7 @@ def run_watchtower_once(
             resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
             # Remove only failed slides so generate_gemini_carousel + _export_pdf rebuilds cleanly
             from carousel_engine.generators.gemini_antigravity import (
+                DEFAULT_IMAGE_SKILLS_DIR,
                 _export_pdf,
                 build_gemini_3input_prompt,
                 load_image_generation_skills,
@@ -1005,7 +1006,8 @@ def run_watchtower_once(
             from PIL import Image as PILImage
             import io
 
-            skills_text = load_image_generation_skills(resolved_skills) if resolved_skills else ""
+            effective_skills_dir = resolved_skills or (DEFAULT_IMAGE_SKILLS_DIR if DEFAULT_IMAGE_SKILLS_DIR.exists() else None)
+            skills_text = load_image_generation_skills(effective_skills_dir) if effective_skills_dir else ""
             l_bytes = job.layout_ref_path.read_bytes()
             p_bytes = job.palette_ref_path.read_bytes()
             for slide in job.slides[:expected]:

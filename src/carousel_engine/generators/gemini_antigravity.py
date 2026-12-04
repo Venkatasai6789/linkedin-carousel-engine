@@ -118,31 +118,56 @@ class GeminiApiCliImageBackend:
             raise GeminiImageError("`gemini-api image` completed without writing an output image.")
 
 
-def load_image_generation_skills(skills_root: Path) -> str:
-    """Load all workspace image-generation and prompt-engineering SKILL markdown directives."""
+IMAGE_SKILL_PRIORITY = (
+    "gemini-antigravity-carousel",
+    "flux-carousel-prompt-engineer",
+    "pinterest-inspiration-research",
+    "flux-kaggle-carousel-pipeline",
+    "carousel-writer",
+    "linkedin-autopost-pipeline",
+    "linkedin-humanized-minimal",
+)
+
+
+def _strip_frontmatter(raw: str) -> str:
+    text = raw.strip()
+    if text.startswith("---"):
+        parts = text.split("---", 2)
+        if len(parts) == 3:
+            return parts[2].strip()
+    return text
+
+
+def load_image_generation_skills(skills_root: Path, skill_char_limit: int = 550) -> str:
+    """Load every workspace image/carousel generation skill concisely so no skill gets truncated away."""
     if not skills_root.exists():
         return ""
-    preferred_names = (
-        "gemini-antigravity-carousel",
-        "flux-carousel-prompt-engineer",
-        "pinterest-inspiration-research",
-    )
     sections: list[str] = []
     seen_files: set[Path] = set()
 
-    for name in preferred_names:
+    for name in IMAGE_SKILL_PRIORITY:
         skill_dir = skills_root / name
         if not skill_dir.exists():
             continue
+        skill_md = skill_dir / "SKILL.md"
+        if skill_md.exists():
+            seen_files.add(skill_md.resolve())
+            body = _strip_frontmatter(skill_md.read_text(encoding="utf-8"))[:skill_char_limit]
+            sections.append(f"### Skill: {name}/SKILL.md\n{body}")
         for md in sorted(skill_dir.rglob("*.md")):
-            seen_files.add(md.resolve())
-            sections.append(f"### Skill: {name}/{md.name}\n{md.read_text(encoding='utf-8').strip()}")
+            resolved = md.resolve()
+            if resolved in seen_files:
+                continue
+            seen_files.add(resolved)
+            body = _strip_frontmatter(md.read_text(encoding="utf-8"))[:260]
+            sections.append(f"### Skill: {name}/{md.name}\n{body}")
 
     for md in sorted(skills_root.rglob("SKILL.md")):
         resolved = md.resolve()
         if resolved not in seen_files:
             seen_files.add(resolved)
-            sections.append(f"### Skill: {md.parent.name}\n{md.read_text(encoding='utf-8').strip()}")
+            body = _strip_frontmatter(md.read_text(encoding="utf-8"))[:300]
+            sections.append(f"### Skill: {md.parent.name}\n{body}")
 
     return "\n\n".join(sections)
 
@@ -157,7 +182,7 @@ def build_gemini_3input_prompt(
     pal = job.palette
     ui_list = ", ".join(da.ui_elements)
     zones = json.dumps(da.spatial_zones)
-    skill_block = f"\nLOADED IMAGE SKILLS:\n{skills_context[:1800]}\n" if skills_context else ""
+    skill_block = f"\nLOADED IMAGE SKILLS:\n{skills_context[:7000]}\n" if skills_context else ""
     slide_tools = slide.tool_mentions or (job.tool_mentions[:2] if slide.index == 1 else [])
     tool_lines = ""
     if slide_tools:
@@ -352,7 +377,7 @@ class AntigravityConversationClient:
         self,
         job: FluxCarouselJob,
         manifest_path: Path,
-        model: str = "pro",
+        model: str = "flash",
     ) -> dict[str, Any]:
         """Submit an automated Antigravity conversation task referencing the 3-input manifest."""
         prompt_text = (

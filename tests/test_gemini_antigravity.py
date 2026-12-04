@@ -190,7 +190,16 @@ def test_antigravity_ide_backend_creates_conversation_polls_and_loads_skills(tmp
     # Even without explicit skills_dir, export automatically loads `.agents/skills`!
     manifest_path = export_gemini_antigravity_manifest(job, out_dir=tmp_path / "m")
     manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assert "LOADED IMAGE SKILLS" in manifest_data["slides"][0]["prompt"]
+    prompt0 = manifest_data["slides"][0]["prompt"]
+    assert "LOADED IMAGE SKILLS" in prompt0
+    for expected_skill in (
+        "gemini-antigravity-carousel",
+        "flux-carousel-prompt-engineer",
+        "pinterest-inspiration-research",
+        "flux-kaggle-carousel-pipeline",
+        "carousel-writer",
+    ):
+        assert expected_skill in prompt0
     assert "P Venkata Sai" in job.slides[0].kontext_prompt
 
     out_png_buf = io.BytesIO()

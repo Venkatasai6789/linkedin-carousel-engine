@@ -322,14 +322,24 @@ def _offline_copy(planned: DailyPlannedSlot) -> dict:
     else:
         raw_hook = (planned.curriculum_topic or {}).get("hook") or f"Most teams hit scaling limits earlier on {planned.topic}."
         hook = _clamp_hook(str(raw_hook), fallback=planned.topic, limit=138)
-        lead = f"{planned.topic} decides whether peak load stays boring or wakes up on-call."
-        checklist = (
-            "Three quick checks before shipping:\n"
-            "- Measure real p95 tail latency.\n"
-            "- Bound retries, pools, and timeouts explicitly.\n"
-            "- Keep logs clean enough to debug in two minutes."
-        )
-        question = f"Which edge case in {planned.topic} bit your team recently?"
+        if planned.domain == TrendDomain.UI_UX:
+            lead = f"{planned.topic} shapes how fast users understand and trust a product interface."
+            checklist = (
+                "Three quick checks before shipping UI:\n"
+                "- Keep semantic contrast and focus rings intact.\n"
+                "- Own component primitives instead of fighting overrides.\n"
+                "- Test responsive spacing and keyboard navigation early."
+            )
+            question = "Which UI component or tool elevated your workflow most recently?"
+        else:
+            lead = f"{planned.topic} decides whether peak load stays boring or wakes up on-call."
+            checklist = (
+                "Three quick checks before shipping:\n"
+                "- Measure real p95 tail latency.\n"
+                "- Bound retries, pools, and timeouts explicitly.\n"
+                "- Keep logs clean enough to debug in two minutes."
+            )
+            question = f"Which edge case in {planned.topic} bit your team recently?"
         body = f"{hook}\n\n{lead}\n\n{checklist}\n\n{question}"
         ref = ", ".join(planned.source_urls)
         comment = f"Reference documentation: {ref}" if ref else "Save this breakdown for your next architecture review."

@@ -334,6 +334,7 @@ def extract_tool_mentions(
     limit: int = 4,
 ) -> list[ToolMention]:
     """Identify real developer/UI-UX/AI tools with crisp logo cues and bare domains."""
+    catalog_by_name = {entry["name"].lower(): entry for entry in KNOWN_TOOLS_CATALOG}
     mentions: list[ToolMention] = []
     seen_names: set[str] = set()
 
@@ -345,16 +346,22 @@ def extract_tool_mentions(
         if key in seen_names:
             continue
         seen_names.add(key)
-        t_url = str(item.get("url") or "").strip()
-        domain = str(item.get("domain") or "").strip() or bare_domain_from_url(t_url)
+        cat_match = catalog_by_name.get(key)
+        t_url = str(item.get("url") or (cat_match["url"] if cat_match else "")).strip()
+        domain = str(item.get("domain") or (cat_match["domain"] if cat_match else "")).strip() or bare_domain_from_url(t_url)
+        logo_cue = (
+            str(item.get("logo_cue") or "").strip()
+            or (cat_match["logo_cue"] if cat_match else "")
+            or f"clean minimal vector icon badge for {name}"
+        )
         mentions.append(
             ToolMention(
                 name=name,
-                tagline=str(item.get("tagline") or "").strip(),
+                tagline=str(item.get("tagline") or (cat_match["tagline"] if cat_match else "")).strip(),
                 domain=domain,
                 url=t_url,
-                category=str(item.get("category") or "Developer Tool").strip(),
-                logo_cue=str(item.get("logo_cue") or "").strip() or f"clean minimal vector icon badge for {name}",
+                category=str(item.get("category") or (cat_match["category"] if cat_match else "Developer Tool")).strip(),
+                logo_cue=logo_cue,
             )
         )
 

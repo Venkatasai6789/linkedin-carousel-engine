@@ -8,6 +8,21 @@
     "source_urls": [
       "https://github.com/wrong-nebula/forma"
     ],
+    "layout_ref_id": "",
+    "palette_ref_id": "",
     "published_at_utc": "2026-12-03T21:18:28Z"
+  },
+  {
+    "date_ist": "2026-12-04",
+    "slot_kind": "rich_trend",
+    "topic": "CISA KEV CVE-2026-87887 (Acronis Acronis Backup): Acronis Acronis Backup Incorrect Authorization Vulnerability",
+    "post_urn": "urn:li:ugcPost:7534544127133302784",
+    "comment_urn": null,
+    "source_urls": [
+      "https://nvd.nist.gov/vuln/detail/CVE-2026-87887"
+    ],
+    "layout_ref_id": "63a96de6ae966d8ac98d605b68fb9bb0|search_63a96de6ae96|sha:b8b372720419feb3",
+    "palette_ref_id": "8bec89a0042946fd607c356aef159ee6|search_8bec89a00429|sha:77b245e40d58ff53",
+    "published_at_utc": "2026-12-04T09:08:25Z"
   }
 ]

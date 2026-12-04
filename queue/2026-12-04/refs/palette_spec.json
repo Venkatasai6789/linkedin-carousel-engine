@@ -1,28 +1,28 @@
 {
-  "pillar": "ai_engineering",
+  "pillar": "engineering_craft",
   "name": "Palette Ref (dark)",
   "polarity": "dark",
-  "source_pin_id": "palette_ref_fd948786a4",
+  "source_pin_id": "palette_ref_77b245e40d",
   "extracted_swatches": [
-    "#000000",
-    "#17171C",
-    "#C6FF34",
-    "#D4E1A3",
-    "#7F3AED",
-    "#3C2E64"
+    "#305B54",
+    "#153D3B",
+    "#05161D",
+    "#F8FAFC",
+    "#05151B",
+    "#0D2E2D"
   ],
-  "bg_canvas": "#000000",
-  "bg_surface": "#0D0D0F",
-  "bg_card": "#17171C",
-  "bg_glass": "rgba(23, 23, 28, 0.78)",
-  "text_primary": "#D4E1A3",
-  "text_secondary": "#8C946C",
-  "accent": "#C6FF34",
-  "accent_glow": "rgba(198, 255, 52, 0.28)",
-  "border_subtle": "#353732",
+  "bg_canvas": "#305B54",
+  "bg_surface": "#214A46",
+  "bg_card": "#153D3B",
+  "bg_glass": "rgba(21, 61, 59, 0.78)",
+  "text_primary": "#F8FAFC",
+  "text_secondary": "#D0DADA",
+  "accent": "#05161D",
+  "accent_glow": "rgba(5, 22, 29, 0.28)",
+  "border_subtle": "#395B5A",
   "code_theme": "tokyo-night",
   "mood_keywords": [
     "dark",
-    "pin:palette_ref_fd948786a4"
+    "pin:palette_ref_77b245e40d"
   ]
 }

@@ -1,62 +1,62 @@
 {
-  "layout_pin_id": "layout_ref_e14f7d2a93",
-  "palette_pin_id": "palette_ref_fd948786a4",
-  "layout_ref_path": "queue\\2026-12-04\\refs\\layout_ref_4x5.png",
-  "layout_canny_path": "queue\\2026-12-04\\refs\\layout_canny.png",
-  "palette_ref_path": "queue\\2026-12-04\\refs\\palette_ref.jpg",
+  "layout_pin_id": "layout_ref_b8b3727204",
+  "palette_pin_id": "palette_ref_77b245e40d",
+  "layout_ref_path": "queue/2026-12-04/refs/layout_ref_4x5.png",
+  "layout_canny_path": "queue/2026-12-04/refs/layout_canny.png",
+  "palette_ref_path": "queue/2026-12-04/refs/palette_ref.jpg",
   "design_analysis": {
-    "source_pin_id": "layout_ref_e14f7d2a93",
+    "source_pin_id": "layout_ref_b8b3727204",
     "is_collage": true,
     "primary_card_box": {
-      "x_min": 0.1933,
-      "y_min": 0.0625,
-      "x_max": 0.3273,
-      "y_max": 0.1697
+      "x_min": 0.01,
+      "y_min": 0.338,
+      "x_max": 0.333,
+      "y_max": 0.663
     },
-    "design_archetype": "3d_minimal_tech_carousel",
-    "typography_style": "Geometric sans-serif, bold headlines in uppercase with tight tracking, sentence case body text, clear visual hierarchy with dark blue and gray accents",
+    "design_archetype": "dark_fintech_saas_neon_lime",
+    "typography_style": "Clean geometric sans-serif, medium-weight sentence-case headlines with tight tracking, small uppercase wide-tracked eyebrow pills, and muted gray body copy, left-aligned.",
     "ui_elements": [
-      "Author avatar badge with name 'Hanzla Visuals' and title 'Designer'",
-      "Page number indicator '00/04'",
-      "Floating skill badges with icons ('Digital Marketing', 'Graphic Designer')",
-      "Swipe call-to-action text with arrow icon at the bottom"
+      "lime-bordered uppercase pill badge",
+      "tilted smartphone mockup with revenue line chart",
+      "floating frosted-glass push notification cards with brand icon",
+      "KPI metric tiles inside phone UI"
     ],
-    "surface_texture": "Subtle concentric circle ripple background pattern on soft light blue gradient surface with drop shadows on 3D elements",
-    "illustration_style": "Glossy high-end 3D metallic and glass render featuring a stylized question mark bust avatar",
+    "surface_texture": "Deep matte obsidian background with subtle olive-lime radial top-left glow and faint dark grid texture.",
+    "illustration_style": "Realistic 3D-angled dark smartphone UI mockup paired with crisp flat vector icons and glowing green chart lines.",
     "spatial_zones": {
-      "header": "Top row containing author profile info on left and page number 00/04 on right",
-      "headline": "Centered bold uppercase question 'WHO ARE YOU?' followed by subtitle 'Define your professional identity.'",
-      "visual_body": "Central 3D question mark bust render flanked by circular icon badges",
-      "footer": "Centered 'Swipe ->' navigation instruction"
+      "header": "Floating push notification banners stacked at upper left",
+      "headline": "Lime pill badge above left-aligned two-line title on middle-left",
+      "visual_body": "Angled smartphone displaying sales analytics dominating right half",
+      "footer": "Short muted-gray descriptive subcopy at lower left"
     },
-    "background_notes": "Isolated the top-right slide (00/04) from the 4-slide LinkedIn carousel presentation collage."
+    "background_notes": "Isolated the middle-left mobile app card from a 3x3 white-bordered SaaS carousel collage."
   },
   "palette": {
-    "pillar": "ai_engineering",
+    "pillar": "engineering_craft",
     "name": "Palette Ref (dark)",
     "polarity": "dark",
-    "source_pin_id": "palette_ref_fd948786a4",
+    "source_pin_id": "palette_ref_77b245e40d",
     "extracted_swatches": [
-      "#000000",
-      "#17171C",
-      "#C6FF34",
-      "#D4E1A3",
-      "#7F3AED",
-      "#3C2E64"
+      "#305B54",
+      "#153D3B",
+      "#05161D",
+      "#F8FAFC",
+      "#05151B",
+      "#0D2E2D"
     ],
-    "bg_canvas": "#000000",
-    "bg_surface": "#0D0D0F",
-    "bg_card": "#17171C",
-    "bg_glass": "rgba(23, 23, 28, 0.78)",
-    "text_primary": "#D4E1A3",
-    "text_secondary": "#8C946C",
-    "accent": "#C6FF34",
-    "accent_glow": "rgba(198, 255, 52, 0.28)",
-    "border_subtle": "#353732",
+    "bg_canvas": "#305B54",
+    "bg_surface": "#214A46",
+    "bg_card": "#153D3B",
+    "bg_glass": "rgba(21, 61, 59, 0.78)",
+    "text_primary": "#F8FAFC",
+    "text_secondary": "#D0DADA",
+    "accent": "#05161D",
+    "accent_glow": "rgba(5, 22, 29, 0.28)",
+    "border_subtle": "#395B5A",
     "code_theme": "tokyo-night",
     "mood_keywords": [
       "dark",
-      "pin:palette_ref_fd948786a4"
+      "pin:palette_ref_77b245e40d"
     ]
   }
 }

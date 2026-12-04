@@ -1,21 +1,49 @@
 {
   "date_ist": "2026-12-05",
   "slot_kind": "knowledge_carousel",
-  "topic": "PostgreSQL Connection Pooling",
-  "pillar": "backend",
-  "domain": "full_stack",
+  "topic": "Full-Stack UI Component Stack: shadcn/ui, Radix UI & Tailwind CSS",
+  "pillar": "frontend",
+  "domain": "ui_ux",
   "experimental_format": null,
-  "hook_line": "Most Postgres outages start with connection exhaustion, not disk space.",
-  "post_body": "Most Postgres outages start with connection exhaustion, not disk space.\n\nEvery incoming request spinning up a fresh TCP handshake and backend process destroys your connection pool under peak load. Default configurations treat max_connections like an open invitation until memory collapses.\n\nPlace PgBouncer or Odyssey in transaction mode between your API and the database layer. This limits active backend processes and keeps memory overhead predictable.\n\nHow do you currently handle connection limits during sudden traffic spikes?",
-  "first_comment": "Official Postgres documentation on runtime connection configuration: https://www.postgresql.org/docs/current/runtime-config-connection.html",
+  "hook_line": "Great UI velocity comes from owning your component code, not wrestling rigid black-box libraries.",
+  "post_body": "Building production apps on top of heavy component monoliths eventually forces you to fight your own design system.\n\nWhen you own the source via unstyled primitives and utility classes, customization stops feeling like a rewrite.\n\nRadix UI handles the complex accessibility and keyboard navigation states under the hood. Tailwind CSS provides the predictable constraint system. Copying the component code directly into your codebase lets you adapt patterns without installing opaque node modules.\n\nHow do you handle UI component updates when your design system lives directly inside your codebase?\n\nTools featured: shadcn/ui (ui.shadcn.com) • Radix UI (radix-ui.com) • Tailwind CSS (tailwindcss.com)",
+  "first_comment": "Check out the official documentation and component primitives here: https://ui.shadcn.com\n\nTool links:\n- Radix UI: https://www.radix-ui.com\n- Tailwind CSS: https://tailwindcss.com",
   "source_urls": [
-    "https://www.postgresql.org/docs/current/runtime-config-connection.html"
+    "https://ui.shadcn.com",
+    "https://www.radix-ui.com",
+    "https://tailwindcss.com"
+  ],
+  "tool_mentions": [
+    {
+      "name": "shadcn/ui",
+      "tagline": "Accessible copy-paste React primitives",
+      "domain": "ui.shadcn.com",
+      "url": "https://ui.shadcn.com",
+      "category": "UI Components",
+      "logo_cue": "minimal monochrome diagonal-slash square geometric shadcn/ui mark"
+    },
+    {
+      "name": "Radix UI",
+      "tagline": "Keyboard and screen-reader safe behavior",
+      "domain": "radix-ui.com",
+      "url": "https://www.radix-ui.com",
+      "category": "Primitives",
+      "logo_cue": "minimal geometric circle-and-pill Radix UI vector emblem"
+    },
+    {
+      "name": "Tailwind CSS",
+      "tagline": "CSS-first utilities and semantic theme vars",
+      "domain": "tailwindcss.com",
+      "url": "https://tailwindcss.com",
+      "category": "Design Tokens",
+      "logo_cue": "twin-wave cyan geometric Tailwind CSS vector icon mark"
+    }
   ],
   "hashtags": [
-    "#PostgreSQL",
-    "#BackendEngineering",
-    "#DatabaseDesign",
-    "#SystemArchitecture"
+    "#WebDev",
+    "#Frontend",
+    "#React",
+    "#TailwindCSS"
   ],
   "pdf_path": null,
   "image_path": null,

@@ -1,62 +1,68 @@
 {
-  "layout_pin_id": "layout_ref_f6f96fdab1",
-  "palette_pin_id": "palette_ref_b5c88898bf",
+  "layout_pin_id": "layout_ref_84d3514906",
+  "palette_pin_id": "palette_ref_3f6577826c",
   "layout_ref_path": "queue/2026-12-05/refs/layout_ref_4x5.png",
   "layout_canny_path": "queue/2026-12-05/refs/layout_canny.png",
   "palette_ref_path": "queue/2026-12-05/refs/palette_ref.jpg",
   "design_analysis": {
-    "source_pin_id": "layout_ref_f6f96fdab1",
-    "is_collage": true,
+    "source_pin_id": "layout_ref_84d3514906",
+    "is_collage": false,
     "primary_card_box": {
-      "x_min": 0.029,
-      "y_min": 0.474,
-      "x_max": 0.971,
-      "y_max": 0.738
+      "x_min": 0.0,
+      "y_min": 0.0,
+      "x_max": 1.0,
+      "y_max": 1.0
     },
-    "design_archetype": "dark_swiss_editorial_deck",
-    "typography_style": "Clean geometric sans-serif; bold white and coral-red KPI numerals, medium sentence-case headings, tight tracking, left-aligned layout.",
+    "design_archetype": "swiss_international_typographic_style",
+    "typography_style": "Condensed bold uppercase grotesque display headline; clean neo-grotesque sans-serif body text; left-aligned strict grid hierarchy with high scale contrast.",
     "ui_elements": [
-      "small circular diagonal-arrow badge",
-      "pill-shaped double-ring arrow icon",
-      "oversized percentage stat blocks",
-      "high-contrast asymmetric grid layout"
+      "Swiss flag square badge",
+      "hairline grid borders",
+      "thick horizontal rules",
+      "red vertical bar",
+      "solid red square block",
+      "5x5 dot matrix",
+      "oversized red '03' numeral",
+      "oversized black 'A' glyph",
+      "three horizontal black bars",
+      "serif monogram logo"
     ],
-    "surface_texture": "Flat matte pure-black slide background on a dark charcoal canvas.",
-    "illustration_style": "Minimalist monochrome geometric vector icons with subtle thin-line graphics.",
+    "surface_texture": "Matte off-white paper stock with light grain and flat, crisp vector ink.",
+    "illustration_style": "Flat geometric vector blocks, minimalist symbols, and Swiss modernist shapes.",
     "spatial_zones": {
-      "header": "Small 'At a Glance' eyebrow label top-left",
-      "headline": "Bold left-aligned title 'The Fundamentals of Our Growth' in upper-left",
-      "visual_body": "Right-hand vertical stack of 3 large KPI stats (20%, 48%, 56% in red) paired with icons and micro-copy",
-      "footer": "Muted grey summary paragraph anchored bottom-left"
+      "header": "Top-left Swiss cross icon; top-right tagline and vertical red bar.",
+      "headline": "Upper-right giant stacked black title with red square period.",
+      "visual_body": "Left vertical sidebar with info and monogram; central grid of red block, text cell, dot matrix, '1950s', '03', 'A', and bars.",
+      "footer": "Bottom 4-column horizontal strip with red titles, summaries, and stacked slogan."
     },
-    "background_notes": "Isolated middle slide card from vertical template preview banner, excluding promo header and adjacent slides."
+    "background_notes": "Full-bleed single poster canvas isolated without external borders."
   },
   "palette": {
-    "pillar": "backend",
-    "name": "Palette Ref (dark)",
-    "polarity": "dark",
-    "source_pin_id": "palette_ref_b5c88898bf",
+    "pillar": "frontend",
+    "name": "Palette Ref (light)",
+    "polarity": "light",
+    "source_pin_id": "palette_ref_3f6577826c",
     "extracted_swatches": [
-      "#033579",
-      "#021633",
-      "#2E72C9",
-      "#F8FAFC",
-      "#020F23",
-      "#02285D"
+      "#F1E9E6",
+      "#E8D9D2",
+      "#5A5452",
+      "#EDE2DD",
+      "#E4D1CA",
+      "#F5EDE6"
     ],
-    "bg_canvas": "#033579",
-    "bg_surface": "#022452",
-    "bg_card": "#021633",
-    "bg_glass": "rgba(2, 22, 51, 0.78)",
-    "text_primary": "#F8FAFC",
-    "text_secondary": "#A5B7CF",
-    "accent": "#2E72C9",
-    "accent_glow": "rgba(46, 114, 201, 0.28)",
-    "border_subtle": "#293A53",
-    "code_theme": "tokyo-night",
+    "bg_canvas": "#F1E9E6",
+    "bg_surface": "#ECE0DB",
+    "bg_card": "#E8D9D2",
+    "bg_glass": "rgba(232, 217, 210, 0.78)",
+    "text_primary": "#5A5452",
+    "text_secondary": "#787270",
+    "accent": "#5A5452",
+    "accent_glow": "rgba(90, 84, 82, 0.28)",
+    "border_subtle": "#D1C4BE",
+    "code_theme": "github-light",
     "mood_keywords": [
-      "dark",
-      "pin:palette_ref_b5c88898bf"
+      "light",
+      "pin:palette_ref_3f6577826c"
     ]
   }
 }

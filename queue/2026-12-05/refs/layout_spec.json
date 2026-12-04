@@ -1,27 +1,33 @@
 {
-  "source_pin_id": "layout_ref_f6f96fdab1",
-  "is_collage": true,
+  "source_pin_id": "layout_ref_84d3514906",
+  "is_collage": false,
   "primary_card_box": {
-    "x_min": 0.029,
-    "y_min": 0.474,
-    "x_max": 0.971,
-    "y_max": 0.738
+    "x_min": 0.0,
+    "y_min": 0.0,
+    "x_max": 1.0,
+    "y_max": 1.0
   },
-  "design_archetype": "dark_swiss_editorial_deck",
-  "typography_style": "Clean geometric sans-serif; bold white and coral-red KPI numerals, medium sentence-case headings, tight tracking, left-aligned layout.",
+  "design_archetype": "swiss_international_typographic_style",
+  "typography_style": "Condensed bold uppercase grotesque display headline; clean neo-grotesque sans-serif body text; left-aligned strict grid hierarchy with high scale contrast.",
   "ui_elements": [
-    "small circular diagonal-arrow badge",
-    "pill-shaped double-ring arrow icon",
-    "oversized percentage stat blocks",
-    "high-contrast asymmetric grid layout"
+    "Swiss flag square badge",
+    "hairline grid borders",
+    "thick horizontal rules",
+    "red vertical bar",
+    "solid red square block",
+    "5x5 dot matrix",
+    "oversized red '03' numeral",
+    "oversized black 'A' glyph",
+    "three horizontal black bars",
+    "serif monogram logo"
   ],
-  "surface_texture": "Flat matte pure-black slide background on a dark charcoal canvas.",
-  "illustration_style": "Minimalist monochrome geometric vector icons with subtle thin-line graphics.",
+  "surface_texture": "Matte off-white paper stock with light grain and flat, crisp vector ink.",
+  "illustration_style": "Flat geometric vector blocks, minimalist symbols, and Swiss modernist shapes.",
   "spatial_zones": {
-    "header": "Small 'At a Glance' eyebrow label top-left",
-    "headline": "Bold left-aligned title 'The Fundamentals of Our Growth' in upper-left",
-    "visual_body": "Right-hand vertical stack of 3 large KPI stats (20%, 48%, 56% in red) paired with icons and micro-copy",
-    "footer": "Muted grey summary paragraph anchored bottom-left"
+    "header": "Top-left Swiss cross icon; top-right tagline and vertical red bar.",
+    "headline": "Upper-right giant stacked black title with red square period.",
+    "visual_body": "Left vertical sidebar with info and monogram; central grid of red block, text cell, dot matrix, '1950s', '03', 'A', and bars.",
+    "footer": "Bottom 4-column horizontal strip with red titles, summaries, and stacked slogan."
   },
-  "background_notes": "Isolated middle slide card from vertical template preview banner, excluding promo header and adjacent slides."
+  "background_notes": "Full-bleed single poster canvas isolated without external borders."
 }

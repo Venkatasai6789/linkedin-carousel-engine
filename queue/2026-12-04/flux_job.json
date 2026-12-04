@@ -1,7 +1,7 @@
 {
-  "topic": "ORGWorld: Benchmarking AI Agents as Collaborative Coworkers in Realistic Company Environments",
+  "topic": "TagOut: Safely Restricting Agent Tools Without Over-Refusal or False Promises",
   "pillar": "ai_engineering",
-  "caption": "AI agents are the future of work! How do they stack up against human teams? \n\n• Benchmarking AI agents in realistic company environments.\n• Understanding their collaborative potential.\n• Exploring the future of AI in the workplace.\n\nAre AI agents ready to be your next coworker?",
+  "caption": "Agentic workflows break when tools fail safely. Discover how TagOut keeps autonomous agents under control without false refusals. Save this breakdown and follow P Venkata Sai for daily engineering notes.",
   "layout_ref_path": "queue/2026-12-04/layout_ref.png",
   "layout_canny_path": "queue/2026-12-04/refs/layout_canny.png",
   "palette_ref_path": "queue/2026-12-04/refs/palette_ref.jpg",
@@ -14,22 +14,22 @@
       "x_max": 1.0,
       "y_max": 1.0
     },
-    "design_archetype": "dark_tech_editorial",
-    "typography_style": "Sans-serif header (Full-Stack Engineering Systems) in light weight with wide tracking. Main headline 'Why Default Postgres Pools Stall' in heavy white bold sans-serif with tight line height, left-aligned. Emphasis word 'At Scale' in vibrant green color.",
+    "design_archetype": "dark_neon_3d_editorial",
+    "typography_style": "Left-aligned geometric sans-serif, tight tracking, mixed light and bold weights, title case with bright green highlight.",
     "ui_elements": [
-      "Publisher branding top left",
-      "Main multi-line title",
-      "Author name at bottom left"
+      "two-line header label",
+      "four-line stacked headline",
+      "bottom-left author signature"
     ],
-    "surface_texture": "Deep black matte background with diffuse radial green neon aura and fluid light streaks",
-    "illustration_style": "3D render of a technical cooling/manifold pipe system with glowing green liquid and translucent dark panels",
+    "surface_texture": "Deep matte black backdrop with soft, blurred emerald-green radial aurora waves.",
+    "illustration_style": "Isometric 3D render of frosted glass cylinders, smoked acrylic plates, matte black fittings, and glowing green inner pipes.",
     "spatial_zones": {
-      "header": "Publisher branding at top left ('Full-Stack Engineering Systems')",
-      "headline": "Center-left bold typography ('Why Default Postgres Pools Stall At Scale')",
-      "visual_body": "Bottom right 3D technical manifold graphic",
-      "footer": "Author name 'P Venkata Sai' at bottom left"
+      "header": "Top-left stacked brand title",
+      "headline": "Upper-mid left multi-weight display text",
+      "visual_body": "Bottom-right 3D glass and metal manifold",
+      "footer": "Bottom-left bold author name"
     },
-    "background_notes": "Isolated the full single slide cover image design"
+    "background_notes": "Full-bleed single slide with no surrounding collage or UI chrome."
   },
   "palette": {
     "pillar": "ai_engineering",
@@ -64,24 +64,24 @@
     {
       "index": 1,
       "kind": "cover",
-      "quoted_headline": "ORGWorld: AI Agents",
-      "quoted_body": "Benchmarking AI Agents as Collaborative Coworkers",
-      "tech_visual_prop": "A minimalist, abstract 3D render of interconnected nodes representing an AI network, glowing with vibrant lime chartreuse accents against a deep emerald green and near-black background.",
+      "quoted_headline": "Safely Restricting Agent Tools",
+      "quoted_body": "Preventing over-refusal without false promises.",
+      "tech_visual_prop": "An isometric 3D render of a frosted glass manifold with glowing green fluid paths, smoked acrylic shielding, and matte black precision mechanical locks.",
       "tool_mentions": [],
-      "kontext_prompt": "Create a 2-slide minimalist LinkedIn deck. Slide 1: Cover slide. Preserve Image 1's exact spatial geometry, typography (sans-serif header 'Full-Stack Engineering Systems' light weight, wide tracking; main headline 'ORGWorld: AI Agents' heavy bold sans-serif, tight line height, left-aligned; emphasis 'Benchmarking AI Agents as Collaborative Coworkers' in vibrant lime chartreuse), card hierarchy, font personality, margins, and editorial aesthetic. Use a deep emerald green and near-black background with subtle, fluid light streaks. Feature a minimalist, abstract 3D render of interconnected nodes representing an AI network as the focal illustration. Apply Image 2's color palette: near-black obsidian/deep dark emerald green background, soft pastel emerald green for primary text, and vibrant lime chartreuse for accent highlights and the emphasis text. Render 'P Venkata Sai' in the bottom-left footer.",
-      "dual_adapter_prompt": "Faithfully replicate Image 1's layout, typography scale, and spacing. Render the main headline 'ORGWorld: AI Agents' in white, heavy bold sans-serif, left-aligned, with tight line height. Render the sub-headline 'Benchmarking AI Agents as Collaborative Coworkers' in vibrant lime chartreuse, using the exact text. Feature a minimalist, abstract 3D render of interconnected nodes representing an AI network. Strictly adhere to Image 2's color harmony: deep emerald green and near-black canvas, soft pastel emerald green text, and vibrant lime chartreuse accents. Ensure the bottom-left footer displays 'P Venkata Sai'.",
-      "negative_prompt": "photorealistic, photography, text on screen, busy background, complex illustration, company logos, tool badges, human figures, realistic office environment, detailed machinery"
+      "kontext_prompt": "A minimalist LinkedIn slide in dark neon 3D editorial style. Preserve the exact composition, left-aligned typography scale, spacing, and two-line header label from Image 1. Title reads 'Full-Stack Engineering Systems' at top left. Main headline reads 'Safely Restricting Agent Tools' and 'Without Over-Refusal' in stark white and vibrant lime chartreuse, matching Image 1's weight and layout. Bottom left displays 'P Venkata Sai'. In the bottom-right space, feature an isometric 3D render of a frosted glass manifold with glowing emerald green fluid channels, smoked acrylic plates, and matte black precision locks. Apply Image 2's color palette: a deep near-black obsidian background, vibrant lime chartreuse highlights, and soft pastel emerald green text ink. Crisp vector rendering, studio lighting, zero hex codes.",
+      "dual_adapter_prompt": "Editorial dark neon slide layout matching Image 1 geometry. Deep near-black obsidian background with soft blurred emerald radial waves from Image 2. Left-aligned typography: top-left header label, stacked white and lime chartreuse headline 'Safely Restricting Agent Tools Without Over-Refusal', bottom-left author text 'P Venkata Sai'. Bottom-right 3D isometric illustration of a frosted glass manifold with glowing neon green internal pipes, smoked acrylic barriers, and matte black industrial fittings. High contrast, studio lighting, flawless typography.",
+      "negative_prompt": "blurry text, low resolution, messy layout, extra watermarks, ugly fonts, distorted shapes, raw hex codes, random letters"
     },
     {
       "index": 2,
       "kind": "cta",
-      "quoted_headline": "Follow for AI",
-      "quoted_body": "P Venkata Sai - Save & Follow",
-      "tech_visual_prop": "A clean, abstract visual representing a branching pathway or network growth, rendered in soft pastel emerald green and vibrant lime chartreuse, against the dark tech background.",
+      "quoted_headline": "Master Agentic Safety",
+      "quoted_body": "Save this breakdown and follow P Venkata Sai.",
+      "tech_visual_prop": "An isometric 3D mechanical security valve made of frosted translucent glass with an internal glowing green safety core and interlocking matte black brackets.",
       "tool_mentions": [],
-      "kontext_prompt": "Slide 2: CTA slide. Preserve Image 1's exact spatial geometry, typography (header 'Full-Stack Engineering Systems' light weight, wide tracking; main headline 'Follow for AI' in white, heavy bold sans-serif, tight line height, left-aligned; sub-headline 'P Venkata Sai - Save & Follow' in vibrant lime chartreuse), card hierarchy, font personality, margins, and editorial aesthetic. Use a deep emerald green and near-black background with subtle, fluid light streaks. Feature a clean, abstract visual representing a branching pathway or network growth as the focal illustration. Apply Image 2's color palette: near-black obsidian/deep dark emerald green background, soft pastel emerald green for primary text, and vibrant lime chartreuse for accent highlights and the sub-headline. Render 'P Venkata Sai' in the bottom-left footer.",
-      "dual_adapter_prompt": "Faithfully replicate Image 1's layout, typography scale, and spacing. Render the main headline 'Follow for AI' in white, heavy bold sans-serif, left-aligned, with tight line height. Render the sub-headline 'P Venkata Sai - Save & Follow' in vibrant lime chartreuse, using the exact text. Feature a clean, abstract visual representing a branching pathway or network growth. Strictly adhere to Image 2's color harmony: deep emerald green and near-black canvas, soft pastel emerald green text, and vibrant lime chartreuse accents. Ensure the bottom-left footer displays 'P Venkata Sai'.",
-      "negative_prompt": "photorealistic, photography, text on screen, busy background, complex illustration, company logos, tool badges, human figures, realistic office environment, detailed machinery, graphs, charts"
+      "kontext_prompt": "A minimalist LinkedIn slide continuing the dark neon 3D editorial style of Image 1. Preserve exact composition, typography scale, and header positioning. Top-left features 'Full-Stack Engineering Systems'. Headline reads 'Master Agentic Safety' in bold white and lime chartreuse. Bottom-left displays author footer 'P Venkata Sai'. In the bottom-right focal area, render an isometric 3D security valve made of frosted translucent glass, an internal glowing green safety core, and interlocking matte black brackets. Strictly apply Image 2's color harmony: deep near-black obsidian background, vibrant lime chartreuse highlights, soft pastel emerald green accents. Clean vector edges, zero hex codes.",
+      "dual_adapter_prompt": "Editorial dark neon slide layout matching Image 1 geometry and Image 2 color palette. Deep obsidian background with soft emerald aurora waves. Left-aligned typography with top-left header, bold white and lime headline 'Master Agentic Safety', bottom-left footer 'P Venkata Sai'. Bottom-right 3D isometric illustration of a frosted glass safety valve with glowing green internal energy and matte black mechanical brackets. Professional engineering presentation aesthetic.",
+      "negative_prompt": "blurry text, low resolution, cluttered elements, distorted perspective, extra watermarks, ugly fonts, raw hex codes"
     }
   ]
 }

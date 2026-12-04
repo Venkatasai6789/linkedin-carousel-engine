@@ -7,20 +7,20 @@
     "x_max": 1.0,
     "y_max": 1.0
   },
-  "design_archetype": "dark_tech_editorial",
-  "typography_style": "Sans-serif header (Full-Stack Engineering Systems) in light weight with wide tracking. Main headline 'Why Default Postgres Pools Stall' in heavy white bold sans-serif with tight line height, left-aligned. Emphasis word 'At Scale' in vibrant green color.",
+  "design_archetype": "dark_neon_3d_editorial",
+  "typography_style": "Left-aligned geometric sans-serif, tight tracking, mixed light and bold weights, title case with bright green highlight.",
   "ui_elements": [
-    "Publisher branding top left",
-    "Main multi-line title",
-    "Author name at bottom left"
+    "two-line header label",
+    "four-line stacked headline",
+    "bottom-left author signature"
   ],
-  "surface_texture": "Deep black matte background with diffuse radial green neon aura and fluid light streaks",
-  "illustration_style": "3D render of a technical cooling/manifold pipe system with glowing green liquid and translucent dark panels",
+  "surface_texture": "Deep matte black backdrop with soft, blurred emerald-green radial aurora waves.",
+  "illustration_style": "Isometric 3D render of frosted glass cylinders, smoked acrylic plates, matte black fittings, and glowing green inner pipes.",
   "spatial_zones": {
-    "header": "Publisher branding at top left ('Full-Stack Engineering Systems')",
-    "headline": "Center-left bold typography ('Why Default Postgres Pools Stall At Scale')",
-    "visual_body": "Bottom right 3D technical manifold graphic",
-    "footer": "Author name 'P Venkata Sai' at bottom left"
+    "header": "Top-left stacked brand title",
+    "headline": "Upper-mid left multi-weight display text",
+    "visual_body": "Bottom-right 3D glass and metal manifold",
+    "footer": "Bottom-left bold author name"
   },
-  "background_notes": "Isolated the full single slide cover image design"
+  "background_notes": "Full-bleed single slide with no surrounding collage or UI chrome."
 }

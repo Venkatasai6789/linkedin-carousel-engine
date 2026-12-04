@@ -1,3 +1,4 @@
+# Cloud fallback & manual publish job at 09:00 AM IST (skips cleanly if Watchtower already posted).
 name: Daily LinkedIn Auto-Post (09:00 AM IST)
 
 on:

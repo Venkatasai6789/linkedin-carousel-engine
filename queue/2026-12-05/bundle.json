@@ -8,8 +8,8 @@
   "manifest_path": "queue/2026-12-05/gemini_manifest.json",
   "layout_ref_path": "queue/2026-12-05/layout_ref.png",
   "palette_ref_path": "queue/2026-12-05/palette_ref.jpg",
-  "layout_ref_id": "05edf8407e1d2c99e3886bba38f5711b|search_05edf8407e1d|sha:84d3514906be4510",
-  "palette_ref_id": "67e5a8ca0c6a86b206332b6b22278346|search_67e5a8ca0c6a|sha:3f6577826c812ae8",
+  "layout_ref_id": "layout_ref|sha:15336cb39a08a4a2",
+  "palette_ref_id": "palette_ref|sha:2e521c863cc63e1d",
   "expected_slides": 5,
   "post_urn": null,
   "comment_urn": null

@@ -1,28 +1,28 @@
 {
   "pillar": "frontend",
-  "name": "Palette Ref (light)",
-  "polarity": "light",
-  "source_pin_id": "palette_ref_3f6577826c",
+  "name": "Palette Ref (dark)",
+  "polarity": "dark",
+  "source_pin_id": "palette_ref_2e521c863c",
   "extracted_swatches": [
-    "#F1E9E6",
-    "#E8D9D2",
-    "#5A5452",
-    "#EDE2DD",
-    "#E4D1CA",
-    "#F5EDE6"
+    "#030303",
+    "#031802",
+    "#5FBA0E",
+    "#F0F6EE",
+    "#010300",
+    "#7AA65D"
   ],
-  "bg_canvas": "#F1E9E6",
-  "bg_surface": "#ECE0DB",
-  "bg_card": "#E8D9D2",
-  "bg_glass": "rgba(232, 217, 210, 0.78)",
-  "text_primary": "#5A5452",
-  "text_secondary": "#787270",
-  "accent": "#5A5452",
-  "accent_glow": "rgba(90, 84, 82, 0.28)",
-  "border_subtle": "#D1C4BE",
-  "code_theme": "github-light",
+  "bg_canvas": "#030303",
+  "bg_surface": "#030F02",
+  "bg_card": "#031802",
+  "bg_glass": "rgba(3, 24, 2, 0.78)",
+  "text_primary": "#F0F6EE",
+  "text_secondary": "#9FA39E",
+  "accent": "#5FBA0E",
+  "accent_glow": "rgba(95, 186, 14, 0.28)",
+  "border_subtle": "#293C28",
+  "code_theme": "tokyo-night",
   "mood_keywords": [
-    "light",
-    "pin:palette_ref_3f6577826c"
+    "dark",
+    "pin:palette_ref_2e521c863c"
   ]
 }

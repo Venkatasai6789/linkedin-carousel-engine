@@ -1,12 +1,12 @@
 {
   "topic": "Full-Stack UI Component Stack: shadcn/ui, Radix UI & Tailwind CSS",
   "pillar": "frontend",
-  "caption": "Master modern UI architecture with shadcn, Radix, and Tailwind.\n\n• Accessible headless primitives\n• Copy-paste modular code\n• Zero runtime styling bloat\n\nHow do you structure your component library?",
+  "caption": "Mastering the Full-Stack UI Component Stack: shadcn/ui, Radix UI & Tailwind CSS.\n- Learn how these tools build modern, accessible interfaces.\n- Streamline your frontend development process.\n- Unlock efficient UI component management.\nReady to elevate your UI game?",
   "layout_ref_path": "queue/2026-12-05/layout_ref.png",
   "layout_canny_path": "queue/2026-12-05/refs/layout_canny.png",
   "palette_ref_path": "queue/2026-12-05/refs/palette_ref.jpg",
   "design_analysis": {
-    "source_pin_id": "layout_ref_84d3514906",
+    "source_pin_id": "layout_ref_15336cb39a",
     "is_collage": false,
     "primary_card_box": {
       "x_min": 0.0,
@@ -14,56 +14,48 @@
       "x_max": 1.0,
       "y_max": 1.0
     },
-    "design_archetype": "swiss_international_typographic_style",
-    "typography_style": "Condensed bold uppercase grotesque display headline; clean neo-grotesque sans-serif body text; left-aligned strict grid hierarchy with high scale contrast.",
+    "design_archetype": "dark_3d_tech_editorial",
+    "typography_style": "Left-aligned geometric sans-serif in title case; light-weight white top line, extra-bold white middle lines, and bold lime-green bottom highlight with tight leading.",
     "ui_elements": [
-      "Swiss flag square badge",
-      "hairline grid borders",
-      "thick horizontal rules",
-      "red vertical bar",
-      "solid red square block",
-      "5x5 dot matrix",
-      "oversized red '03' numeral",
-      "oversized black 'A' glyph",
-      "three horizontal black bars",
-      "serif monogram logo"
+      "top-left stacked brand title",
+      "bottom-left author signature"
     ],
-    "surface_texture": "Matte off-white paper stock with light grain and flat, crisp vector ink.",
-    "illustration_style": "Flat geometric vector blocks, minimalist symbols, and Swiss modernist shapes.",
+    "surface_texture": "Deep matte black backdrop with soft, flowing emerald-green radial aura waves.",
+    "illustration_style": "Isometric 3D render of a glossy black and frosted-glass mechanical pipe manifold illuminated by internal green light tubes.",
     "spatial_zones": {
-      "header": "Top-left Swiss cross icon; top-right tagline and vertical red bar.",
-      "headline": "Upper-right giant stacked black title with red square period.",
-      "visual_body": "Left vertical sidebar with info and monogram; central grid of red block, text cell, dot matrix, '1950s', '03', 'A', and bars.",
-      "footer": "Bottom 4-column horizontal strip with red titles, summaries, and stacked slogan."
+      "header": "Top-left two-line brand label mixing bold and thin weights.",
+      "headline": "Upper-middle left-aligned four-line display title.",
+      "visual_body": "Bottom-right 3D mechanical hardware render cropping at the edge.",
+      "footer": "Bottom-left bold white author name."
     },
-    "background_notes": "Full-bleed single poster canvas isolated without external borders."
+    "background_notes": "Full single card frame with no collage borders or UI overlays."
   },
   "palette": {
     "pillar": "frontend",
-    "name": "Palette Ref (light)",
-    "polarity": "light",
-    "source_pin_id": "palette_ref_3f6577826c",
+    "name": "Palette Ref (dark)",
+    "polarity": "dark",
+    "source_pin_id": "palette_ref_2e521c863c",
     "extracted_swatches": [
-      "#F1E9E6",
-      "#E8D9D2",
-      "#5A5452",
-      "#EDE2DD",
-      "#E4D1CA",
-      "#F5EDE6"
+      "#030303",
+      "#031802",
+      "#5FBA0E",
+      "#F0F6EE",
+      "#010300",
+      "#7AA65D"
     ],
-    "bg_canvas": "#F1E9E6",
-    "bg_surface": "#ECE0DB",
-    "bg_card": "#E8D9D2",
-    "bg_glass": "rgba(232, 217, 210, 0.78)",
-    "text_primary": "#5A5452",
-    "text_secondary": "#787270",
-    "accent": "#5A5452",
-    "accent_glow": "rgba(90, 84, 82, 0.28)",
-    "border_subtle": "#D1C4BE",
-    "code_theme": "github-light",
+    "bg_canvas": "#030303",
+    "bg_surface": "#030F02",
+    "bg_card": "#031802",
+    "bg_glass": "rgba(3, 24, 2, 0.78)",
+    "text_primary": "#F0F6EE",
+    "text_secondary": "#9FA39E",
+    "accent": "#5FBA0E",
+    "accent_glow": "rgba(95, 186, 14, 0.28)",
+    "border_subtle": "#293C28",
+    "code_theme": "tokyo-night",
     "mood_keywords": [
-      "light",
-      "pin:palette_ref_3f6577826c"
+      "dark",
+      "pin:palette_ref_2e521c863c"
     ]
   },
   "tool_mentions": [
@@ -96,20 +88,20 @@
     {
       "index": 1,
       "kind": "cover",
-      "quoted_headline": "UI STACK",
-      "quoted_body": "MODERN FRONTEND ARCHITECTURE",
-      "tech_visual_prop": "Swiss modernist style grid layout with a red accent square, bold uppercase grotesque typography, and crisp architectural lines.",
+      "quoted_headline": "Full-Stack UI Components",
+      "quoted_body": "shadcn/ui, Radix UI & Tailwind CSS",
+      "tech_visual_prop": "Minimalist geometric sans-serif typography, deep matte black backdrop with flowing emerald green aura waves, and a 3D render of mechanical hardware.",
       "tool_mentions": [],
-      "kontext_prompt": "Swiss International Typographic Style slide deck cover, layout strictly mirroring Image 1's geometry, hairline grid borders, red vertical bar, and bold uppercase grotesque headline 'UI STACK'. Color palette strictly derived from Image 2: soft pastel warm amber orange background, slate gray ink for text and borders, soft amber card surfaces. Matte paper stock texture with flat vector ink.",
-      "dual_adapter_prompt": "Minimalist Swiss poster cover layout with exact structural proportions of Image 1, featuring bold typography 'UI STACK' and subheading 'MODERN FRONTEND ARCHITECTURE'. Soft amber orange pastel background with slate gray typography and geometric accents matching Image 2.",
-      "negative_prompt": "blurry text, hex codes, multiple columns of random garbage, messy grids, 3d render, glossy finish, photographic gradients"
+      "kontext_prompt": "Faithfully preserve the exact spatial geometry, typography scale, font weight/personality, margins, and editorial aesthetic of Image 1. Apply the dark color palette, surface contrast, and lighting from Image 2: near-black obsidian background with vibrant lime chartreuse highlights and soft pastel emerald green text. Design a cover slide with the headline 'Full-Stack UI Components' and the sub-headline 'shadcn/ui, Radix UI & Tailwind CSS'. Include a minimalist 3D mechanical pipe manifold illustration in the bottom-right.",
+      "dual_adapter_prompt": "Cover slide for 'Full-Stack UI Components: shadcn/ui, Radix UI & Tailwind CSS'. Layout and typography exact match to Image 1. Color palette: deep dark emerald green background, vibrant lime chartreuse accents, soft pastel emerald green text. Featured graphic: 3D mechanical pipe manifold. Headline: 'Full-Stack UI Components'. Sub-headline: 'shadcn/ui, Radix UI & Tailwind CSS'.",
+      "negative_prompt": "text, words, writing, letters, font, typography, errors, misspellings, low quality, blurry, noisy, watermark, signature, username, timestamp, date, low contrast, oversaturated, neon, bright white, simple flat design, 2D illustration, UI screenshots, code snippets"
     },
     {
       "index": 2,
       "kind": "body",
-      "quoted_headline": "SHADCN UI",
-      "quoted_body": "Accessible copy-paste React primitives.",
-      "tech_visual_prop": "Minimalist monochrome diagonal-slash square geometric logo mark beside tool name and structured typography.",
+      "quoted_headline": "shadcn/ui",
+      "quoted_body": "Accessible copy-paste React primitives",
+      "tech_visual_prop": "Minimalist card layout with a clean vector logo and text.",
       "tool_mentions": [
         {
           "name": "shadcn/ui",
@@ -117,19 +109,19 @@
           "domain": "ui.shadcn.com",
           "url": "",
           "category": "",
-          "logo_cue": "minimal monochrome diagonal-slash square geometric mark"
+          "logo_cue": "minimal monochrome diagonal-slash square geometric shadcn/ui mark"
         }
       ],
-      "kontext_prompt": "Swiss modernist slide with strict grid layout mirroring Image 2 color mood. Soft pastel warm amber orange background, slate gray ink. Left side features oversized red numeral '01' and bold headline 'SHADCN UI'. Right side features the minimal diagonal-slash square geometric logo mark and clean body text 'Accessible copy-paste React primitives.' Hairline grid borders and clean Swiss typography hierarchy.",
-      "dual_adapter_prompt": "Swiss design system slide with a minimalist monochrome diagonal-slash square geometric logo mark, featuring tool name 'shadcn/ui'. Soft amber orange background and slate gray text. Exact layout geometry from Image 1.",
-      "negative_prompt": "blurry text, distorted logos, hex codes, complex gradients, photographic lighting"
+      "kontext_prompt": "Faithfully preserve the exact spatial geometry, typography scale, font weight/personality, margins, and editorial aesthetic of Image 1. Apply the dark color palette, surface contrast, and lighting from Image 2: near-black obsidian background with vibrant lime chartreuse highlights and soft pastel emerald green text. Design a body slide introducing 'shadcn/ui'. Include its minimalist vector logo mark and exact name, along with its tagline. The headline should be 'shadcn/ui'.",
+      "dual_adapter_prompt": "Body slide for 'shadcn/ui'. Layout and typography exact match to Image 1. Color palette: deep dark emerald green background, vibrant lime chartreuse accents, soft pastel emerald green text. Featured graphic: Minimalist shadcn/ui logo badge. Headline: 'shadcn/ui'. Sub-headline: 'Accessible copy-paste React primitives'.",
+      "negative_prompt": "text, words, writing, letters, font, typography, errors, misspellings, low quality, blurry, noisy, watermark, signature, username, timestamp, date, low contrast, oversaturated, neon, bright white, detailed illustration, complex background, multiple logos, code snippets, UI screenshots"
     },
     {
       "index": 3,
       "kind": "body",
-      "quoted_headline": "RADIX UI",
-      "quoted_body": "Keyboard and screen-reader safe behavior.",
-      "tech_visual_prop": "Minimal geometric circle-and-pill vector emblem beside tool name in a structured Swiss layout cell.",
+      "quoted_headline": "Radix UI",
+      "quoted_body": "Keyboard and screen-reader safe behavior",
+      "tech_visual_prop": "Minimalist card layout with a clean vector logo and text.",
       "tool_mentions": [
         {
           "name": "Radix UI",
@@ -137,19 +129,19 @@
           "domain": "radix-ui.com",
           "url": "",
           "category": "",
-          "logo_cue": "minimal geometric circle-and-pill vector emblem"
+          "logo_cue": "minimal geometric circle-and-pill Radix UI vector emblem"
         }
       ],
-      "kontext_prompt": "Swiss modernist slide maintaining Image 1 grid and layout structure, colored in Image 2 palette of soft pastel warm amber orange and slate gray. Features oversized red numeral '02', bold headline 'RADIX UI', and the minimal geometric circle-and-pill vector emblem with tagline 'Keyboard and screen-reader safe behavior.' Crisp vector ink, matte surface.",
-      "dual_adapter_prompt": "Swiss grid layout featuring a minimal geometric circle-and-pill vector emblem and tool name 'Radix UI'. Soft amber background, slate gray text and grid borders, preserving exact spatial structure of reference image.",
-      "negative_prompt": "blurry, distorted text, hex codes, 3d shadows, photorealism"
+      "kontext_prompt": "Faithfully preserve the exact spatial geometry, typography scale, font weight/personality, margins, and editorial aesthetic of Image 1. Apply the dark color palette, surface contrast, and lighting from Image 2: near-black obsidian background with vibrant lime chartreuse highlights and soft pastel emerald green text. Design a body slide introducing 'Radix UI'. Include its minimalist vector logo mark and exact name, along with its tagline. The headline should be 'Radix UI'.",
+      "dual_adapter_prompt": "Body slide for 'Radix UI'. Layout and typography exact match to Image 1. Color palette: deep dark emerald green background, vibrant lime chartreuse accents, soft pastel emerald green text. Featured graphic: Minimalist Radix UI logo badge. Headline: 'Radix UI'. Sub-headline: 'Keyboard and screen-reader safe behavior'.",
+      "negative_prompt": "text, words, writing, letters, font, typography, errors, misspellings, low quality, blurry, noisy, watermark, signature, username, timestamp, date, low contrast, oversaturated, neon, bright white, detailed illustration, complex background, multiple logos, code snippets, UI screenshots"
     },
     {
       "index": 4,
       "kind": "body",
-      "quoted_headline": "TAILWIND CSS",
-      "quoted_body": "CSS-first utilities and semantic theme vars.",
-      "tech_visual_prop": "Twin-wave cyan geometric vector icon mark beside tool name inside a strict Swiss grid cell.",
+      "quoted_headline": "Tailwind CSS",
+      "quoted_body": "CSS-first utilities and semantic theme vars",
+      "tech_visual_prop": "Minimalist card layout with a clean vector logo and text.",
       "tool_mentions": [
         {
           "name": "Tailwind CSS",
@@ -157,23 +149,23 @@
           "domain": "tailwindcss.com",
           "url": "",
           "category": "",
-          "logo_cue": "twin-wave cyan geometric vector icon mark"
+          "logo_cue": "twin-wave cyan geometric Tailwind CSS vector icon mark"
         }
       ],
-      "kontext_prompt": "Swiss modernist slide following Image 1 layout geometry. Soft pastel warm amber orange background with slate gray ink. Features oversized red numeral '03', bold headline 'TAILWIND CSS', and the twin-wave cyan geometric vector icon mark with tagline 'CSS-first utilities and semantic theme vars.' Strict grid lines, matte paper texture.",
-      "dual_adapter_prompt": "Swiss design slide featuring the twin-wave cyan geometric vector icon mark and tool name 'Tailwind CSS'. Soft amber background and slate gray typography. Exact spatial geometry from Image 1.",
-      "negative_prompt": "blurry, messy layout, hex codes, gradients, glossy reflections"
+      "kontext_prompt": "Faithfully preserve the exact spatial geometry, typography scale, font weight/personality, margins, and editorial aesthetic of Image 1. Apply the dark color palette, surface contrast, and lighting from Image 2: near-black obsidian background with vibrant lime chartreuse highlights and soft pastel emerald green text. Design a body slide introducing 'Tailwind CSS'. Include its minimalist vector logo mark and exact name, along with its tagline. The headline should be 'Tailwind CSS'.",
+      "dual_adapter_prompt": "Body slide for 'Tailwind CSS'. Layout and typography exact match to Image 1. Color palette: deep dark emerald green background, vibrant lime chartreuse accents, soft pastel emerald green text. Featured graphic: Minimalist Tailwind CSS logo badge. Headline: 'Tailwind CSS'. Sub-headline: 'CSS-first utilities and semantic theme vars'.",
+      "negative_prompt": "text, words, writing, letters, font, typography, errors, misspellings, low quality, blurry, noisy, watermark, signature, username, timestamp, date, low contrast, oversaturated, neon, bright white, detailed illustration, complex background, multiple logos, code snippets, UI screenshots"
     },
     {
       "index": 5,
       "kind": "cta",
-      "quoted_headline": "BUILD FASTER",
-      "quoted_body": "Save this breakdown & follow for daily Full-Stack architecture notes.",
-      "tech_visual_prop": "Clean author CTA block with bold Swiss typography and structural footer lines.",
+      "quoted_headline": "P Venkata Sai",
+      "quoted_body": "Save this breakdown & follow P Venkata Sai for daily engineering notes.",
+      "tech_visual_prop": "Minimalist layout with author name and call to action.",
       "tool_mentions": [],
-      "kontext_prompt": "Swiss modernist slide deck conclusion matching Image 1 layout geometry and Image 2 color palette. Soft pastel warm amber orange background, slate gray ink. Bold headline 'BUILD FASTER' and clear call to action body 'Save this breakdown & follow for daily Full-Stack architecture notes.' Hairline borders, solid red accent square, and professional editorial spacing.",
-      "dual_adapter_prompt": "Swiss editorial conclusion slide with bold headline 'BUILD FASTER' and CTA text. Soft amber background and slate gray text. Preserves exact layout structure, margins, and typography scale from Image 1.",
-      "negative_prompt": "blurry text, hex codes, random graphics, low resolution, noisy background"
+      "kontext_prompt": "Faithfully preserve the exact spatial geometry, typography scale, font weight/personality, margins, and editorial aesthetic of Image 1. Apply the dark color palette, surface contrast, and lighting from Image 2: near-black obsidian background with vibrant lime chartreuse highlights and soft pastel emerald green text. Design a concluding call-to-action slide with the author's name 'P Venkata Sai' in the bottom-left, and the CTA text 'Save this breakdown & follow P Venkata Sai for daily engineering notes.'",
+      "dual_adapter_prompt": "CTA slide. Layout and typography exact match to Image 1. Color palette: deep dark emerald green background, vibrant lime chartreuse accents, soft pastel emerald green text. Featured graphic: None. Author name: 'P Venkata Sai'. CTA: 'Save this breakdown & follow P Venkata Sai for daily engineering notes.'.",
+      "negative_prompt": "text, words, writing, letters, font, typography, errors, misspellings, low quality, blurry, noisy, watermark, signature, username, timestamp, date, low contrast, oversaturated, neon, bright white, detailed illustration, complex background, logos, code snippets, UI screenshots"
     }
   ]
 }

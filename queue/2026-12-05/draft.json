@@ -6,7 +6,7 @@
   "domain": "ui_ux",
   "experimental_format": null,
   "hook_line": "Great UI velocity comes from owning your component code, not wrestling rigid black-box libraries.",
-  "post_body": "Building production apps on top of heavy component monoliths eventually forces you to fight your own design system.\n\nWhen you own the source via unstyled primitives and utility classes, customization stops feeling like a rewrite.\n\nRadix UI handles the complex accessibility and keyboard navigation states under the hood. Tailwind CSS provides the predictable constraint system. Copying the component code directly into your codebase lets you adapt patterns without installing opaque node modules.\n\nHow do you handle UI component updates when your design system lives directly inside your codebase?\n\nTools featured: shadcn/ui (ui.shadcn.com) • Radix UI (radix-ui.com) • Tailwind CSS (tailwindcss.com)",
+  "post_body": "Great UI velocity comes from owning your component code, not wrestling rigid black-box libraries.\n\nTraditional UI frameworks trade flexibility for speed until you need a custom accessibility pattern or edge-case design override. Then you spend hours fighting internal state and style overrides.\n\nCopy-paste primitives powered by Tailwind and Radix change the constraint. You own the source code in your repository from day one. Zero hidden node_modules bloat, zero unexpected upstream breaking changes, and full control over markup.\n\nBuild interfaces by composing primitive layers that match your exact design system needs.\n\nHow do you balance design system velocity with custom component ownership in your current stack?\n\nTools featured: shadcn/ui (ui.shadcn.com) • Radix UI (radix-ui.com) • Tailwind CSS (tailwindcss.com)",
   "first_comment": "Check out the official documentation and component primitives here: https://ui.shadcn.com\n\nTool links:\n- Radix UI: https://www.radix-ui.com\n- Tailwind CSS: https://tailwindcss.com",
   "source_urls": [
     "https://ui.shadcn.com",
@@ -41,9 +41,9 @@
   ],
   "hashtags": [
     "#WebDev",
-    "#Frontend",
-    "#React",
-    "#TailwindCSS"
+    "#FrontendArchitecture",
+    "#TailwindCSS",
+    "#ReactJS"
   ],
   "pdf_path": null,
   "image_path": null,

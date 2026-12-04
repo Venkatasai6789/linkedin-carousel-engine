@@ -1175,6 +1175,17 @@ def git_sync_push_state(
     return push_proc.returncode == 0
 
 
+def _set_windows_keep_awake(active: bool) -> None:
+    """Request Windows to stay awake during unattended Watchtower execution (releases before hibernate)."""
+    if sys.platform != "win32":
+        return
+    try:
+        flags = 0x80000001 if active else 0x80000000  # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
+        ctypes.windll.kernel32.SetThreadExecutionState(flags)
+    except Exception:
+        pass
+
+
 def run_watchtower_bounded_window(
     watch_window_minutes: int = 15,
     poll_interval_seconds: int = 60,
@@ -1199,6 +1210,8 @@ def run_watchtower_bounded_window(
     date_str: str | None = once_kwargs.get("target_date_str")
     date_ist = date_str or today_ist().isoformat()
 
+    if not dry_run and not offline:
+        _set_windows_keep_awake(True)
     try:
         if wait_for_wifi and not offline:
             wifi_fn(
@@ -1244,6 +1257,8 @@ def run_watchtower_bounded_window(
                 )
             sleep_fn(min(float(max(poll_interval_seconds, 1)), remaining))
     finally:
+        if not dry_run and not offline:
+            _set_windows_keep_awake(False)
         if power_after != "none" and not dry_run:
             power_fn(power_after, 5)
 

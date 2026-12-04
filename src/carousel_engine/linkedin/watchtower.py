@@ -825,7 +825,7 @@ def _resolve_local_image_backend(
         return AntigravityIdeImageBackend(
             layout_ref_path=job.layout_ref_path,
             palette_ref_path=job.palette_ref_path,
-            model="flash",
+            model="pro",
         )
     cli_bin = shutil.which("gemini-api")
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()

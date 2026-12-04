@@ -377,7 +377,7 @@ class AntigravityConversationClient:
         self,
         job: FluxCarouselJob,
         manifest_path: Path,
-        model: str = "flash",
+        model: str = "pro",
     ) -> dict[str, Any]:
         """Submit an automated Antigravity conversation task referencing the 3-input manifest."""
         prompt_text = (
@@ -447,11 +447,12 @@ class AntigravityConversationClient:
         layout_ref_path: Path,
         palette_ref_path: Path,
         target_out_path: Path,
-        model: str = "flash",
+        model: str = "pro",
     ) -> dict[str, Any]:
-        """Submit a single-slide image generation conversation to Antigravity IDE using its built-in quota."""
+        """Submit a single-slide image generation conversation to Antigravity IDE using its top Pro tier."""
         instruction = (
-            "Generate ONE studio-grade LinkedIn slide image using the `image-generator` tool/subagent.\n"
+            "Generate ONE studio-grade LinkedIn slide image using the `image-generator` tool/subagent "
+            "(with Model=\"inherit\" / top Pro quality tier).\n"
             f"- Image 1 (Layout Reference): {layout_ref_path.resolve()}\n"
             f"- Image 2 (Color Palette Reference): {palette_ref_path.resolve()}\n"
             f"- Required Output File Path (save/copy final image here): {target_out_path.resolve()}\n"
@@ -497,7 +498,7 @@ class AntigravityIdeImageBackend:
         self,
         layout_ref_path: Path,
         palette_ref_path: Path,
-        model: str = "flash",
+        model: str = "pro",
         timeout_seconds: int = 180,
         poll_interval: float = 3.0,
         client: AntigravityConversationClient | None = None,

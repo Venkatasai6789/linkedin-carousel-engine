@@ -115,7 +115,7 @@ class GeminiPrePublishReviewBackend:
             contents.append(types.Part.from_bytes(data=self._compact_jpeg(raw_png), mime_type="image/jpeg"))
         contents.append(prompt)
 
-        cfg = types.GenerateContentConfig(response_mime_type="application/json")
+        cfg = types.GenerateContentConfig(response_mime_type="application/json", temperature=0.0)
         resp = generate_with_model_fallback(
             self._client,
             (self._model, "gemini-2.5-flash", "gemini-4-hydrogen"),
@@ -198,10 +198,10 @@ def _build_review_prompt(
         f"<<<\n{draft.post_body}\n>>>\n"
         f"Hashtags: {', '.join(draft.hashtags)}\n"
         f"{rules_note}\n"
-        "AUDIT CHECKLIST (mark approved=false cleanly on ANY blocking flaw; ignore benign stylistic wording variations):\n"
-        "1. LAYOUT ALIGNMENT: Does each GENERATED SLIDE preserve Reference Image A's clean spatial balance without text overlapping widgets or clipped edges?\n"
-        "2. COLOR PALETTE: Does each GENERATED SLIDE follow Reference Image B's polarity and emerald-lime / obsidian color mood cleanly with strong text contrast?\n"
-        "3. TEXT & LOGOS: Are headlines/subtexts cleanly printed on each GENERATED SLIDE, legible, typo-free, without literal '#RRGGBB' hex strings, watermarks, or extra collage panels?\n"
+        "AUDIT CHECKLIST (mark approved=false ONLY for real visual/typo/palette/copy defects; accept exact matches, line-break wraps, or punctuation/case differences):\n"
+        "1. LAYOUT ALIGNMENT: Does each GENERATED SLIDE follow Reference Image A's spatial balance (allow clean CTA or section-card variations) without text overlapping graphics or clipped edges?\n"
+        "2. COLOR PALETTE: Does each GENERATED SLIDE match Reference Image B's dark obsidian + emerald-lime aurora mood cleanly with strong text contrast?\n"
+        "3. TEXT & LOGOS: Are headlines and subtexts present, legible, typo-free, matching expected copy semantics (never claim mismatch when printed strings match expected copy), with zero hex strings, watermarks, or collage grids?\n"
         "4. POST COPY & INSTRUCTIONS: Is the `MAIN LINKEDIN POST BODY` concise, human-sounding, aligned with the topic, free of hype clichés or engagement bait, and carrying relevant hashtags? (Do NOT flag missing links in body because links belong in first_comment.)\n\n"
         "Return ONLY valid JSON matching:\n"
         "{\n"

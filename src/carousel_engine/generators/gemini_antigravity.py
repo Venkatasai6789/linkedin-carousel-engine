@@ -429,7 +429,9 @@ class AntigravityConversationClient:
             "Generate ONE studio-grade LinkedIn slide image using the `image-generator` tool/subagent.\n"
             f"- Image 1 (Layout Reference): {layout_ref_path.resolve()}\n"
             f"- Image 2 (Color Palette Reference): {palette_ref_path.resolve()}\n"
-            f"- Required Output File Path (save/copy final image here): {target_out_path.resolve()}\n\n"
+            f"- Required Output File Path (save/copy final image here): {target_out_path.resolve()}\n"
+            "IMPORTANT: When `image-generator` finishes and replies with an artifact file path (`.jpg` or `.png`), "
+            "convert/copy that image directly to the Required Output File Path above so the caller receives it.\n\n"
             f"{prompt_text}"
         )
         payload: dict[str, Any] = {
@@ -483,18 +485,27 @@ class AntigravityIdeImageBackend:
         self.client = client or AntigravityConversationClient.from_env()
 
     @staticmethod
-    def _find_brain_generated_image(conv_id: str) -> bytes | None:
+    def _find_brain_generated_image(conv_id: str, since_wall_ts: float = 0.0) -> bytes | None:
         if not conv_id:
             return None
         app_dir = os.environ.get("ANTIGRAVITY_APP_DATA_DIR", "").strip()
         base = Path(app_dir) if app_dir else (Path.home() / ".gemini" / "antigravity")
-        conv_brain = base / "brain" / conv_id
-        if not conv_brain.exists():
-            return None
+        brain_root = base / "brain"
+        conv_brain = brain_root / conv_id
+        candidates: list[Path] = []
+        if conv_brain.exists():
+            candidates.extend(conv_brain.iterdir())
+        if brain_root.exists() and since_wall_ts > 0:
+            for sub in brain_root.iterdir():
+                if sub.is_dir() and sub.name != conv_id and sub.stat().st_mtime >= since_wall_ts - 1.0:
+                    candidates.extend(sub.iterdir())
         imgs = [
             p
-            for p in sorted(conv_brain.iterdir(), key=lambda item: item.stat().st_mtime, reverse=True)
-            if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"} and p.stat().st_size > 1024
+            for p in sorted(candidates, key=lambda item: item.stat().st_mtime, reverse=True)
+            if p.is_file()
+            and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
+            and p.stat().st_size > 1024
+            and (since_wall_ts <= 0 or p.stat().st_mtime >= since_wall_ts - 1.0)
         ]
         return imgs[0].read_bytes() if imgs else None
 
@@ -503,6 +514,7 @@ class AntigravityIdeImageBackend:
 
         work_tmp = self.layout_ref_path.parent / ".ag_tmp"
         work_tmp.mkdir(parents=True, exist_ok=True)
+        started_wall = time.time()
         with tempfile.TemporaryDirectory(dir=work_tmp) as tmp_dir:
             target_out = Path(tmp_dir) / "slide.png"
             created = self.client.create_slide_image_task(
@@ -523,7 +535,7 @@ class AntigravityIdeImageBackend:
                     if run_state == "RUN_STATE_IDLE":
                         if target_out.exists() and target_out.stat().st_size > 1024:
                             return target_out.read_bytes()
-                        brain_bytes = self._find_brain_generated_image(conv_id)
+                        brain_bytes = self._find_brain_generated_image(conv_id, since_wall_ts=started_wall)
                         if brain_bytes:
                             return brain_bytes
                         break

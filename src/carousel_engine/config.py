@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import re
+import time
 import yaml
 
 from carousel_engine.models import BrandConfig, PaletteSpec, PillarId, Polarity
@@ -22,28 +23,38 @@ def generate_with_model_fallback(
     contents,
     config=None,
     error_cls: type[Exception] = RuntimeError,
+    max_attempts: int = 2,
+    retry_delay_seconds: float = 2.0,
 ):
-    """Try primary Gemini model, failing over gracefully on 503/429/404 transient unavailability."""
+    """Try primary Gemini model, failing over across models and brief transient 503/429 backoff."""
+    expanded = list(models)
+    if "gemini-2.5-flash" in expanded and "gemini-2.5-flash-lite" not in expanded:
+        expanded.append("gemini-2.5-flash-lite")
+
+    unique_models: list[str] = []
+    for m in expanded:
+        if m and m not in unique_models:
+            unique_models.append(m)
+
     last_exc: Exception | None = None
-    seen: list[str] = []
-    for model_name in models:
-        if not model_name or model_name in seen:
-            continue
-        seen.append(model_name)
-        try:
-            if config is not None:
-                return client.models.generate_content(model=model_name, contents=contents, config=config)
-            return client.models.generate_content(model=model_name, contents=contents)
-        except Exception as exc:
-            last_exc = exc
-            msg = str(exc).lower()
-            status = getattr(exc, "code", None)
-            if status in {404, 429, 500, 503, 504} or any(
-                tok in msg for tok in ("503", "429", "unavailable", "high demand", "overloaded", "not found")
-            ):
-                continue
-            raise error_cls(f"Gemini API failure on {model_name}: {exc}") from exc
-    raise error_cls(f"All Gemini models failed ({', '.join(seen)}): {last_exc}") from last_exc
+    for attempt in range(max_attempts):
+        for model_name in unique_models:
+            try:
+                if config is not None:
+                    return client.models.generate_content(model=model_name, contents=contents, config=config)
+                return client.models.generate_content(model=model_name, contents=contents)
+            except Exception as exc:
+                last_exc = exc
+                msg = str(exc).lower()
+                status = getattr(exc, "code", None)
+                if status in {404, 429, 500, 503, 504} or any(
+                    tok in msg for tok in ("503", "429", "unavailable", "high demand", "overloaded", "not found")
+                ):
+                    continue
+                raise error_cls(f"Gemini API failure on {model_name}: {exc}") from exc
+        if attempt + 1 < max_attempts and retry_delay_seconds > 0:
+            time.sleep(retry_delay_seconds * (attempt + 1))
+    raise error_cls(f"All Gemini models failed ({', '.join(unique_models)}): {last_exc}") from last_exc
 
 MIN_WCAG_AA_CONTRAST = 4.5
 LIGHT_CODE_THEMES = {"github-light", "catppuccin-latte", "friendly", "default"}

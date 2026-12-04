@@ -1,24 +1,24 @@
 {
   "date_ist": "2026-12-04",
   "slot_kind": "rich_trend",
-  "topic": "CISA KEV CVE-2026-87887 (Acronis Acronis Backup): Acronis Acronis Backup Incorrect Authorization Vulnerability",
-  "pillar": "engineering_craft",
-  "domain": "cybersecurity",
+  "topic": "ORGWorld: Benchmarking AI Agents as Collaborative Coworkers in Realistic Company Environments",
+  "pillar": "ai_engineering",
+  "domain": "ai_tools",
   "experimental_format": null,
-  "hook_line": "Backup plugins run with deep system access. One broken authorization check turns your safety net into a data leak.",
-  "post_body": "Backup plugins run with deep system access. One broken authorization check turns your safety net into a data leak.\n\nCVE-2026-87887 is in CISA's Known Exploited Vulnerabilities catalog. It affects the Acronis Backup plugin for cPanel & WHM and the Acronis Backup extension for Plesk.\n\nAn incorrect authorization vulnerability allows sensitive information disclosure. Because backup integrations sit close to your host layer, a weak auth boundary undermines the isolation your application relies on.\n\nHosting extensions rarely get the same review as production app code. Audit third-party control-panel plugins in your stack and patch affected Acronis integrations now.\n\nDo your regular dependency audits cover hosting extensions and backup agents, or only application packages?",
-  "first_comment": "NVD entry and advisory details for CVE-2026-87887:\nhttps://nvd.nist.gov/vuln/detail/CVE-2026-87887",
+  "hook_line": "Most agent benchmarks test isolated tasks. Real work breaks when priorities shift mid-day.",
+  "post_body": "Most agent benchmarks test isolated tasks. Real work breaks when priorities shift mid-day.\n\nORGWorld introduces a different evaluation target: can an AI agent carry out a full day of organizational work without supervision?\n\nReal shipping environments aren't clean, single-turn prompts. Obligations stay implicit, conditions shift mid-day, and teammates wait on your output under real time constraints.\n\nThat changes how we architect and evaluate workflow agents:\n\n- Infer obligations early: Agents need continuous state awareness across threads, not just tool-calling loops.\n- Reprioritize dynamically: Static queues break the moment an urgent blocker interrupts ongoing work.\n- Coordinate under constraints: Handoffs with colleagues expose timing and context gaps that single-task evals miss.\n\nBefore trusting an agent in daily ops, test how it handles an unscripted workday rather than an isolated ticket.\n\nWhere do your agents stall first when priorities shift mid-run: state tracking, reprioritization, or handoffs?",
+  "first_comment": "Paper: ORGWorld — Benchmarking AI Agents as Collaborative Coworkers in Realistic Company Environments (arXiv:2612.04464)\nhttps://arxiv.org/abs/2612.04464",
   "source_urls": [
-    "https://nvd.nist.gov/vuln/detail/CVE-2026-87887"
+    "https://arxiv.org/abs/2612.04464"
   ],
   "tool_mentions": [],
   "hashtags": [
-    "#AppSec",
-    "#DevSecOps",
-    "#PlatformEngineering",
-    "#VulnerabilityManagement"
+    "#AIEngineering",
+    "#AIAgents",
+    "#AgentEvals",
+    "#DeveloperTools"
   ],
-  "pdf_path": "queue\\2026-12-04\\rendered\\carousel.pdf",
+  "pdf_path": null,
   "image_path": null,
   "ai_disclosure": false
 }

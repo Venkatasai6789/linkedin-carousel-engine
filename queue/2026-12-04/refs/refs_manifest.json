@@ -1,62 +1,61 @@
 {
-  "layout_pin_id": "layout_ref_b8b3727204",
-  "palette_pin_id": "palette_ref_77b245e40d",
+  "layout_pin_id": "layout_ref_ce3aa040e6",
+  "palette_pin_id": "palette_ref_59a0b9d7af",
   "layout_ref_path": "queue/2026-12-04/refs/layout_ref_4x5.png",
   "layout_canny_path": "queue/2026-12-04/refs/layout_canny.png",
   "palette_ref_path": "queue/2026-12-04/refs/palette_ref.jpg",
   "design_analysis": {
-    "source_pin_id": "layout_ref_b8b3727204",
-    "is_collage": true,
+    "source_pin_id": "layout_ref_ce3aa040e6",
+    "is_collage": false,
     "primary_card_box": {
-      "x_min": 0.01,
-      "y_min": 0.338,
-      "x_max": 0.333,
-      "y_max": 0.663
+      "x_min": 0.0,
+      "y_min": 0.0,
+      "x_max": 1.0,
+      "y_max": 1.0
     },
-    "design_archetype": "dark_fintech_saas_neon_lime",
-    "typography_style": "Clean geometric sans-serif, medium-weight sentence-case headlines with tight tracking, small uppercase wide-tracked eyebrow pills, and muted gray body copy, left-aligned.",
+    "design_archetype": "tech_engineering_dark",
+    "typography_style": "Geometric sans-serif, bold white heading text with tight leading, large green 'At Scale' emphasis, small monospaced or clean sans-serif top branding, left-aligned throughout.",
     "ui_elements": [
-      "lime-bordered uppercase pill badge",
-      "tilted smartphone mockup with revenue line chart",
-      "floating frosted-glass push notification cards with brand icon",
-      "KPI metric tiles inside phone UI"
+      "Full-Stack Engineering Systems brand text at top left",
+      "Main title text 'Why Default Postgres Pools Stall At Scale'",
+      "Creator handle '@P.VenkataSai' at bottom left"
     ],
-    "surface_texture": "Deep matte obsidian background with subtle olive-lime radial top-left glow and faint dark grid texture.",
-    "illustration_style": "Realistic 3D-angled dark smartphone UI mockup paired with crisp flat vector icons and glowing green chart lines.",
+    "surface_texture": "Matte dark background with a vivid green radial aura and soft glow effects",
+    "illustration_style": "High-detail 3D mechanical render of a translucent manifold pipe system with glowing green fluid and dark structural metal plates",
     "spatial_zones": {
-      "header": "Floating push notification banners stacked at upper left",
-      "headline": "Lime pill badge above left-aligned two-line title on middle-left",
-      "visual_body": "Angled smartphone displaying sales analytics dominating right half",
-      "footer": "Short muted-gray descriptive subcopy at lower left"
+      "header": "Full-Stack Engineering Systems branding in upper left",
+      "headline": "Bold multi-line technical title in center-left taking up vertical stack",
+      "visual_body": "Detailed 3D machinery/pipe graphic positioned in the bottom right corner",
+      "footer": "@P.VenkataSai handle in the bottom left"
     },
-    "background_notes": "Isolated the middle-left mobile app card from a 3x3 white-bordered SaaS carousel collage."
+    "background_notes": "Single slide technical carousel cover image with stark dark aesthetic and vibrant green neon accents."
   },
   "palette": {
-    "pillar": "engineering_craft",
+    "pillar": "ai_engineering",
     "name": "Palette Ref (dark)",
     "polarity": "dark",
-    "source_pin_id": "palette_ref_77b245e40d",
+    "source_pin_id": "palette_ref_59a0b9d7af",
     "extracted_swatches": [
-      "#305B54",
-      "#153D3B",
-      "#05161D",
-      "#F8FAFC",
-      "#05151B",
-      "#0D2E2D"
+      "#030303",
+      "#031802",
+      "#5FBA0E",
+      "#F1F6EF",
+      "#010300",
+      "#7CA85F"
     ],
-    "bg_canvas": "#305B54",
-    "bg_surface": "#214A46",
-    "bg_card": "#153D3B",
-    "bg_glass": "rgba(21, 61, 59, 0.78)",
-    "text_primary": "#F8FAFC",
-    "text_secondary": "#D0DADA",
-    "accent": "#05161D",
-    "accent_glow": "rgba(5, 22, 29, 0.28)",
-    "border_subtle": "#395B5A",
+    "bg_canvas": "#030303",
+    "bg_surface": "#030F02",
+    "bg_card": "#031802",
+    "bg_glass": "rgba(3, 24, 2, 0.78)",
+    "text_primary": "#F1F6EF",
+    "text_secondary": "#A0A39F",
+    "accent": "#5FBA0E",
+    "accent_glow": "rgba(95, 186, 14, 0.28)",
+    "border_subtle": "#293C28",
     "code_theme": "tokyo-night",
     "mood_keywords": [
       "dark",
-      "pin:palette_ref_77b245e40d"
+      "pin:palette_ref_59a0b9d7af"
     ]
   }
 }

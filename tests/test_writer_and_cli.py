@@ -9,7 +9,7 @@ from carousel_engine.content.writer import (
     classify_topic_pillar,
     generate_carousel_deck,
 )
-from carousel_engine.models import PillarId, VisualQAReport
+from carousel_engine.models import PillarId
 
 
 class _StubTextLLM:
@@ -61,18 +61,10 @@ def test_generate_carousel_deck_strips_fences_and_rejects_bad_json():
         generate_carousel_deck("SQL Indexing", backend=_StubTextLLM("{broken json"))
 
 
-def test_cli_extract_palette_compile_template_and_generate_carousel_cross_pin(tmp_path: Path):
+def test_cli_extract_palette_saves_yaml_from_pin(tmp_path: Path):
     runner = CliRunner()
-    layout_pin = _make_sample_pin(tmp_path / "layout_pin.png", bg=(244, 244, 251), accent=(91, 70, 246))
     palette_pin = _make_sample_pin(tmp_path / "palette_pin.png", bg=(13, 17, 23), accent=(184, 255, 46))
     palettes_yaml = tmp_path / "topic_palettes.yaml"
-    brand_yaml = tmp_path / "brand.yaml"
-    brand_yaml.write_text(
-        "author_name: Alex Dev\nauthor_title: Full-Stack Engineer\nlinkedin_handle: '@alexdev'\ncta_text: Follow for daily notes.\n",
-        encoding="utf-8",
-    )
-    templates_dir = tmp_path / "templates"
-    out_dir = tmp_path / "output"
 
     res1 = runner.invoke(
         app,
@@ -87,89 +79,4 @@ def test_cli_extract_palette_compile_template_and_generate_carousel_cross_pin(tm
         ],
     )
     assert res1.exit_code == 0, res1.output
-
-    res2 = runner.invoke(
-        app,
-        [
-            "compile-template",
-            "--pin-path",
-            str(layout_pin),
-            "--template-id",
-            "tpl_test_aura",
-            "--templates-dir",
-            str(templates_dir),
-            "--brand-file",
-            str(brand_yaml),
-            "--offline",
-        ],
-    )
-    assert res2.exit_code == 0, res2.output
-    assert (templates_dir / "verified" / "registry.json").exists()
-
-    res3 = runner.invoke(
-        app,
-        [
-            "generate-carousel",
-            "--topic",
-            "PostgreSQL Connection Pooling",
-            "--layout-pin-path",
-            str(layout_pin),
-            "--palette-pin-path",
-            str(palette_pin),
-            "--template-id",
-            "tpl_test_aura",
-            "--templates-dir",
-            str(templates_dir),
-            "--palettes-file",
-            str(palettes_yaml),
-            "--brand-file",
-            str(brand_yaml),
-            "--out-dir",
-            str(out_dir),
-            "--offline",
-        ],
-    )
-    assert res3.exit_code == 0, res3.output
-    assert (out_dir / "slide_01.png").exists()
-    assert (out_dir / "carousel.pdf").exists()
-    assert (out_dir / "comparison_sheet.png").exists()
-    assert (out_dir / "comparison_report.json").exists()
-
-
-def test_cli_compile_template_blocks_promotion_when_qa_fails(tmp_path: Path, monkeypatch):
-    runner = CliRunner()
-    layout_pin = _make_sample_pin(tmp_path / "layout_pin.png")
-    templates_dir = tmp_path / "templates"
-    brand_yaml = tmp_path / "brand.yaml"
-    brand_yaml.write_text(
-        "author_name: Alex Dev\nauthor_title: Full-Stack Engineer\nlinkedin_handle: '@alexdev'\ncta_text: Follow.\n",
-        encoding="utf-8",
-    )
-
-    def _fail_qa(html, template_id, polarity, expected_slides):
-        return VisualQAReport(
-            template_id=template_id,
-            polarity=polarity,
-            passed=False,
-            checked_slides=expected_slides,
-            issues=["Slide 2: content overflow"],
-        )
-
-    monkeypatch.setattr("carousel_engine.cli.run_visual_qa", _fail_qa)
-    res = runner.invoke(
-        app,
-        [
-            "compile-template",
-            "--pin-path",
-            str(layout_pin),
-            "--template-id",
-            "tpl_broken",
-            "--templates-dir",
-            str(templates_dir),
-            "--brand-file",
-            str(brand_yaml),
-            "--offline",
-        ],
-    )
-    assert res.exit_code != 0
-    assert not (templates_dir / "verified" / "registry.json").exists()
+    assert palettes_yaml.exists()

@@ -687,7 +687,7 @@ def test_dynamic_pinterest_scraper_prefers_highest_resolution_pins(tmp_path: Pat
 
 
 def test_prepare_bundle_skips_already_published_date_and_never_uses_gemini_key_for_images(tmp_path: Path, monkeypatch):
-    from carousel_engine.generators.gemini_antigravity import PlaywrightDynamicCarouselBackend
+    from carousel_engine.generators.gemini_antigravity import PillowDynamicCarouselBackend
     from carousel_engine.linkedin.watchtower import _resolve_local_image_backend
 
     queue_root = tmp_path / "queue"
@@ -718,7 +718,7 @@ def test_prepare_bundle_skips_already_published_date_and_never_uses_gemini_key_f
     assert b2.post_urn == "urn:li:ugcPost:keep1"
     assert rendered_slide.read_bytes() == b"keep-me"
 
-    # Without Antigravity IDE env vars, GEMINI_API_KEY alone routes to $0 PlaywrightDynamicCarouselBackend (NOT GoogleGenAIImageBackend)!
+    # Without Antigravity IDE env vars, GEMINI_API_KEY alone routes to $0 PillowDynamicCarouselBackend (NOT GoogleGenAIImageBackend)!
     monkeypatch.delenv("ANTIGRAVITY_LS_ADDRESS", raising=False)
     monkeypatch.delenv("ANTIGRAVITY_CSRF_TOKEN", raising=False)
     monkeypatch.setenv("GEMINI_API_KEY", "test-text-only-key")
@@ -727,4 +727,4 @@ def test_prepare_bundle_skips_already_published_date_and_never_uses_gemini_key_f
 
     job = FluxCarouselJob.model_validate_json((queue_root / "2026-12-10" / "flux_job.json").read_text(encoding="utf-8"))
     resolved = _resolve_local_image_backend(job=job, offline=False, dry_run=False)
-    assert isinstance(resolved, PlaywrightDynamicCarouselBackend)
+    assert isinstance(resolved, PillowDynamicCarouselBackend)

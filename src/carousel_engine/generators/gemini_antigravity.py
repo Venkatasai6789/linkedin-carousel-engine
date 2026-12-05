@@ -322,8 +322,57 @@ class OfflineGeminiSpecimenBackend:
         return buf.getvalue()
 
 
-class PlaywrightDynamicCarouselBackend:
-    """$0 free-tier headless renderer dynamically styled strictly from Pinterest layout_spec & palette_spec."""
+def _load_dynamic_font(size: int, bold: bool = False):
+    """Load a crisp TrueType sans-serif font across Windows and Linux runners."""
+    from PIL import ImageFont
+
+    candidates = (
+        [
+            "segoeuib.ttf",
+            "arialbd.ttf",
+            "DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        ]
+        if bold
+        else [
+            "segoeui.ttf",
+            "arial.ttf",
+            "DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        ]
+    )
+    for name in candidates:
+        try:
+            return ImageFont.truetype(name, size=size)
+        except OSError:
+            continue
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
+
+
+def _wrap_text_to_width(draw, text: str, font, max_width: int) -> list[str]:
+    """Word-wrap text strictly to pixel width."""
+    words = text.split()
+    if not words:
+        return []
+    lines: list[str] = []
+    current = words[0]
+    for word in words[1:]:
+        candidate = f"{current} {word}"
+        bbox = draw.textbbox((0, 0), candidate, font=font)
+        if bbox[2] - bbox[0] <= max_width:
+            current = candidate
+        else:
+            lines.append(current)
+            current = word
+    lines.append(current)
+    return lines
+
+
+class PillowDynamicCarouselBackend:
+    """$0 free-tier pure-Pillow renderer dynamically styled strictly from Pinterest layout_spec & palette_spec."""
 
     def __init__(
         self,
@@ -346,8 +395,9 @@ class PlaywrightDynamicCarouselBackend:
         return 1
 
     def generate_slide_image(self, prompt: str, layout_bytes: bytes, palette_bytes: bytes) -> bytes:
-        import html as html_lib
-        from playwright.sync_api import sync_playwright
+        import io
+        from PIL import ImageDraw, ImageFilter
+        from carousel_engine.config import hex_to_rgb
 
         idx = self._resolve_slide_index(prompt)
         slide = self.job.slides[idx - 1]
@@ -355,118 +405,133 @@ class PlaywrightDynamicCarouselBackend:
         da = self.job.design_analysis
         total = len(self.job.slides)
 
-        words = slide.quoted_headline.strip().split()
-        if len(words) >= 2:
-            head_main = html_lib.escape(" ".join(words[:-1]))
-            head_accent = html_lib.escape(words[-1])
-            headline_html = f'{head_main} <span class="accent">{head_accent}</span>'
-        else:
-            headline_html = f'<span class="accent">{html_lib.escape(slide.quoted_headline)}</span>'
+        bg_canvas = hex_to_rgb(pal.bg_canvas)
+        bg_surface = hex_to_rgb(pal.bg_surface)
+        bg_card = hex_to_rgb(pal.bg_card)
+        text_primary = hex_to_rgb(pal.text_primary)
+        text_secondary = hex_to_rgb(pal.text_secondary)
+        accent = hex_to_rgb(pal.accent)
+        border_subtle = hex_to_rgb(pal.border_subtle)
+
+        canvas = Image.new("RGBA", LINKEDIN_SLIDE_SIZE, (*bg_canvas, 255))
+        glow_layer = Image.new("RGBA", LINKEDIN_SLIDE_SIZE, (0, 0, 0, 0))
+        glow_draw = ImageDraw.Draw(glow_layer)
+        glow_draw.ellipse([540, 380, 1220, 1080], fill=(*accent, 34))
+        glow_draw.ellipse([-180, 320, 480, 960], fill=(*accent, 24))
+        glow_layer = glow_layer.filter(ImageFilter.GaussianBlur(radius=95))
+        canvas = Image.alpha_composite(canvas, glow_layer).convert("RGB")
+        draw = ImageDraw.Draw(canvas)
+
+        pad_x = 84
+        pad_top = 76
+        content_w = LINKEDIN_SLIDE_SIZE[0] - 2 * pad_x
+
+        brand_bold_font = _load_dynamic_font(26, bold=True)
+        brand_light_font = _load_dynamic_font(26, bold=False)
+        counter_font = _load_dynamic_font(20, bold=True)
+        headline_font = _load_dynamic_font(72, bold=True)
+        body_font = _load_dynamic_font(31, bold=False)
+        badge_font = _load_dynamic_font(21, bold=True)
+        footer_font = _load_dynamic_font(28, bold=True)
+
+        # Top row: Brand title + slide counter pill
+        title_parts = self.author_title.split(" ", 1)
+        draw.text((pad_x, pad_top), title_parts[0], fill=text_primary, font=brand_bold_font)
+        if len(title_parts) == 2:
+            draw.text((pad_x, pad_top + 32), title_parts[1], fill=text_secondary, font=brand_light_font)
+
+        if total > 1:
+            counter_text = f"{idx:02d} / {total:02d}"
+            c_bbox = draw.textbbox((0, 0), counter_text, font=counter_font)
+            pill_w = (c_bbox[2] - c_bbox[0]) + 36
+            pill_h = 42
+            pill_x0 = LINKEDIN_SLIDE_SIZE[0] - pad_x - pill_w
+            draw.rounded_rectangle(
+                [pill_x0, pad_top, pill_x0 + pill_w, pad_top + pill_h],
+                radius=21,
+                fill=bg_card,
+                outline=border_subtle,
+                width=2,
+            )
+            draw.text((pill_x0 + 18, pad_top + 9), counter_text, fill=text_primary, font=counter_font)
 
         is_centered = "center" in (da.typography_style + " " + json.dumps(da.spatial_zones)).lower()
-        align_cls = "align-center" if is_centered else "align-left"
+        headline_lines = _wrap_text_to_width(draw, slide.quoted_headline.strip(), headline_font, min(820, content_w))
+        y = 260
+        last_line_idx = len(headline_lines) - 1
+        for line_i, line in enumerate(headline_lines[:4]):
+            l_bbox = draw.textbbox((0, 0), line, font=headline_font)
+            line_w = l_bbox[2] - l_bbox[0]
+            x = (LINKEDIN_SLIDE_SIZE[0] - line_w) // 2 if is_centered else pad_x
+            if line_i == last_line_idx and " " in line:
+                prefix, last_word = line.rsplit(" ", 1)
+                prefix_with_space = f"{prefix} "
+                p_bbox = draw.textbbox((0, 0), prefix_with_space, font=headline_font)
+                draw.text((x, y), prefix_with_space, fill=text_primary, font=headline_font)
+                draw.text((x + (p_bbox[2] - p_bbox[0]), y), last_word, fill=accent, font=headline_font)
+            elif line_i == last_line_idx:
+                draw.text((x, y), line, fill=accent, font=headline_font)
+            else:
+                draw.text((x, y), line, fill=text_primary, font=headline_font)
+            y += 82
+
+        # Body card dynamically styled from extracted palette + design analysis
+        y += 28
+        card_max_w = min(760, content_w)
+        body_lines = _wrap_text_to_width(draw, slide.quoted_body.strip(), body_font, card_max_w - 64)[:5]
+        body_line_h = 44
+        card_h = max(92, len(body_lines) * body_line_h + 44)
+        card_x0 = (LINKEDIN_SLIDE_SIZE[0] - card_max_w) // 2 if is_centered else pad_x
+        draw.rounded_rectangle(
+            [card_x0, y, card_x0 + card_max_w, y + card_h],
+            radius=20,
+            fill=bg_card,
+            outline=border_subtle,
+            width=2,
+        )
+        ty = y + 22
+        for bline in body_lines:
+            if is_centered:
+                bb = draw.textbbox((0, 0), bline, font=body_font)
+                bx = card_x0 + (card_max_w - (bb[2] - bb[0])) // 2
+            else:
+                bx = card_x0 + 32
+            draw.text((bx, ty), bline, fill=text_secondary, font=body_font)
+            ty += body_line_h
+        y += card_h + 26
+
+        # Tool mention badges
         tools = slide.tool_mentions or (self.job.tool_mentions[:2] if idx == 1 else [])
-        badges_html = "".join(
-            f'<div class="tool-badge"><span class="tool-dot"></span><span>{html_lib.escape(tm.name)}'
-            + (f" · <small>{html_lib.escape(tm.domain)}</small>" if tm.domain else "")
-            + "</span></div>"
+        badge_items = [
+            f"{tm.name} · {tm.domain}" if tm.domain else tm.name
             for tm in tools[:3]
-        )
-        counter_html = f'<div class="counter">{idx:02d} / {total:02d}</div>' if total > 1 else ""
-        title_parts = self.author_title.split(" ", 1)
-        brand_top = (
-            f"<strong>{html_lib.escape(title_parts[0])}</strong><br/><span>{html_lib.escape(title_parts[1])}</span>"
-            if len(title_parts) == 2
-            else f"<strong>{html_lib.escape(self.author_title)}</strong>"
-        )
+        ]
+        bx = (LINKEDIN_SLIDE_SIZE[0] - card_max_w) // 2 if is_centered else pad_x
+        by = y
+        for btext in badge_items:
+            tb = draw.textbbox((0, 0), btext, font=badge_font)
+            bw = (tb[2] - tb[0]) + 56
+            bh = 44
+            if bx + bw > LINKEDIN_SLIDE_SIZE[0] - pad_x:
+                bx = (LINKEDIN_SLIDE_SIZE[0] - card_max_w) // 2 if is_centered else pad_x
+                by += bh + 12
+            draw.rounded_rectangle([bx, by, bx + bw, by + bh], radius=22, fill=bg_card, outline=accent, width=2)
+            draw.ellipse([bx + 16, by + 16, bx + 28, by + 28], fill=accent)
+            draw.text((bx + 36, by + 10), btext, fill=text_primary, font=badge_font)
+            bx += bw + 14
 
-        doc_html = f"""<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"/>
-<style>
-  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
-  body {{
-    width: 1080px; height: 1350px; overflow: hidden;
-    background: {pal.bg_canvas};
-    color: {pal.text_primary};
-    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    position: relative;
-    background-image:
-      radial-gradient(circle at 82% 58%, {pal.accent_glow} 0%, transparent 52%),
-      radial-gradient(circle at 14% 48%, {pal.accent_glow} 0%, transparent 45%);
-  }}
-  .frame {{
-    width: 100%; height: 100%;
-    padding: 76px 84px 72px 84px;
-    display: flex; flex-direction: column; justify-content: space-between;
-  }}
-  .top-row {{ display: flex; justify-content: space-between; align-items: flex-start; }}
-  .brand {{ font-size: 26px; line-height: 1.2; color: {pal.text_secondary}; font-weight: 300; }}
-  .brand strong {{ color: {pal.text_primary}; font-weight: 700; }}
-  .counter {{
-    padding: 8px 18px; border-radius: 999px;
-    background: {pal.bg_card}; border: 1.5px solid {pal.border_subtle};
-    color: {pal.text_primary}; font-size: 20px; font-weight: 600;
-  }}
-  .main {{ max-width: 820px; margin-top: -20px; }}
-  .align-center .main {{ text-align: center; margin-left: auto; margin-right: auto; }}
-  h1 {{
-    font-size: 84px; line-height: 1.04; letter-spacing: -0.025em;
-    font-weight: 800; color: {pal.text_primary}; margin-bottom: 30px;
-  }}
-  .accent {{ color: {pal.accent}; }}
-  .body-card {{
-    display: inline-block; padding: 26px 32px; border-radius: 20px;
-    background: {pal.bg_glass}; border: 1.5px solid {pal.border_subtle};
-    font-size: 34px; line-height: 1.38; color: {pal.text_secondary};
-    max-width: 760px; margin-bottom: 24px;
-  }}
-  .tools {{ display: flex; flex-wrap: wrap; gap: 14px; }}
-  .align-center .tools {{ justify-content: center; }}
-  .tool-badge {{
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 10px 20px; border-radius: 999px;
-    background: {pal.bg_card}; border: 1.5px solid {pal.accent};
-    color: {pal.text_primary}; font-size: 22px; font-weight: 600;
-  }}
-  .tool-badge small {{ color: {pal.text_secondary}; font-weight: 400; }}
-  .tool-dot {{ width: 10px; height: 10px; border-radius: 50%; background: {pal.accent}; }}
-  .bottom-row {{ display: flex; justify-content: space-between; align-items: flex-end; }}
-  .footer-author {{ font-size: 28px; font-weight: 700; color: {pal.text_primary}; }}
-  .motif {{ opacity: 0.9; }}
-</style></head>
-<body class="{align_cls}">
-  <div class="frame">
-    <div class="top-row">
-      <div class="brand">{brand_top}</div>
-      {counter_html}
-    </div>
-    <div class="main">
-      <h1>{headline_html}</h1>
-      <div class="body-card">{html_lib.escape(slide.quoted_body)}</div>
-      <div class="tools">{badges_html}</div>
-    </div>
-    <div class="bottom-row">
-      <div class="footer-author">{html_lib.escape(self.author_name)}</div>
-      <svg class="motif" width="230" height="190" viewBox="0 0 230 190" fill="none">
-        <rect x="44" y="28" width="150" height="130" rx="20" fill="{pal.bg_surface}" stroke="{pal.border_subtle}" stroke-width="2"/>
-        <rect x="26" y="14" width="150" height="130" rx="20" fill="{pal.bg_card}" stroke="{pal.accent}" stroke-width="2"/>
-        <circle cx="74" cy="64" r="18" stroke="{pal.accent}" stroke-width="3"/>
-        <rect x="52" y="98" width="96" height="10" rx="5" fill="{pal.accent}"/>
-        <rect x="52" y="118" width="64" height="8" rx="4" fill="{pal.text_secondary}"/>
-      </svg>
-    </div>
-  </div>
-</body></html>"""
+        # Bottom row: author footer + geometric vector motif
+        draw.text((pad_x, LINKEDIN_SLIDE_SIZE[1] - 104), self.author_name, fill=text_primary, font=footer_font)
+        mx, my = LINKEDIN_SLIDE_SIZE[0] - pad_x - 210, LINKEDIN_SLIDE_SIZE[1] - 246
+        draw.rounded_rectangle([mx + 28, my + 24, mx + 178, my + 154], radius=20, fill=bg_surface, outline=border_subtle, width=2)
+        draw.rounded_rectangle([mx + 10, my + 10, mx + 160, my + 140], radius=20, fill=bg_card, outline=accent, width=2)
+        draw.ellipse([mx + 40, my + 38, mx + 76, my + 74], outline=accent, width=3)
+        draw.rounded_rectangle([mx + 34, my + 92, mx + 130, my + 102], radius=5, fill=accent)
+        draw.rounded_rectangle([mx + 34, my + 112, mx + 98, my + 120], radius=4, fill=text_secondary)
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            try:
-                page = browser.new_page(viewport={"width": 1080, "height": 1350}, device_scale_factor=1)
-                page.set_content(doc_html, wait_until="load")
-                return page.screenshot(type="png")
-            finally:
-                browser.close()
+        buf = io.BytesIO()
+        canvas.save(buf, format="PNG")
+        return buf.getvalue()
 
 
 def generate_gemini_carousel(

@@ -29,7 +29,7 @@ from carousel_engine.generators.gemini_antigravity import (
     GeminiApiCliImageBackend,
     GeminiImageBackend,
     OfflineGeminiSpecimenBackend,
-    PlaywrightDynamicCarouselBackend,
+    PillowDynamicCarouselBackend,
     generate_gemini_carousel,
 )
 from carousel_engine.linkedin.client import (
@@ -865,8 +865,8 @@ def _resolve_local_image_backend(
             model=DEFAULT_GEMINI_IMAGE_MODEL,
             cli_bin=cli_bin,
         )
-    # Strictly $0 free-tier headless fallback: Chromium renderer driven by extracted layout_spec + palette_spec (never GEMINI_API_KEY image API).
-    return PlaywrightDynamicCarouselBackend(job=job)
+    # Strictly $0 free-tier headless fallback: pure-Pillow renderer driven by extracted layout_spec + palette_spec (never GEMINI_API_KEY image API).
+    return PillowDynamicCarouselBackend(job=job)
 
 
 def run_watchtower_once(

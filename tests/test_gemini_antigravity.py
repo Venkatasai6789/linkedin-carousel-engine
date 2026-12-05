@@ -237,9 +237,9 @@ def test_antigravity_ide_backend_creates_conversation_polls_and_loads_skills(tmp
         assert raw == out_bytes
 
 
-def test_playwright_dynamic_backend_renders_light_palette_with_zero_hardcoding(tmp_path: Path):
+def test_pillow_dynamic_backend_renders_light_palette_with_zero_hardcoding(tmp_path: Path):
     from carousel_engine.extraction.layout_extractor import OfflineDesignAnalyzer, extract_references
-    from carousel_engine.generators.gemini_antigravity import PlaywrightDynamicCarouselBackend
+    from carousel_engine.generators.gemini_antigravity import PillowDynamicCarouselBackend
     from carousel_engine.models import BrandConfig, PillarId, PinAsset, Polarity
     from carousel_engine.prompt_engineer.engine import engineer_flux_carousel_job
 
@@ -257,8 +257,8 @@ def test_playwright_dynamic_backend_renders_light_palette_with_zero_hardcoding(t
     assert refs.palette.polarity == Polarity.LIGHT
     brand = BrandConfig(author_name="P Venkata Sai", author_title="Systems Builder", linkedin_handle="P Venkata Sai", cta_text="Follow")
     job = engineer_flux_carousel_job("Minimalist Design Tokens", refs, brand=brand, offline=True)
-    pw_backend = PlaywrightDynamicCarouselBackend(job=job, author_name=brand.linkedin_handle, author_title=brand.author_title)
-    png_bytes = pw_backend.generate_slide_image(f"SLIDE 1/{len(job.slides)} Primary Headline: \"Design Tokens\"", lpath.read_bytes(), ppath.read_bytes())
+    pil_backend = PillowDynamicCarouselBackend(job=job, author_name=brand.linkedin_handle, author_title=brand.author_title)
+    png_bytes = pil_backend.generate_slide_image(f"SLIDE 1/{len(job.slides)} Primary Headline: \"Design Tokens\"", lpath.read_bytes(), ppath.read_bytes())
     with Image.open(io.BytesIO(png_bytes)) as rendered:
         assert rendered.size == (1080, 1350)
         # Background corner pixel must reflect the light extracted canvas palette, NOT dark obsidian!

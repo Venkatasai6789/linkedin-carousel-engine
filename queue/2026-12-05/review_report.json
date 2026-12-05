@@ -1,0 +1,54 @@
+{
+  "approved": true,
+  "layout_score": 0.74,
+  "palette_score": 0.75,
+  "typography_score": 0.73,
+  "post_copy_approved": true,
+  "summary": "All slides match reference layouts, emerald-dark palette, and expected copy cleanly. Post copy follows brand tone rules.",
+  "blocking_issues": [],
+  "slide_findings": [
+    {
+      "index": 1,
+      "layout_aligned": true,
+      "palette_matched": true,
+      "text_legible": true,
+      "content_accurate": true,
+      "issues": []
+    },
+    {
+      "index": 2,
+      "layout_aligned": true,
+      "palette_matched": true,
+      "text_legible": true,
+      "content_accurate": true,
+      "issues": []
+    },
+    {
+      "index": 3,
+      "layout_aligned": true,
+      "palette_matched": true,
+      "text_legible": true,
+      "content_accurate": true,
+      "issues": []
+    },
+    {
+      "index": 4,
+      "layout_aligned": true,
+      "palette_matched": true,
+      "text_legible": true,
+      "content_accurate": true,
+      "issues": []
+    },
+    {
+      "index": 5,
+      "layout_aligned": true,
+      "palette_matched": true,
+      "text_legible": true,
+      "content_accurate": true,
+      "issues": []
+    }
+  ],
+  "palette_match_ratio": 1.0,
+  "comparison_report_path": "queue\\2026-12-05\\comparison_report.json",
+  "reviewer_engine": "gemini-3.8-flash"
+}

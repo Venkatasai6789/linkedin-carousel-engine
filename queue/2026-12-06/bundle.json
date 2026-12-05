@@ -1,0 +1,16 @@
+{
+  "date_ist": "2026-12-06",
+  "slot_kind": "experimental",
+  "topic": "CISA KEV CVE-2026-139934 (Microsoft Azure API Management (APIM)): Microsoft Azure API Management Incorrect Authorization Vulnerability",
+  "status": "rendered",
+  "draft_path": "queue\\2026-12-06\\draft.json",
+  "flux_job_path": "queue\\2026-12-06\\flux_job.json",
+  "manifest_path": "queue\\2026-12-06\\gemini_manifest.json",
+  "layout_ref_path": "queue\\2026-12-06\\layout_ref.png",
+  "palette_ref_path": "queue\\2026-12-06\\palette_ref.jpg",
+  "layout_ref_id": "f84ac908593b6bc7fe2c609a6de14f94|search_f84ac908593b|sha:c3fbefa390b2dea6",
+  "palette_ref_id": "d81194a0d5b343c48ca1033e7bfea4bd|search_d81194a0d5b3|sha:5fd97ac2b907f279",
+  "expected_slides": 3,
+  "post_urn": null,
+  "comment_urn": null
+}

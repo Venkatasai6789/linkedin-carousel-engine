@@ -10,7 +10,7 @@ pins_index.json
 vendor/
 queue/*/scraped_pins/
 queue/*/offline_refs/
-queue/*/rendered/
+queue/*/.ag_tmp/
 queue/*/comparison_sheet.png
 .scratch/
 logs/

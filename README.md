@@ -8,7 +8,7 @@
 [![Daily Cloud Prep Bundle](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-prep-bundle.yml/badge.svg)](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-prep-bundle.yml)
 [![Daily LinkedIn Auto-Post](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-linkedin-autopost.yml/badge.svg)](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-linkedin-autopost.yml)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-031802?style=flat-square&logo=python&logoColor=5FBA0E&labelColor=030303)](pyproject.toml)
-[![Pytest Suite](https://img.shields.io/badge/tests-86%20passed-5FBA0E?style=flat-square&logo=pytest&logoColor=F0F6EE&labelColor=030303)](tests/)
+[![Pytest Suite](https://img.shields.io/badge/tests-88%20passed-5FBA0E?style=flat-square&logo=pytest&logoColor=F0F6EE&labelColor=030303)](tests/)
 [![Antigravity Pro](https://img.shields.io/badge/Antigravity-Pro%20%7C%20nano--banana--2.1-031802?style=flat-square&logo=googlegemini&logoColor=5FBA0E&labelColor=030303)](src/carousel_engine/generators/gemini_antigravity.py)
 
 **End-to-end automated LinkedIn carousel production & publishing system** pairing high-resolution Pinterest layout/palette acquisition, pixel-by-pixel design extraction, 3-input **Antigravity Pro / Gemini** multimodal generation, multimodal pre-publish QA verification, and a zero-drain Windows Watchtower + GitHub Actions scheduler.
@@ -127,7 +127,7 @@ Before anything touches LinkedIn, `review_before_publish`:
 
 | Layer | Schedule / Trigger | Key Responsibility |
 | :--- | :--- | :--- |
-| [`ci.yml`](.github/workflows/ci.yml) | Every push & PR | Runs Chromium install, `pytest` (`86` tests), and offline end-to-end dry run |
+| [`ci.yml`](.github/workflows/ci.yml) | Every push & PR | Runs Chromium install, `pytest` (`88` tests), and offline end-to-end dry run |
 | [`daily-prep-bundle.yml`](.github/workflows/daily-prep-bundle.yml) | `08:30 AM IST` daily | Tests code, scrapes trends & HD refs, builds `queue/YYYY-MM-DD/` |
 | Windows `LinkedInAutopostWatchtower_1` | `08:45 AM IST` daily | Wakes via `RTCWAKE`, reconnects saved Wi-Fi, asserts `ES_SYSTEM_REQUIRED` keep-awake, polls 15m, renders/reviews/publishes, pushes `published_history.json`, and hibernates (`shutdown /h`) |
 | [`daily-linkedin-autopost.yml`](.github/workflows/daily-linkedin-autopost.yml) | `09:00 AM IST` daily | Cloud fallback with `--skip-if-published` if Watchtower could not wake |
@@ -214,5 +214,5 @@ linkedin-carousel-engine/
 │   ├── renderer/                     # Pixel swatch comparator & side-by-side comparison board
 │   ├── templates/                    # Pure-Pillow palette pixel quantizer
 │   └── trends/                       # 8-source live scraper, vetting, link verifier & tool catalog
-└── tests/                            # 86 automated unit & contract tests
+└── tests/                            # 88 automated unit & contract tests
 ```

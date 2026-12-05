@@ -1,0 +1,63 @@
+{
+  "layout_pin_id": "layout_ref_61afc5c4ff",
+  "palette_pin_id": "palette_ref_ed31db9c5b",
+  "layout_ref_path": "queue\\2026-12-07\\refs\\layout_ref_4x5.png",
+  "layout_canny_path": "queue\\2026-12-07\\refs\\layout_canny.png",
+  "palette_ref_path": "queue\\2026-12-07\\refs\\palette_ref.jpg",
+  "design_analysis": {
+    "source_pin_id": "layout_ref_61afc5c4ff",
+    "is_collage": true,
+    "primary_card_box": {
+      "x_min": 0.2129,
+      "y_min": 0.0108,
+      "x_max": 0.5021,
+      "y_max": 0.0646
+    },
+    "design_archetype": "glassmorphism_gradient_3d",
+    "typography_style": "Geometric sans-serif, bold white title with tracked-out uppercase subtitle, centered alignment",
+    "ui_elements": [
+      "frosted glass central content card",
+      "main title text",
+      "subtitle text",
+      "date pill badge",
+      "abstract 3D floating toruses and green blob shapes in background"
+    ],
+    "surface_texture": "semi-transparent frosted glass card with backdrop blur and radial gradient background with subtle noise",
+    "illustration_style": "smooth claymation 3D abstract shapes with glossy finish",
+    "spatial_zones": {
+      "header": "floating 3D green blob and orange toruses",
+      "headline": "Glassmorphism title and subtitle inside frosted card",
+      "visual_body": "00. 00. 20XX date pill",
+      "footer": "gradient fade into bottom"
+    },
+    "background_notes": "Extracted from a comprehensive slide deck template layout preview showing 25 slides."
+  },
+  "palette": {
+    "pillar": "frontend",
+    "name": "Palette Ref (light)",
+    "polarity": "light",
+    "source_pin_id": "palette_ref_ed31db9c5b",
+    "extracted_swatches": [
+      "#FFFFFF",
+      "#F9F9F8",
+      "#858980",
+      "#0F172A",
+      "#ABB1A4",
+      "#C5C0BA"
+    ],
+    "bg_canvas": "#FFFFFF",
+    "bg_surface": "#FCFCFB",
+    "bg_card": "#F9F9F8",
+    "bg_glass": "rgba(249, 249, 248, 0.78)",
+    "text_primary": "#0F172A",
+    "text_secondary": "#616672",
+    "accent": "#858980",
+    "accent_glow": "rgba(133, 137, 128, 0.28)",
+    "border_subtle": "#D4D5D7",
+    "code_theme": "github-light",
+    "mood_keywords": [
+      "light",
+      "pin:palette_ref_ed31db9c5b"
+    ]
+  }
+}

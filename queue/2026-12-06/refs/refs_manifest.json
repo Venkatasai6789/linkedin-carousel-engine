@@ -1,0 +1,63 @@
+{
+  "layout_pin_id": "layout_ref_c3fbefa390",
+  "palette_pin_id": "palette_ref_5fd97ac2b9",
+  "layout_ref_path": "queue\\2026-12-06\\refs\\layout_ref_4x5.png",
+  "layout_canny_path": "queue\\2026-12-06\\refs\\layout_canny.png",
+  "palette_ref_path": "queue\\2026-12-06\\refs\\palette_ref.jpg",
+  "design_analysis": {
+    "source_pin_id": "layout_ref_c3fbefa390",
+    "is_collage": true,
+    "primary_card_box": {
+      "x_min": 0.227,
+      "y_min": 0.505,
+      "x_max": 0.772,
+      "y_max": 0.71
+    },
+    "design_archetype": "minimalist_bento_editorial",
+    "typography_style": "Clean geometric grotesque sans-serif, regular/medium weight, tight negative tracking, sentence case and uppercase metrics, crisp high-contrast black, white, and sage-gray hierarchy.",
+    "ui_elements": [
+      "rounded bento grid cards",
+      "monochrome dark stat card ($5 MILLION)",
+      "sage-tinted metric tiles (2 B users, 365 days)",
+      "white rounded-square icon containers with thin-stroke outline icons",
+      "rounded architectural photo cards"
+    ],
+    "surface_texture": "Flat matte off-white card canvas with solid charcoal, pale sage, and muted olive-gray tiles; no drop shadows or glass blur.",
+    "illustration_style": "High-contrast desaturated monochrome architectural photography paired with minimalist thin-line vector icons.",
+    "spatial_zones": {
+      "header": "Top row split into dark metric card (left) and architectural facade photo (right)",
+      "headline": "Centered large '$5 MILLION' metric with small subtext",
+      "visual_body": "Bottom row split into wide monochrome curved structure photo (left) and two side-by-side stat tiles (right)",
+      "footer": "Bottom-aligned labels and white square icon badges inside stat tiles"
+    },
+    "background_notes": "Isolated third bento-grid slide from four vertically stacked slides on a sage-gray backdrop."
+  },
+  "palette": {
+    "pillar": "engineering_craft",
+    "name": "Palette Ref (dark)",
+    "polarity": "dark",
+    "source_pin_id": "palette_ref_5fd97ac2b9",
+    "extracted_swatches": [
+      "#000000",
+      "#0B1716",
+      "#1DBB72",
+      "#87C4A7",
+      "#0A231B",
+      "#0B1013"
+    ],
+    "bg_canvas": "#000000",
+    "bg_surface": "#060D0C",
+    "bg_card": "#0B1716",
+    "bg_glass": "rgba(11, 23, 22, 0.78)",
+    "text_primary": "#87C4A7",
+    "text_secondary": "#59816E",
+    "accent": "#1DBB72",
+    "accent_glow": "rgba(29, 187, 114, 0.28)",
+    "border_subtle": "#1F332D",
+    "code_theme": "tokyo-night",
+    "mood_keywords": [
+      "dark",
+      "pin:palette_ref_5fd97ac2b9"
+    ]
+  }
+}

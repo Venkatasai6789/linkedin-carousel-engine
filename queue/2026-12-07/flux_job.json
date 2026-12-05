@@ -1,0 +1,107 @@
+{
+  "topic": "Meet AI 2027 Conference (Dec 1)",
+  "pillar": "frontend",
+  "caption": "Frontend architecture is evolving rapidly at Meet AI 2027. Here is how modern teams ship smarter.\n\n• Advanced design systems\n• Glassmorphic interfaces\n• Collaborative variables\n\nHow do you structure your UI components?",
+  "layout_ref_path": "queue\\2026-12-07\\layout_ref.png",
+  "layout_canny_path": "queue\\2026-12-07\\refs\\layout_canny.png",
+  "palette_ref_path": "queue\\2026-12-07\\refs\\palette_ref.jpg",
+  "design_analysis": {
+    "source_pin_id": "layout_ref_61afc5c4ff",
+    "is_collage": true,
+    "primary_card_box": {
+      "x_min": 0.2129,
+      "y_min": 0.0108,
+      "x_max": 0.5021,
+      "y_max": 0.0646
+    },
+    "design_archetype": "glassmorphism_gradient_3d",
+    "typography_style": "Geometric sans-serif, bold white title with tracked-out uppercase subtitle, centered alignment",
+    "ui_elements": [
+      "frosted glass central content card",
+      "main title text",
+      "subtitle text",
+      "date pill badge",
+      "abstract 3D floating toruses and green blob shapes in background"
+    ],
+    "surface_texture": "semi-transparent frosted glass card with backdrop blur and radial gradient background with subtle noise",
+    "illustration_style": "smooth claymation 3D abstract shapes with glossy finish",
+    "spatial_zones": {
+      "header": "floating 3D green blob and orange toruses",
+      "headline": "Glassmorphism title and subtitle inside frosted card",
+      "visual_body": "00. 00. 20XX date pill",
+      "footer": "gradient fade into bottom"
+    },
+    "background_notes": "Extracted from a comprehensive slide deck template layout preview showing 25 slides."
+  },
+  "palette": {
+    "pillar": "frontend",
+    "name": "Palette Ref (light)",
+    "polarity": "light",
+    "source_pin_id": "palette_ref_ed31db9c5b",
+    "extracted_swatches": [
+      "#FFFFFF",
+      "#F9F9F8",
+      "#858980",
+      "#0F172A",
+      "#ABB1A4",
+      "#C5C0BA"
+    ],
+    "bg_canvas": "#FFFFFF",
+    "bg_surface": "#FCFCFB",
+    "bg_card": "#F9F9F8",
+    "bg_glass": "rgba(249, 249, 248, 0.78)",
+    "text_primary": "#0F172A",
+    "text_secondary": "#616672",
+    "accent": "#858980",
+    "accent_glow": "rgba(133, 137, 128, 0.28)",
+    "border_subtle": "#D4D5D7",
+    "code_theme": "github-light",
+    "mood_keywords": [
+      "light",
+      "pin:palette_ref_ed31db9c5b"
+    ]
+  },
+  "tool_mentions": [
+    {
+      "name": "Figma",
+      "tagline": "Collaborative UI systems & variables",
+      "domain": "figma.com",
+      "url": "https://www.figma.com",
+      "category": "UI/UX Design",
+      "logo_cue": "clean five-shape Figma geometric monogram badge"
+    }
+  ],
+  "slides": [
+    {
+      "index": 1,
+      "kind": "cover",
+      "quoted_headline": "Meet AI 2027",
+      "quoted_body": "Dec 1 • Frontend Architecture",
+      "tech_visual_prop": "Abstract 3D glossy smooth claymation shapes in soft pastel green and cool silver floating beside a frosted glass card",
+      "tool_mentions": [
+        {
+          "name": "Figma",
+          "tagline": "Collaborative UI systems & variables",
+          "domain": "figma.com",
+          "url": "",
+          "category": "",
+          "logo_cue": "clean five-shape Figma geometric monogram badge"
+        }
+      ],
+      "kontext_prompt": "A minimalist LinkedIn cover slide preserving Image 1's exact composition, card hierarchy, typography scale, and frosted glass central card. The background is a crisp pure off-white and soft pastel golden yellow canvas with subtle fine grain texture. Inside the frosted glass card, display the exact bold short headline 'Meet AI 2027' and subtitle 'Dec 1 • Frontend Architecture' in deep dark cobalt blue sans-serif typography. On the left, feature smooth claymation 3D abstract shapes in soft pastel green with a glossy finish. Include a crisp minimalist vector Figma five-shape monogram logo badge. Strictly apply Image 2's color palette, surface contrast, and soft lighting.",
+      "dual_adapter_prompt": "Match the exact spatial geometry and frosted glassmorphism style of Image 1, combined with the crisp off-white background and deep dark cobalt blue text polarity of Image 2. Render smooth 3D claymation abstract green shapes and a clean vector Figma logo badge inside the central card. Display only the exact short quoted headline 'Meet AI 2027' and subtitle 'Dec 1 • Frontend Architecture'. No hex codes, no extra text.",
+      "negative_prompt": "blurry, low resolution, extra words, misspelled words, hex codes, noisy text, dark background, complex gradients, photorealistic human faces"
+    },
+    {
+      "index": 2,
+      "kind": "cta",
+      "quoted_headline": "Scale Frontend Systems",
+      "quoted_body": "Save this breakdown & follow P Venkata Sai for daily engineering notes.",
+      "tech_visual_prop": "Clean minimalist layout featuring a frosted glass card, deep dark cobalt blue typography, and a subtle soft pastel green badge",
+      "tool_mentions": [],
+      "kontext_prompt": "A minimalist LinkedIn CTA slide matching Image 1's layout structure, card hierarchy, and frosted glass aesthetic. The canvas is a crisp pure off-white and soft pastel golden yellow with subtle grain. Inside the frosted glass container, render the exact short headline 'Scale Frontend Systems' and body text 'Save this breakdown & follow P Venkata Sai for daily engineering notes.' in deep dark cobalt blue sans-serif typography. In the bottom-left corner, render the author handle exactly as 'P Venkata Sai'. Strictly enforce Image 2's clean light neutral color palette and soft surface lighting.",
+      "dual_adapter_prompt": "Match the exact card composition and spacing of Image 1, incorporating the color harmony and clean off-white background of Image 2. Render frosted glass card surfaces with deep dark cobalt blue text reading exactly 'Scale Frontend Systems' and 'Save this breakdown & follow P Venkata Sai for daily engineering notes.' Ensure author handle 'P Venkata Sai' appears in the bottom-left corner. Zero spelling errors, no hex codes.",
+      "negative_prompt": "blurry, low resolution, extra words, misspelled words, hex codes, @fullstack.notes, dark background, cluttered elements"
+    }
+  ]
+}

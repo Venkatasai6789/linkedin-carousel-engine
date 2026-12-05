@@ -1,0 +1,24 @@
+{
+  "date_ist": "2026-12-06",
+  "slot_kind": "experimental",
+  "topic": "CISA KEV CVE-2026-139934 (Microsoft Azure API Management (APIM)): Microsoft Azure API Management Incorrect Authorization Vulnerability",
+  "pillar": "engineering_craft",
+  "domain": "cybersecurity",
+  "experimental_format": "tool_showdown",
+  "hook_line": "When your API gateway exposes its admin plane, one auth bug hands attackers your secrets.",
+  "post_body": "When your API gateway exposes its admin plane, one auth bug hands attackers your secrets.\n\nCISA added CVE-2026-139934 to KEV: an incorrect authorization flaw in Azure APIM Classic allowing unauthenticated remote attackers to run admin and secrets-management actions.\n\nSunday Lab showdown: two ways to wire gateway admin and secrets planes:\n\n1. Public Control Plane + Native Gateway Secrets\n- Latency: Zero extra hops for config reads.\n- Failure mode: An edge auth bypass exposes admin controls and secrets straight to the internet.\n- Maintenance cost: Minimal setup, painful emergency rotation.\n\n2. Private Control Plane + Isolated Vault RBAC\n- Latency: Small cold-start fetch; data plane stays fast with short-TTL caching.\n- Failure mode: Attackers hit a private VNet wall and isolated vault permissions.\n- Maintenance cost: Extra IaC for private endpoints and RBAC boundaries.\n\nConvenience at the edge turns a routing layer into your highest-blast-radius target.\n\nWhere do your gateways pull downstream credentials today: gateway config or an isolated vault?",
+  "first_comment": "Primary advisory reference (NVD / CISA KEV): https://nvd.nist.gov/vuln/detail/CVE-2026-139934",
+  "source_urls": [
+    "https://nvd.nist.gov/vuln/detail/CVE-2026-139934"
+  ],
+  "tool_mentions": [],
+  "hashtags": [
+    "#APISecurity",
+    "#CloudArchitecture",
+    "#DevSecOps",
+    "#CyberSecurity"
+  ],
+  "pdf_path": "queue\\2026-12-06\\rendered\\carousel.pdf",
+  "image_path": null,
+  "ai_disclosure": false
+}

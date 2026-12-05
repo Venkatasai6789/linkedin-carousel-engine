@@ -1,0 +1,13 @@
+{
+  "layout_pin_id": "layout_ref_c3fbefa390",
+  "palette_pin_id": "palette_ref_5fd97ac2b9",
+  "template_id": "minimalist_bento_editorial",
+  "pillar": "engineering_craft",
+  "layout_archetype": "minimalist_bento_editorial",
+  "palette_match_ratio": 0.667,
+  "missing_swatches": [
+    "accent:#1DBB72"
+  ],
+  "comparison_image_path": "queue\\2026-12-06\\comparison_sheet.png",
+  "visual_qa_passed": false
+}

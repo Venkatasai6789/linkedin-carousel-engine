@@ -28,6 +28,7 @@ from carousel_engine.generators.gemini_antigravity import (
     DEFAULT_GEMINI_IMAGE_MODEL,
     GeminiApiCliImageBackend,
     GeminiImageBackend,
+    GeminiImageError,
     OfflineGeminiSpecimenBackend,
     PillowDynamicCarouselBackend,
     generate_gemini_carousel,
@@ -123,6 +124,7 @@ class BatchPrepOutcome(BaseModel):
     rendered_dates: list[str] = Field(default_factory=list)
     skipped_dates: list[str] = Field(default_factory=list)
     waiting_antigravity_dates: list[str] = Field(default_factory=list)
+    deferred_dates: list[str] = Field(default_factory=list)
     pushed_to_git: bool = False
     index_path: Path | None = None
     message: str = ""
@@ -1468,6 +1470,7 @@ def prepare_ahead_queue(
     rendered_dates: list[str] = []
     skipped_dates: list[str] = []
     waiting_dates: list[str] = []
+    deferred_dates: list[str] = []
 
     for offset in range(max(days, 1)):
         target_date = base_day + timedelta(days=offset)
@@ -1544,62 +1547,36 @@ def prepare_ahead_queue(
 
         backend = image_backend or _resolve_local_image_backend(job, offline=offline, dry_run=False)
         resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
-        if not force and is_bundle_rendered_complete(day_q, bundle, max_daily_images):
-            slide_paths = [rendered_dir / f"slide_{i:02d}.png" for i in range(1, expected + 1)]
-            pdf_path = rendered_dir / "carousel.pdf"
-        else:
-            slide_paths, pdf_path = generate_gemini_carousel(
-                job=job,
-                out_dir=rendered_dir,
-                backend=backend,
-                model=DEFAULT_GEMINI_IMAGE_MODEL,
-                skills_dir=resolved_skills,
-                max_slides=expected,
-                skip_existing=not force,
-            )
+        try:
+            if not force and is_bundle_rendered_complete(day_q, bundle, max_daily_images):
+                slide_paths = [rendered_dir / f"slide_{i:02d}.png" for i in range(1, expected + 1)]
+                pdf_path = rendered_dir / "carousel.pdf"
+            else:
+                slide_paths, pdf_path = generate_gemini_carousel(
+                    job=job,
+                    out_dir=rendered_dir,
+                    backend=backend,
+                    model=DEFAULT_GEMINI_IMAGE_MODEL,
+                    skills_dir=resolved_skills,
+                    max_slides=expected,
+                    skip_existing=not force,
+                )
 
-        draft = draft.model_copy(
-            update={
-                "pdf_path": pdf_path if is_carousel else None,
-                "image_path": slide_paths[0] if not is_carousel else None,
-            }
-        )
-        (day_q / "draft.json").write_text(draft.model_dump_json(indent=2), encoding="utf-8")
-
-        verify_publish_readiness(
-            draft=draft,
-            history_path=history_path,
-            verify_links=not offline,
-            force=force,
-        )
-        use_offline_review = offline or (review_backend is None and not resolve_review_api_key())
-        review_report = review_before_publish(
-            draft=draft,
-            job=job,
-            slides_dir=rendered_dir,
-            out_dir=day_q,
-            expected_slides=expected,
-            brand_profile_path=brand_profile_path,
-            voice_path=voice_path,
-            backend=review_backend,
-            offline=use_offline_review,
-            strict=False,
-        )
-        retry_num = 0
-        while not review_report.approved and retry_num < max_review_retries:
-            retry_num += 1
-            failed_indices = [f.index for f in review_report.slide_findings if not f.passed]
-            if not failed_indices:
-                break
-            _regenerate_failed_slides(
-                job=job,
-                rendered_dir=rendered_dir,
-                failed_indices=failed_indices,
-                expected=expected,
-                backend=backend,
-                skills_dir=resolved_skills,
-                pdf_path=pdf_path,
+            draft = draft.model_copy(
+                update={
+                    "pdf_path": pdf_path if is_carousel else None,
+                    "image_path": slide_paths[0] if not is_carousel else None,
+                }
             )
+            (day_q / "draft.json").write_text(draft.model_dump_json(indent=2), encoding="utf-8")
+
+            verify_publish_readiness(
+                draft=draft,
+                history_path=history_path,
+                verify_links=not offline,
+                force=force,
+            )
+            use_offline_review = offline or (review_backend is None and not resolve_review_api_key())
             review_report = review_before_publish(
                 draft=draft,
                 job=job,
@@ -1612,11 +1589,41 @@ def prepare_ahead_queue(
                 offline=use_offline_review,
                 strict=False,
             )
-        if not review_report.approved:
-            raise PrePublishReviewError(
-                f"Batch pre-render QA blocked {date_ist}: "
-                + "; ".join(review_report.blocking_issues or [review_report.summary or "QA rejected"])
-            )
+            retry_num = 0
+            while not review_report.approved and retry_num < max_review_retries:
+                retry_num += 1
+                failed_indices = [f.index for f in review_report.slide_findings if not f.passed]
+                if not failed_indices:
+                    break
+                _regenerate_failed_slides(
+                    job=job,
+                    rendered_dir=rendered_dir,
+                    failed_indices=failed_indices,
+                    expected=expected,
+                    backend=backend,
+                    skills_dir=resolved_skills,
+                    pdf_path=pdf_path,
+                )
+                review_report = review_before_publish(
+                    draft=draft,
+                    job=job,
+                    slides_dir=rendered_dir,
+                    out_dir=day_q,
+                    expected_slides=expected,
+                    brand_profile_path=brand_profile_path,
+                    voice_path=voice_path,
+                    backend=review_backend,
+                    offline=use_offline_review,
+                    strict=False,
+                )
+            if not review_report.approved:
+                raise PrePublishReviewError(
+                    f"Batch pre-render QA blocked {date_ist}: "
+                    + "; ".join(review_report.blocking_issues or [review_report.summary or "QA rejected"])
+                )
+        except (GeminiImageError, WatchtowerQuotaError, PrePublishReviewError):
+            deferred_dates.append(date_ist)
+            continue
 
         updated = bundle.model_copy(update={"status": "rendered"})
         bfile.write_text(updated.model_dump_json(indent=2), encoding="utf-8")
@@ -1624,12 +1631,12 @@ def prepare_ahead_queue(
 
     index_path = write_queue_index(queue_root=queue_root, history_path=history_path)
     pushed = False
-    if push_to_git and (rendered_dates or prepared_dates):
+    if push_to_git and (rendered_dates or prepared_dates or deferred_dates):
         pushed = git_sync_push_queue(
             repo_dir=repo_dir,
             queue_root=queue_root,
             history_path=history_path,
-            label=",".join(rendered_dates or prepared_dates),
+            label=",".join(rendered_dates or prepared_dates or deferred_dates),
         )
 
     return BatchPrepOutcome(
@@ -1637,11 +1644,12 @@ def prepare_ahead_queue(
         rendered_dates=rendered_dates,
         skipped_dates=skipped_dates,
         waiting_antigravity_dates=waiting_dates,
+        deferred_dates=deferred_dates,
         pushed_to_git=pushed,
         index_path=index_path,
         message=(
             f"Rendered={rendered_dates}, Skipped={skipped_dates}, "
-            f"WaitingAntigravity={waiting_dates}, Pushed={pushed}"
+            f"WaitingAntigravity={waiting_dates}, Deferred={deferred_dates}, Pushed={pushed}"
         ),
     )
 

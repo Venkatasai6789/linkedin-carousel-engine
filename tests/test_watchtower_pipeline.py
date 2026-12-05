@@ -825,3 +825,41 @@ def test_prepare_ahead_queue_deduplicates_days_and_waits_for_antigravity(tmp_pat
     )
     assert second.skipped_dates == ["2026-12-12", "2026-12-13"]
     assert second.rendered_dates == []
+
+
+def test_prepare_ahead_queue_preserves_completed_day_when_next_day_hits_quota(tmp_path: Path):
+    from carousel_engine.generators.gemini_antigravity import GeminiImageError, OfflineGeminiSpecimenBackend
+    from carousel_engine.linkedin.reviewer import OfflinePrePublishReviewBackend
+    from carousel_engine.linkedin.watchtower import DailyPrepBundle, prepare_ahead_queue
+
+    queue_root = tmp_path / "queue"
+    history_path = tmp_path / "published_history.json"
+    inner = OfflineGeminiSpecimenBackend()
+    calls = {"count": 0}
+
+    class _QuotaOnLaterSlideBackend:
+        def generate_slide_image(self, prompt: str, layout_bytes: bytes, palette_bytes: bytes) -> bytes:
+            calls["count"] += 1
+            if calls["count"] > 6:
+                raise GeminiImageError("HTTP 429 RESOURCE_EXHAUSTED quota reset in 2h")
+            return inner.generate_slide_image(prompt, layout_bytes, palette_bytes)
+
+    out = prepare_ahead_queue(
+        days=2,
+        start_date_str="2026-12-12",
+        queue_root=queue_root,
+        history_path=history_path,
+        trends=_sample_trends(),
+        image_backend=_QuotaOnLaterSlideBackend(),
+        review_backend=OfflinePrePublishReviewBackend(),
+        require_antigravity=False,
+        offline=True,
+        push_to_git=False,
+    )
+    assert out.rendered_dates == ["2026-12-12"]
+    assert out.deferred_dates == ["2026-12-13"]
+    b1 = DailyPrepBundle.model_validate_json((queue_root / "2026-12-12" / "bundle.json").read_text(encoding="utf-8"))
+    b2 = DailyPrepBundle.model_validate_json((queue_root / "2026-12-13" / "bundle.json").read_text(encoding="utf-8"))
+    assert b1.status == "rendered"
+    assert b2.status == "pending"
+    assert out.index_path is not None and out.index_path.exists()

@@ -1,0 +1,34 @@
+{
+  "date_ist": "2026-12-07",
+  "slot_kind": "rich_trend",
+  "topic": "Meet AI 2027 Conference (Dec 1)",
+  "pillar": "frontend",
+  "domain": "ui_ux",
+  "experimental_format": null,
+  "hook_line": "Most design systems are collapsing under random AI UI generation.",
+  "post_body": "Most design systems are collapsing under random AI UI generation. When teams treat AI-generated components as production-ready without...\n\nThe upcoming Meet AI 2027 online conference focuses on what actually works: AI-ready design systems, AI and Figma integrations, and durable design patterns for engineering teams.\n\nMoving past random code snippets means building scalable interfaces where automated tools and human engineers actually align.\n\nHow is your team currently auditing AI-generated UI components before they hit your main branch?\n\nTools featured: Figma (figma.com)",
+  "first_comment": "Check out the sessions and grab tickets at https://smashingmagazine.com/2026/11/online-smashingconf-ai-2027/\n\nTool links:\n- Figma: https://www.figma.com",
+  "source_urls": [
+    "https://smashingmagazine.com/2026/11/online-smashingconf-ai-2027/",
+    "https://www.figma.com"
+  ],
+  "tool_mentions": [
+    {
+      "name": "Figma",
+      "tagline": "Collaborative UI systems & variables",
+      "domain": "figma.com",
+      "url": "https://www.figma.com",
+      "category": "UI/UX Design",
+      "logo_cue": "clean five-shape Figma geometric monogram badge"
+    }
+  ],
+  "hashtags": [
+    "#DesignSystems",
+    "#UIDesign",
+    "#FrontendArchitecture",
+    "#AIEngineering"
+  ],
+  "pdf_path": null,
+  "image_path": null,
+  "ai_disclosure": false
+}

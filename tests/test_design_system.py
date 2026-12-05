@@ -27,8 +27,8 @@ def _make_card(path: Path, bg: tuple[int, int, int], accent: tuple[int, int, int
 
 def test_design_system_builds_pixel_layouts_palettes_skills_and_selects_non_repeating(tmp_path: Path) -> None:
     org = tmp_path / "assets/carousel_library/organized"
-    _make_card(org / "multi_slide_carousels/obsidian-deck__deck1/slide_01.png", (10, 12, 16), (95, 186, 14))
-    _make_card(org / "multi_slide_carousels/obsidian-deck__deck1/slide_02.png", (12, 14, 18), (95, 186, 14), split=True)
+    _make_card(org / "multi_slide_carousels/obsidian-deck__deck1/slide_01.png", (12, 12, 12), (95, 186, 14))
+    _make_card(org / "multi_slide_carousels/obsidian-deck__deck1/slide_02.png", (14, 14, 14), (95, 186, 14), split=True)
     _make_card(org / "single_slides/ui-ux-design/clean-split__card2.png", (245, 247, 250), (37, 99, 235), split=True)
 
     ds_root = tmp_path / "design_system"
@@ -60,15 +60,20 @@ def test_design_system_builds_pixel_layouts_palettes_skills_and_selects_non_repe
     assert "slide_01.png" in multi_md
     assert "obsidian-dark" in color_md
 
-    # Test non-repeating curated selector and cloud fallback when organized/ image removed
+    # Test non-repeating curated selector with Content-First + Voice matching
     sel1 = select_curated_design_refs(
         date_ist="2026-12-10",
-        domain=TrendDomain.AI_TOOLS,
+        domain=TrendDomain.CYBERSECURITY,
         work_dir=tmp_path / "q/2026-12-10",
         design_system_root=ds_root,
+        topic="Azure APIM Vulnerability Showdown",
+        post_body="Edge-coupled vs decoupled vault authorization bypass breakdown.",
+        experimental_format="tool_showdown",
+        voice_tone="Authoritative obsidian technical teardown",
     )
     assert sel1.layout_path.exists()
     assert sel1.palette_path.exists()
+    assert sel1.style_id == "obsidian-dark"
     assert (tmp_path / "q/2026-12-10/layout_spec.json").exists()
     assert (tmp_path / "q/2026-12-10/palette_spec.json").exists()
 

@@ -889,6 +889,24 @@ def prepare_daily_bundle(
     effective_layout = layout_ref_path or pinned_layout
     effective_palette = palette_ref_path or pinned_palette
 
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    text_model = os.environ.get("GEMINI_TEXT_MODEL", "gemini-4-hydrogen")
+    resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
+
+    # Step 1 (Content & Voice First): author today's LinkedIn post before choosing matching layout & palette
+    copy_backend = GeminiLinkedInCopyBackend(api_key=gemini_key, model=text_model) if (gemini_key and not offline) else None
+    draft = generate_linkedin_post(
+        planned=planned,
+        brand_profile_path=brand_profile_path,
+        voice_path=voice_path,
+        backend=copy_backend,
+        offline=(copy_backend is None),
+        skills_dir=resolved_skills,
+    )
+    draft_path = day_q / "draft.json"
+    draft_path.write_text(draft.model_dump_json(indent=2), encoding="utf-8")
+    voice_excerpt = voice_path.read_text(encoding="utf-8")[:600] if voice_path.exists() else ""
+
     used_layout_ids, used_palette_ids = collect_used_pin_ids(
         history_path=history_path,
         queue_root=queue_root,
@@ -905,11 +923,16 @@ def prepare_daily_bundle(
 
         curated = select_curated_design_refs(
             date_ist=date_ist,
-            domain=planned.domain,
+            domain=draft.domain,
             work_dir=day_q,
             design_system_root=design_system_root,
             used_layout_ids=used_layout_ids,
             used_palette_ids=used_palette_ids,
+            topic=draft.topic,
+            post_body=draft.post_body,
+            slot_kind=draft.slot_kind.value,
+            experimental_format=draft.experimental_format.value if draft.experimental_format else None,
+            voice_tone=voice_excerpt,
         )
         src_layout = curated.layout_path
         src_palette = curated.palette_path
@@ -930,10 +953,6 @@ def prepare_daily_bundle(
     local_palette = day_q / "palette_ref.jpg"
     shutil.copy2(src_layout, local_layout)
     shutil.copy2(src_palette, local_palette)
-
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    text_model = os.environ.get("GEMINI_TEXT_MODEL", "gemini-4-hydrogen")
-    resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
 
     spec_dir = src_layout.parent if (src_layout.parent / "layout_spec.json").exists() else day_q
     pal_spec_dir = src_palette.parent if (src_palette.parent / "palette_spec.json").exists() else day_q
@@ -969,18 +988,6 @@ def prepare_daily_bundle(
         if refs.layout_ref_path.exists() and refs.layout_ref_path.resolve() != local_layout.resolve():
             shutil.copy2(refs.layout_ref_path, local_layout)
             refs = refs.model_copy(update={"layout_ref_path": local_layout})
-
-    copy_backend = GeminiLinkedInCopyBackend(api_key=gemini_key, model=text_model) if (gemini_key and not offline) else None
-    draft = generate_linkedin_post(
-        planned=planned,
-        brand_profile_path=brand_profile_path,
-        voice_path=voice_path,
-        backend=copy_backend,
-        offline=(copy_backend is None),
-        skills_dir=resolved_skills,
-    )
-    draft_path = day_q / "draft.json"
-    draft_path.write_text(draft.model_dump_json(indent=2), encoding="utf-8")
 
     prompt_backend = GeminiPromptEngineerBackend(api_key=gemini_key, model=text_model) if (gemini_key and not offline) else None
     flux_job_path = day_q / "flux_job.json"

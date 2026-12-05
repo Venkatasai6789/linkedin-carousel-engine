@@ -5,7 +5,7 @@ description: Select and enforce curated, pixel-verified LinkedIn carousel layout
 
 # Curated LinkedIn Carousel Layout Library (Pixel-Verified)
 
-Use this skill whenever generating a LinkedIn carousel layout or 3-input visual brief. Every layout rule, margin target, whitespace ratio, and structural zone below was computed **pixel-by-pixel** across the user-curated carousel corpus (`design_system/layouts/`).
+Use this skill **after inspecting today's post content & voice note (`draft.json`, `config/voice.md`)** and consulting the Root Node Skill ([`skill-linkedin-carousel-automation`](../skill-linkedin-carousel-automation/SKILL.md)). Pick the layout archetype whose pixel geometry fits today's content structure, then pass it as **Input 1 (Layout Reference)** alongside **Input 2 (Voice-Matched Color Palette)** and **Input 3 (Engineered Prompt)** with `ai-image-generation` loaded inside Antigravity IDE. Every rule, margin target, whitespace ratio, and structural zone below was computed **pixel-by-pixel** across `design_system/layouts/`.
 
 ## Corpus Snapshot (No Runtime Scraping Required)
 - **Curated Multi-Slide Decks:** `48` decks (`378` split slides under `assets/carousel_library/organized/multi_slide_carousels/`)
@@ -29,7 +29,8 @@ Use this skill whenever generating a LinkedIn carousel layout or 3-input visual 
    - `Slide 01 (cover_hook)`: Maximum visual scale contrast, <= 12 headline words, clear hook zone (`y=0.16..0.60`), crisp brand/swipe cue.
    - `Slides 02..N-1 (framework_body)`: Lock card radius, margin box, header height (`y=0.00..0.16`), and typography weight consistently across every frame.
    - `Final Slide (closing_cta)`: Dedicated summary + single focused follow/save/DM action anchor in `y=0.60..0.88`.
-3. **Pair With Color System:** Pair any selected layout archetype with a matching curated style in [carousel-color-design-system](../carousel-color-design-system/SKILL.md).
+3. **Content-Matched Layout Choice:** Use `split-comparison` for architecture showdowns / vs posts, `structured-framework-grid` for multi-step technical playbooks, `hero-visual-narrative` for deep tool demos, and `editorial-typography` / `minimalist-high-whitespace` for sharp executive takes.
+4. **3-Input Antigravity IDE Hand-Off:** Pair this Layout Image (**Input 1**) with a content- & voice-matched style from [carousel-color-design-system](../carousel-color-design-system/SKILL.md) (**Input 2**), the prompt (**Input 3**), and loaded [ai-image-generation](../ai-image-generation/SKILL.md) before rendering inside Antigravity IDE.
 
 ## Reference Index
 - [Pixel Telemetry Measurement Spec](references/pixel_telemetry_spec.md)

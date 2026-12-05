@@ -22,7 +22,8 @@ Every hex token in this skill was extracted **directly from pixels** (`carousel_
 1. **Strict 60-30-10 Token Discipline:** Every deck locks 1 `bg_canvas` (~60-75% area), 1 elevated `bg_card`/`bg_surface` (~20-30% area), and 1 saturated `accent` (~5-12% area).
 2. **Zero-Hallucination Contrast Floor:** `text_primary` must clear `>= 4.5:1` WCAG AA contrast against both `bg_canvas` and `bg_card`; `text_secondary` must remain muted yet readable (`>= 4.5:1`).
 3. **Multi-Slide Polarity Rhythm:** `31` of `48` multi-slide decks deliberately alternate or shift slide polarity/surface across slides (`cover` -> `body` -> `closing`) to stop scroll fatigue.
-4. **Image-Grounded Generation:** Always pass the exact `source_image_path` listed in the selected style reference alongside the layout path.
+4. **Content- & Voice-Matched Style Selection:** Read today's topic, written post body, and `config/voice.md` FIRST before picking a style — choose `obsidian-dark` or `bold-corporate-blue` for serious CVE advisories, architecture showdowns, and hard-tech teardowns; choose `warm-editorial` or `clean-light-minimal` for creator lessons & calm UI playbooks.
+5. **3-Input + Loaded Skills Generation in Antigravity IDE:** Pass `(1)` chosen Layout Reference + `(2)` chosen Color Palette Reference (`source_image_path` below) + `(3)` tailored Prompt together with `ai-image-generation` and design-system skills into Antigravity IDE.
 
 ## Reference Files
 - [Full Carousel Styling Principles Guide](references/styling_principles.md)

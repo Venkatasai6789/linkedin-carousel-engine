@@ -169,6 +169,68 @@ def _write_curated_sidecars(
     (work_dir / "palette_spec.json").write_text(spec.model_dump_json(indent=2), encoding="utf-8")
 
 
+def _infer_content_and_voice_preferences(
+    domain: TrendDomain,
+    topic: str = "",
+    post_body: str = "",
+    slot_kind: str = "",
+    experimental_format: str | None = None,
+    voice_tone: str = "",
+) -> tuple[tuple[str, ...], tuple[str, ...], set[str]]:
+    """Infer ideal layout archetypes, voice-aligned color styles, and content tokens from written post."""
+    blob = f"{topic}\n{post_body}".lower()
+    voice_blob = voice_tone.lower()
+    exp = (experimental_format or "").lower()
+
+    is_comparison = (
+        exp == "tool_showdown"
+        or any(tok in blob for tok in ("showdown", " vs ", "versus", "comparison", "coupled", "decoupled", "tradeoff", "before", "after"))
+    )
+    is_security = (
+        domain == TrendDomain.CYBERSECURITY
+        or any(tok in blob for tok in ("cve-", "cisa", "kev", "vulnerability", "authorization", "bypass", "exploit", "security", "breach", "apim", "vault", "auth"))
+    )
+    is_ui_editorial = (
+        domain == TrendDomain.UI_UX
+        or any(tok in blob for tok in ("typography", "whitespace", "design system", "figma", "minimalist", "editorial", "layout"))
+    )
+
+    if is_comparison and is_security:
+        arch_prefs = ("split-comparison", "structured-framework-grid", "editorial-typography", "hero-visual-narrative")
+    elif is_comparison:
+        arch_prefs = ("split-comparison", "structured-framework-grid", "hero-visual-narrative")
+    elif is_ui_editorial:
+        arch_prefs = ("editorial-typography", "minimalist-high-whitespace", "hero-visual-narrative", "structured-framework-grid")
+    elif slot_kind == "knowledge_carousel":
+        arch_prefs = ("structured-framework-grid", "hero-visual-narrative", "split-comparison", "editorial-typography")
+    else:
+        arch_prefs = ("structured-framework-grid", "hero-visual-narrative", "editorial-typography", "split-comparison")
+
+    if is_security:
+        style_prefs = ("obsidian-dark", "bold-corporate-blue", "monochrome-high-contrast")
+    elif is_ui_editorial:
+        style_prefs = ("clean-light-minimal", "warm-editorial", "monochrome-high-contrast", "obsidian-dark")
+    elif any(k in voice_blob for k in ("obsidian", "minimal", "technical", "systems", "engineer")):
+        style_prefs = ("obsidian-dark", "bold-corporate-blue", "clean-light-minimal", "vibrant-gradient-tech")
+    else:
+        style_prefs = ("bold-corporate-blue", "obsidian-dark", "clean-light-minimal", "vibrant-gradient-tech")
+
+    tokens = {w for w in "".join(c if c.isalnum() else " " for c in blob).split() if len(w) >= 4}
+    return arch_prefs, style_prefs, tokens
+
+
+_OFF_TOPIC_PENALTY_TERMS = (
+    "latte",
+    "hibiscus",
+    "food-produce",
+    "animal-pencil",
+    "english-school",
+    "photography-carousel",
+    "photographers",
+    "side-hustle",
+)
+
+
 def select_curated_design_refs(
     date_ist: str,
     domain: TrendDomain,
@@ -180,8 +242,13 @@ def select_curated_design_refs(
     preferred_archetype: str | None = None,
     layout_step_offset: int = 0,
     palette_step_offset: int = 0,
+    topic: str = "",
+    post_body: str = "",
+    slot_kind: str = "",
+    experimental_format: str | None = None,
+    voice_tone: str = "",
 ) -> CuratedRefSelection:
-    """Select non-repeating curated layout & palette references from design_system/ without web scraping."""
+    """Select content- & voice-matched non-repeating curated layout & palette refs without web scraping."""
     idx_file = design_system_root / "design_system_index.json"
     if not idx_file.exists():
         raise FileNotFoundError(
@@ -196,39 +263,76 @@ def select_curated_design_refs(
     blocked_layouts = {x.split("|", 1)[0] for x in (used_layout_ids or set())} | set(used_layout_ids or set())
     blocked_palettes = {x.split("|", 1)[0] for x in (used_palette_ids or set())} | set(used_palette_ids or set())
     cat_prefs = _DOMAIN_CATEGORY_PREFS.get(domain, ("tech-and-ai", "b2b-marketing"))
-    seed = int(hashlib.sha256(date_ist.encode("utf-8")).hexdigest(), 16)
+    arch_prefs, style_prefs, content_tokens = _infer_content_and_voice_preferences(
+        domain=domain,
+        topic=topic,
+        post_body=post_body,
+        slot_kind=slot_kind,
+        experimental_format=experimental_format,
+        voice_tone=voice_tone,
+    )
+    seed = int(hashlib.sha256(f"{date_ist}:{topic}".encode("utf-8")).hexdigest(), 16)
 
-    def _score_layout(d: dict[str, object]) -> tuple[int, int, int, int, str]:
+    def _layout_rank(d: dict[str, object]) -> tuple[int, int, str]:
         sid = str(d["source_id"])
-        unblocked = 0 if sid in blocked_layouts else 1
-        multi_bonus = 1 if d.get("kind") == "multi_slide" else 0
-        arch_match = 1 if (preferred_archetype and d.get("dominant_archetype") == preferred_archetype) else 0
-        cat = str(d.get("category", ""))
-        cat_score = len(cat_prefs) - cat_prefs.index(cat) if cat in cat_prefs else 0
-        return (unblocked, arch_match, multi_bonus, cat_score, sid)
+        unblocked = 1 if sid not in blocked_layouts else 0
+        org = str(d.get("organizer_name", "")).lower()
+        cat = str(d.get("category", "")).lower()
+        arch = str(d.get("dominant_archetype", ""))
+        style = str(d.get("primary_style", ""))
 
-    ranked_layouts = sorted(decks, key=_score_layout, reverse=True)
-    # Deterministic date-rotation inside top tier unless swapped explicitly
-    top_tier = [d for d in ranked_layouts if str(d["source_id"]) not in blocked_layouts] or ranked_layouts
-    layout_pick = top_tier[(seed + layout_step_offset) % len(top_tier)]
+        score = 0
+        if preferred_archetype and arch == preferred_archetype:
+            score += 40
+        elif arch in arch_prefs:
+            score += 24 - 6 * arch_prefs.index(arch)
+        if style in style_prefs:
+            score += 12 - 3 * style_prefs.index(style)
+        if d.get("kind") == "multi_slide":
+            score += 10
+        if cat in cat_prefs:
+            score += 8 - 2 * cat_prefs.index(cat)
+        name_tokens = set(org.replace("-", " ").split()) | set(cat.replace("-", " ").split())
+        score += min(12, 4 * len(content_tokens & name_tokens))
+        if any(bad in org for bad in _OFF_TOPIC_PENALTY_TERMS):
+            score -= 30
+        return (unblocked, score, sid)
 
-    # Select palette matching layout category/preferred style without repeating prior days
-    def _score_palette(d: dict[str, object]) -> tuple[int, int, int, int, str]:
+    ranked_layouts = sorted(decks, key=_layout_rank, reverse=True)
+    unblocked_layouts = [d for d in ranked_layouts if str(d["source_id"]) not in blocked_layouts] or ranked_layouts
+    best_l_score = _layout_rank(unblocked_layouts[0])[1]
+    top_layout_pool = [d for d in unblocked_layouts if _layout_rank(d)[1] >= best_l_score - 6][:5] or unblocked_layouts[:1]
+    layout_pick = top_layout_pool[(seed + layout_step_offset) % len(top_layout_pool)]
+
+    def _palette_rank(d: dict[str, object]) -> tuple[int, int, str]:
         sid = str(d["source_id"])
-        unblocked = 0 if sid in blocked_palettes else 1
-        style_match = 1 if (preferred_style and d.get("primary_style") == preferred_style) else 0
-        same_as_layout = 1 if sid == str(layout_pick["source_id"]) else 0
-        cat = str(d.get("category", ""))
-        cat_score = len(cat_prefs) - cat_prefs.index(cat) if cat in cat_prefs else 0
-        return (unblocked, style_match, cat_score, same_as_layout, sid)
+        unblocked = 1 if sid not in blocked_palettes else 0
+        org = str(d.get("organizer_name", "")).lower()
+        cat = str(d.get("category", "")).lower()
+        style = str(d.get("primary_style", ""))
 
-    ranked_palettes = sorted(decks, key=_score_palette, reverse=True)
+        score = 0
+        if preferred_style and style == preferred_style:
+            score += 45
+        elif style in style_prefs:
+            score += 28 - 6 * style_prefs.index(style)
+        if cat in cat_prefs:
+            score += 8 - 2 * cat_prefs.index(cat)
+        if sid == str(layout_pick["source_id"]):
+            score += 6
+        if any(bad in org for bad in _OFF_TOPIC_PENALTY_TERMS):
+            score -= 30
+        return (unblocked, score, sid)
+
+    ranked_palettes = sorted(decks, key=_palette_rank, reverse=True)
     pal_pool = [d for d in ranked_palettes if str(d["source_id"]) not in blocked_palettes] or ranked_palettes
     if preferred_style:
         styled = [d for d in pal_pool if d.get("primary_style") == preferred_style]
         if styled:
             pal_pool = styled
-    palette_pick = pal_pool[(seed + 3 + palette_step_offset) % len(pal_pool)]
+    best_p_score = _palette_rank(pal_pool[0])[1]
+    top_pal_pool = [d for d in pal_pool if _palette_rank(d)[1] >= best_p_score - 6][:5] or pal_pool[:1]
+    palette_pick = top_pal_pool[(seed + palette_step_offset) % len(top_pal_pool)]
 
     work_dir.mkdir(parents=True, exist_ok=True)
     curated_refs_dir = work_dir / "curated_refs"

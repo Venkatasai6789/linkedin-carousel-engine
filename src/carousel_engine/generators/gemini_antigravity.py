@@ -119,13 +119,17 @@ class GeminiApiCliImageBackend:
 
 
 IMAGE_SKILL_PRIORITY = (
+    "skill-linkedin-carousel-automation",
+    "ai-image-generation",
+    "carousel-layout-library",
+    "carousel-color-design-system",
     "gemini-antigravity-carousel",
     "flux-carousel-prompt-engineer",
-    "pinterest-inspiration-research",
-    "flux-kaggle-carousel-pipeline",
     "carousel-writer",
     "linkedin-autopost-pipeline",
     "linkedin-humanized-minimal",
+    "pinterest-inspiration-research",
+    "flux-kaggle-carousel-pipeline",
 )
 
 
@@ -138,8 +142,8 @@ def _strip_frontmatter(raw: str) -> str:
     return text
 
 
-def load_image_generation_skills(skills_root: Path, skill_char_limit: int = 550) -> str:
-    """Load every workspace image/carousel generation skill concisely so no skill gets truncated away."""
+def load_image_generation_skills(skills_root: Path, skill_char_limit: int = 380) -> str:
+    """Load every workspace image/carousel generation skill concisely so no priority skill gets truncated away."""
     if not skills_root.exists():
         return ""
     sections: list[str] = []
@@ -154,13 +158,17 @@ def load_image_generation_skills(skills_root: Path, skill_char_limit: int = 550)
             seen_files.add(skill_md.resolve())
             body = _strip_frontmatter(skill_md.read_text(encoding="utf-8"))[:skill_char_limit]
             sections.append(f"### Skill: {name}/SKILL.md\n{body}")
+        ref_loaded = 0
         for md in sorted(skill_dir.rglob("*.md")):
             resolved = md.resolve()
             if resolved in seen_files:
                 continue
             seen_files.add(resolved)
-            body = _strip_frontmatter(md.read_text(encoding="utf-8"))[:260]
+            if ref_loaded >= 1:
+                continue
+            body = _strip_frontmatter(md.read_text(encoding="utf-8"))[:220]
             sections.append(f"### Skill: {name}/{md.name}\n{body}")
+            ref_loaded += 1
 
     for md in sorted(skills_root.rglob("SKILL.md")):
         resolved = md.resolve()
@@ -182,7 +190,7 @@ def build_gemini_3input_prompt(
     pal = job.palette
     ui_list = ", ".join(da.ui_elements)
     zones = json.dumps(da.spatial_zones)
-    skill_block = f"\nLOADED IMAGE SKILLS:\n{skills_context[:7000]}\n" if skills_context else ""
+    skill_block = f"\nLOADED IMAGE SKILLS:\n{skills_context[:14000]}\n" if skills_context else ""
     slide_tools = slide.tool_mentions or (job.tool_mentions[:2] if slide.index == 1 else [])
     tool_lines = ""
     if slide_tools:

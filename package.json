@@ -1,0 +1,20 @@
+{
+  "name": "skill-linkedin-carousel-automation",
+  "version": "2.0.0",
+  "description": "Skill-driven LinkedIn carousel automation with pixel-verified curated layouts, non-hallucinated style palettes, Google Drive asset hydration, and Telegram Co-Pilot.",
+  "type": "module",
+  "bin": {
+    "skill-linkedin-carousel-automation": "./bin/cli.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Venkatasai6789/linkedin-carousel-engine.git"
+  },
+  "keywords": [
+    "ai-skills",
+    "linkedin-carousel",
+    "design-system",
+    "antigravity",
+    "telegram-bot"
+  ]
+}

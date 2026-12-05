@@ -19,6 +19,7 @@ design_system/**/*.png
 design_system/**/*.jpg
 design_system/**/*.jpeg
 design_system/**/*.webp
+*.zip
 .scratch/
 logs/
 

@@ -5,16 +5,26 @@
 <br/><br/>
 
 [![Version v2.0.0](https://img.shields.io/badge/version-v2.0.0%20Skill%20Automation-031802?style=flat-square&logo=github&logoColor=5FBA0E&labelColor=030303)](https://github.com/Venkatasai6789/linkedin-carousel-engine/releases)
+[![Google Drive Asset Pack](https://img.shields.io/badge/Google%20Drive-439%20Slides%20%2B%20Palettes-031802?style=flat-square&logo=googledrive&logoColor=5FBA0E&labelColor=030303)](https://drive.google.com/drive/folders/14-5iRKke0xzfHpKcfE5nfzRvq2s0NMq-)
 [![CI Quality Gate](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/ci.yml)
 [![Daily Cloud Prep Bundle](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-prep-bundle.yml/badge.svg)](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-prep-bundle.yml)
 [![Daily LinkedIn Auto-Post](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-linkedin-autopost.yml/badge.svg)](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-linkedin-autopost.yml)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-031802?style=flat-square&logo=python&logoColor=5FBA0E&labelColor=030303)](pyproject.toml)
-[![Pytest Suite](https://img.shields.io/badge/tests-95%20passed-5FBA0E?style=flat-square&logo=pytest&logoColor=F0F6EE&labelColor=030303)](tests/)
+[![Pytest Suite](https://img.shields.io/badge/tests-97%20passed-5FBA0E?style=flat-square&logo=pytest&logoColor=F0F6EE&labelColor=030303)](tests/)
 [![Antigravity Pro](https://img.shields.io/badge/Antigravity-Pro%20%7C%20nano--banana--2.1-031802?style=flat-square&logo=googlegemini&logoColor=5FBA0E&labelColor=030303)](src/carousel_engine/generators/gemini_antigravity.py)
 
 # Skill LinkedIn Carousel Automation (`v2.0.0`)
 
-**Hands-free Skill-Driven LinkedIn carousel production, interactive Telegram Co-Pilot, & publishing system** built on curated **pixel-by-pixel analyzed carousel layouts** (`design_system/layouts/`) + **non-hallucinated WCAG-verified style palettes** (`design_system/palettes_by_style/`) encoded into modular agent **Skills** (`.agents/skills/carousel-layout-library/` & `.agents/skills/carousel-color-design-system/`) — eliminating unstable runtime Pinterest scraping.
+**Hands-free Skill-Driven LinkedIn carousel production, interactive Telegram Co-Pilot, & publishing system** pairing **pixel-by-pixel analyzed curated layouts** (`design_system/layouts/`) + **non-hallucinated WCAG-verified style palettes** (`design_system/palettes_by_style/`) encoded into **27 modular IDE Skills** (`.agents/skills/`), connected directly to a public **Google Drive Visual Asset Pack** (`439` curated slides + `115` pixel zone & swatch diagrams) so GitHub stays fast and clean while teams choose 1-click Google Drive hydration or live Pinterest scraping.
+
+### One-Command IDE Skill Install (`npx`)
+```powershell
+# Install the Root Node Skill + Layout & Color Design System Skills into Antigravity / Cursor / Claude Code / Codex:
+npx skills add Venkatasai6789/linkedin-carousel-engine --all
+
+# Or run the all-in-one installer + interactive Google Drive vs Pinterest setup wizard:
+npx --yes github:Venkatasai6789/linkedin-carousel-engine
+```
 
 </div>
 
@@ -139,20 +149,29 @@ Before anything touches LinkedIn, `review_before_publish`:
 
 ---
 
-## <img src="assets/svg/icons/cli.svg" width="20" height="20" valign="middle"/> Installation & Usage
+## <img src="assets/svg/icons/cli.svg" width="20" height="20" valign="middle"/> Installation, Google Drive Connected Library & Usage
 
 ### Prerequisites
-- Python `>= 3.13` & [`uv`](https://docs.astral.sh/uv/)
-- Google Chromium (installed via Playwright for live Pinterest DOM scraping)
+- Node.js `>= 20` (`npx skills`) & Python `>= 3.13` with [`uv`](https://docs.astral.sh/uv/)
+- **Connected Public Google Drive Asset Library (`LinkedIn-Carousel-Design-System-v2`):**
+  - **Browse on Google Drive:** [LinkedIn-Carousel-Design-System-v2 Public Folder](https://drive.google.com/drive/folders/14-5iRKke0xzfHpKcfE5nfzRvq2s0NMq-) (`48` multi-slide decks / `378` slides + `61` single slides + `115` pixel zone & swatch diagrams)
+  - **1-Click Archive Bundle (`design_system_assets_v2.zip`, `180.3 MB`):** [Direct Drive File](https://drive.google.com/file/d/1y5RpvKxAdkyoNgcAlgelojo6wA70IQS2/view?usp=drivesdk) • File ID `1y5RpvKxAdkyoNgcAlgelojo6wA70IQS2` (tracked in [`config/design_system_remote.yaml`](config/design_system_remote.yaml))
 
 ```powershell
-# 1. Clone and install dependencies
+# 1. Install IDE Skills globally or into your workspace (Antigravity, Cursor, Claude Code, Codex)
+npx skills add Venkatasai6789/linkedin-carousel-engine --all
+
+# 2. Clone & install Python dependencies
 git clone https://github.com/Venkatasai6789/linkedin-carousel-engine.git
 cd linkedin-carousel-engine
 uv sync
-uv run playwright install chromium
 
-# 2. Configure local secrets in .env (never committed)
+# 3. Interactive Asset Setup (prompts: [1] Google Drive curated pack [2] Fresh Pinterest scrape [3] JSON-only)
+uv run carousel-engine setup
+# Or non-interactive direct Google Drive hydration:
+uv run carousel-engine setup --source gdrive --yes
+
+# 4. Configure local secrets in .env (never committed)
 # GEMINI_API_KEY=...
 # GEMINI_REVIEW_API_KEY=...          # Optional dedicated reviewer key
 # LINKEDIN_CLIENT_ID=...
@@ -182,6 +201,7 @@ uv run playwright install chromium
 | `batch-prepare [--days 2] [--dynamic-pinterest] [--push]` | Pre-generate upcoming carousels (Pinterest refs + Antigravity Pro images + QA) & push organized `queue/` |
 | `harvest-carousels [--target-count 220]` | Scrape 200+ high-res LinkedIn carousel images across Pinterest, Behance, PostNitro & others (excluding webdesigns) |
 | `organize-carousels [--force]` | Analyze pixel-by-pixel + Vision grids, split multi-slide mockups into `slide_XX.png` folders, and index single slides |
+| `setup [--source gdrive\|pinterest\|skip]` | Interactive onboarding: pull public 180.3 MB Google Drive design pack (`config/design_system_remote.yaml`) or scrape Pinterest fresh |
 | `build-design-system` | Reconcile kept `organized/` carousels, extract pixel geometry + non-hallucinated palettes by style, and regenerate `.agents/skills/` |
 | `telegram-digest [--date YYYY-MM-DD]` | Push daily curated layout/palette preview, slides, PDF & inline Co-Pilot buttons (`Approve`, `Swap Layout`, `Swap Palette`, `Skip`) |
 | `telegram-bot [--once / --poll]` | Process Telegram Co-Pilot callbacks & slash commands (`/approve`, `/swap_layout`, `/swap_palette`, `/caption`, `/pause`, `/status`) |
@@ -202,8 +222,9 @@ uv run pytest -v
 
 ```text
 linkedin-carousel-engine/
-├── .agents/skills/                   # Workspace visual & editorial skill modules loaded into generation
+├── .agents/skills/                   # 27 IDE skills (Root Node `skill-linkedin-carousel-automation`, `carousel-layout-library`, `carousel-color-design-system`, ...)
 ├── .github/workflows/                # ci.yml, daily-prep-bundle.yml (08:30 IST), daily-linkedin-autopost.yml (09:00 IST)
+├── bin/cli.mjs & package.json        # `npx` IDE Skill installer & interactive setup launcher
 ├── assets/
 │   ├── inspirations/                 # Built-in fallback visual references
 │   ├── showcase/                     # Verified sample inputs, Canny map, rendered slides & comparison sheet
@@ -213,12 +234,13 @@ linkedin-carousel-engine/
 │   ├── brand.yaml                    # Author branding ('P Venkata Sai') & pinned signature layout/palette
 │   ├── brand_profile.md & voice.md   # Editorial voice constraints enforced by Pre-Publish Reviewer
 │   ├── curriculum.yaml               # Evergreen full-stack, backend, AI & UI/UX carousel topics
+│   ├── design_system_remote.yaml     # Public Google Drive folder URL, ZIP file ID & SHA-256 checksum
 │   └── linkedin_schedule.yaml        # 7-day cadence mixing live trends and curriculum carousels
 ├── data/published_history.json       # IST idempotency ledger, URNs & used pin/URL history
 ├── design_system/                    # Pixel-by-pixel layouts/ telemetry & non-hallucinated palettes_by_style/ catalogs
 ├── queue/YYYY-MM-DD/                 # Daily portable cloud-to-Watchtower handoff bundles
 ├── src/carousel_engine/
-│   ├── design_system/                # Pixel geometry analyzer, style palette quantizer, skill generator & non-repeating selector
+│   ├── design_system/                # Pixel geometry analyzer, style palette quantizer, GDrive hydration, skill builder & selector
 │   ├── extraction/                   # Vision layout isolation, Canny map & reference extractor
 │   ├── generators/                   # Antigravity Pro IDE backend, Gemini API/CLI & inference.sh runners
 │   ├── linkedin/                     # Planner, writer, OAuth, REST client, reviewer agent & Watchtower
@@ -228,5 +250,5 @@ linkedin-carousel-engine/
 │   ├── telegram/                     # Interactive Co-Pilot bot, inline approval buttons & command processor
 │   ├── templates/                    # Pure-Pillow palette pixel quantizer
 │   └── trends/                       # 8-source live scraper, vetting, link verifier & tool catalog
-└── tests/                            # 95 automated unit & contract tests
+└── tests/                            # 97 automated unit & contract tests
 ```

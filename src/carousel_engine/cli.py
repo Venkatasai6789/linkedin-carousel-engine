@@ -1129,6 +1129,21 @@ def prepare_bundle_cmd(
             typer.echo(f"Trend scraping failed during prepare-bundle: {exc}", err=True)
             raise typer.Exit(code=1) from exc
 
+    if not offline and not dynamic_pinterest and layout_ref is None and palette_ref is None:
+        from carousel_engine.design_system.gdrive_assets import (
+            download_gdrive_design_pack,
+            has_local_organized_assets,
+            prompt_source_choice,
+        )
+
+        if not has_local_organized_assets() and sys.stdin.isatty():
+            chosen = prompt_source_choice()
+            if chosen == "gdrive":
+                count, _ = download_gdrive_design_pack()
+                typer.echo(f"Downloaded and extracted {count} curated design-system files from Google Drive.")
+            elif chosen == "pinterest":
+                dynamic_pinterest = True
+
     bundle = prepare_daily_bundle(
         target_date_str=target_date.isoformat(),
         queue_root=queue_root,
@@ -1497,6 +1512,54 @@ def telegram_bot_cmd(
             poll_seconds=poll_seconds,
         )
     typer.echo(json.dumps(res, indent=2))
+
+
+@app.command("setup")
+def setup_cmd(
+    source: Optional[str] = typer.Option(
+        None,
+        "--source",
+        help="Asset source choice: gdrive | pinterest | skip (interactive prompt if omitted)",
+    ),
+    file_id: Optional[str] = typer.Option(None, help="Optional Google Drive file ID or URL override"),
+    target_count: int = typer.Option(220, min=10, max=400, help="Target count when choosing Pinterest scraping"),
+    yes: bool = typer.Option(False, "--yes", "-y", help="Accept recommended default without waiting on prompt"),
+    force: bool = typer.Option(False, help="Re-download Google Drive pack even if organized/ already exists"),
+) -> None:
+    """Interactive setup: download curated pixel-verified layouts from Google Drive OR scrape fresh Pinterest slides."""
+    from carousel_engine.design_system import build_design_system, generate_design_system_skills
+    from carousel_engine.design_system.gdrive_assets import (
+        download_gdrive_design_pack,
+        has_local_organized_assets,
+        prompt_source_choice,
+    )
+
+    normalized: Optional[str] = source.strip().lower() if source else ("gdrive" if yes else None)
+    if normalized not in {None, "gdrive", "pinterest", "skip"}:
+        typer.echo("Invalid --source. Choose gdrive, pinterest, or skip.", err=True)
+        raise typer.Exit(code=2)
+
+    chosen = prompt_source_choice(non_interactive_source=normalized)  # type: ignore[arg-type]
+    if chosen == "gdrive":
+        if has_local_organized_assets() and not force:
+            typer.echo("Curated organized/ layouts already present locally (pass --force to re-download from Google Drive).")
+            return
+        extracted, sha = download_gdrive_design_pack(file_id=file_id)
+        typer.echo(f"Downloaded and extracted {extracted} files from Google Drive (sha256={sha[:12]}...).")
+    elif chosen == "pinterest":
+        from carousel_engine.pinterest.harvester import harvest_linkedin_carousels
+        from carousel_engine.pinterest.splitter import organize_carousel_library
+
+        typer.echo(f"Harvesting {target_count} high-res carousel references from Pinterest & multi-platform sources...")
+        harvest_linkedin_carousels(target_count=target_count)
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if api_key:
+            organize_carousel_library(api_key=api_key)
+            build_design_system()
+            generate_design_system_skills()
+        typer.echo("Pinterest harvest setup completed.")
+    else:
+        typer.echo("Skipped binary asset download; using tracked git design_system/ JSON & Skill .md files.")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 ---
 name: linkedin-humanized-minimal
-description: Enforces minimalistic, high-signal, non-AI-sounding LinkedIn copy flow: punchy 140-char hook, distilled insight (never a full article dump), natural builder rhythm, and 3-4 rotated niche hashtags with source links in first comment.
+description: "Enforces minimalistic, high-signal, non-AI-sounding LinkedIn copy flow: punchy 140-char hook, distilled insight (never a full article dump), natural builder rhythm, and 3-4 rotated niche hashtags with source links in first comment."
 ---
 
 # Humanized & Minimalistic LinkedIn Flow

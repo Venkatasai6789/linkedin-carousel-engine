@@ -1385,15 +1385,15 @@ def build_windows_powershell_task_commands(
         f"--once --watch-window-minutes {watch_window_minutes} --poll-interval {poll_interval_seconds} "
         f"--power-after {power_after}{battery_flag} *>> 'logs\\watchtower.log'"
     )
-    hidden_ps = hidden_runner.replace("'", "''")
-    hidden_arg = f"-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command '{hidden_ps}'"
+    hidden_arg = f'-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "{hidden_runner}"'
+    hidden_arg_ps = hidden_arg.replace("'", "''")
     exec_limit_mins = max(watch_window_minutes + 2, 16)
 
     cmds: list[list[str]] = []
     for idx, hhmm in enumerate(times, start=1):
         task_name = f"LinkedInAutopostWatchtower_{idx}"
         ps_script = (
-            f"$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument \"{hidden_arg}\"; "
+            f"$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument '{hidden_arg_ps}'; "
             f"$trigger = New-ScheduledTaskTrigger -Daily -At '{hhmm}'; "
             "$settings = New-ScheduledTaskSettingsSet "
             "-WakeToRun "

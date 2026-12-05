@@ -1,5 +1,5 @@
 {
-  "total": 4,
+  "total": 2,
   "items": [
     {
       "date_ist": "2026-12-04",
@@ -32,38 +32,6 @@
       "post_urn": "urn:li:ugcPost:7534848370352480257",
       "draft_path": "2026-12-05/draft.json",
       "rendered_dir": "2026-12-05/rendered"
-    },
-    {
-      "date_ist": "2026-12-06",
-      "weekday": "Sun",
-      "slot_kind": "experimental",
-      "topic": "CISA KEV CVE-2026-139934 (Microsoft Azure API Management (APIM)): Microsoft Azure API Management Incorrect Authorization Vulnerability",
-      "status": "rendered",
-      "expected_slides": 3,
-      "slides_rendered": 3,
-      "has_pdf": true,
-      "review_approved": true,
-      "layout_ref_id": "f84ac908593b6bc7fe2c609a6de14f94|search_f84ac908593b|sha:c3fbefa390b2dea6",
-      "palette_ref_id": "d81194a0d5b343c48ca1033e7bfea4bd|search_d81194a0d5b3|sha:5fd97ac2b907f279",
-      "post_urn": null,
-      "draft_path": "2026-12-06/draft.json",
-      "rendered_dir": "2026-12-06/rendered"
-    },
-    {
-      "date_ist": "2026-12-07",
-      "weekday": "Mon",
-      "slot_kind": "rich_trend",
-      "topic": "Meet AI 2027 Conference (Dec 1)",
-      "status": "pending",
-      "expected_slides": 2,
-      "slides_rendered": 0,
-      "has_pdf": false,
-      "review_approved": null,
-      "layout_ref_id": "5baa6d9485965c8afbdcde7d4aa5a8ac|search_5baa6d948596|sha:61afc5c4ff61225f",
-      "palette_ref_id": "66fd6450201c9f5c2e839cbd2385d706|search_66fd6450201c|sha:ed31db9c5bde852e",
-      "post_urn": null,
-      "draft_path": "2026-12-07/draft.json",
-      "rendered_dir": "2026-12-07/rendered"
     }
   ]
 }

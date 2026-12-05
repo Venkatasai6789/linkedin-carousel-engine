@@ -80,7 +80,9 @@ from carousel_engine.linkedin import (
     exchange_linkedin_code,
     generate_linkedin_post,
     git_sync_pull,
+    is_bundle_rendered_complete,
     load_publish_history,
+    prepare_ahead_queue,
     prepare_daily_bundle,
     record_published_post,
     resolve_day_slot,
@@ -93,7 +95,9 @@ from carousel_engine.linkedin import (
     run_watchtower_once,
     today_ist,
     verify_publish_readiness,
+    write_queue_index,
 )
+from carousel_engine.linkedin.watchtower import DailyPrepBundle, _resolve_local_image_backend
 from carousel_engine.linkedin.planner import _WEEKDAY_NAMES, load_schedule
 from carousel_engine.trends.sources import TrendScrapingError, fetch_all_trends
 from carousel_engine.trends.vetter import vet_and_rank_trends
@@ -768,9 +772,10 @@ def linkedin_autopost_cmd(
     layout_ref: Optional[Path] = typer.Option(None, help="Optional explicit 4:5 Layout Reference image (scrapes live Pinterest if omitted)"),
     palette_ref: Optional[Path] = typer.Option(None, help="Optional explicit Color Palette Reference image (scrapes live Pinterest if omitted)"),
     history_path: Path = typer.Option(Path("data/published_history.json"), help="IST idempotency ledger JSON"),
+    queue_root: Path = typer.Option(DEFAULT_QUEUE_ROOT, help="Pre-rendered queue root checked before fresh synthesis"),
     out_dir: Path = typer.Option(Path("output/autopost"), help="Output directory for draft and rendered assets"),
 ) -> None:
-    """Execute daily fail-safe LinkedIn auto-post pipeline (Scrape -> Plan -> Gemini 3-Input Visual -> QA -> Publish)."""
+    """Execute daily fail-safe LinkedIn auto-post pipeline (Queued Bundle or Scrape -> Plan -> Visual -> QA -> Publish)."""
     target_date = date.fromisoformat(date_str) if date_str else today_ist()
     date_ist = target_date.isoformat()
 
@@ -790,7 +795,26 @@ def linkedin_autopost_cmd(
     if not dry_run and not token:
         typer.echo("LINKEDIN_ACCESS_TOKEN is required for live publishing (or pass --dry-run).", err=True)
         raise typer.Exit(code=1)
-    if not dry_run and not offline and not gemini_key:
+
+    queued_dir = queue_root / date_ist
+    queued_bundle_file = queued_dir / "bundle.json"
+    queued_draft_file = queued_dir / "draft.json"
+    queued_job_file = queued_dir / "flux_job.json"
+    active_bundle: DailyPrepBundle | None = None
+
+    if queued_bundle_file.exists() and queued_draft_file.exists() and queued_job_file.exists():
+        active_bundle = DailyPrepBundle.model_validate_json(queued_bundle_file.read_text(encoding="utf-8"))
+        if active_bundle.status == "published" and not force:
+            if skip_if_published:
+                typer.echo(f"Skipped cleanly: queued bundle {queued_bundle_file} is already published.")
+                return
+            typer.echo(
+                f"Aborted: queued bundle {queued_bundle_file} is already published. Pass --force to override.",
+                err=True,
+            )
+            raise typer.Exit(code=1)
+
+    if active_bundle is None and not dry_run and not offline and not gemini_key:
         typer.echo(
             "GEMINI_API_KEY is required for live LinkedIn copy/carousel generation "
             "(pass --dry-run or --offline for deterministic preview).",
@@ -798,64 +822,99 @@ def linkedin_autopost_cmd(
         )
         raise typer.Exit(code=1)
 
-    day_dir = out_dir / date_ist
+    day_dir = queued_dir if active_bundle is not None else (out_dir / date_ist)
     day_dir.mkdir(parents=True, exist_ok=True)
-
-    schedule_slots = load_schedule(schedule)
-    today_slot = schedule_slots[_WEEKDAY_NAMES[target_date.weekday()]]
-
-    if trends_file is not None and trends_file.exists():
-        raw_items = json.loads(trends_file.read_text(encoding="utf-8"))
-        trends = [TrendCandidate.model_validate(item) for item in raw_items]
-    elif offline or today_slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL:
-        trends = []
-    else:
-        try:
-            trends = vet_and_rank_trends(fetch_all_trends(), seen_urls=used_urls, verify_links=True)
-        except TrendScrapingError as exc:
-            typer.echo(f"Trend scraping failed for {date_ist}: {exc}", err=True)
-            raise typer.Exit(code=1) from exc
-
-    planned = resolve_day_slot(
-        target_date=target_date,
-        schedule_path=schedule,
-        curriculum_path=curriculum,
-        trends=trends,
-        used_urls=used_urls,
-        used_topics=used_topics,
-    )
-
-    use_offline_copy = offline or not gemini_key
-    copy_backend = (
-        GeminiLinkedInCopyBackend(
-            api_key=gemini_key,
-            model=os.environ.get("GEMINI_TEXT_MODEL", "gemini-4-hydrogen"),
-        )
-        if not use_offline_copy
-        else None
-    )
+    skills_dir = Path(".agents/skills") if Path(".agents/skills").exists() else None
 
     try:
-        skills_dir = Path(".agents/skills") if Path(".agents/skills").exists() else None
-        draft = generate_linkedin_post(
-            planned=planned,
-            brand_profile_path=brand_profile,
-            voice_path=voice_guide,
-            backend=copy_backend,
-            offline=use_offline_copy,
-            skills_dir=skills_dir,
-        )
-        if not skip_render:
-            draft = _render_autopost_media(
-                planned=planned,
-                draft=draft,
-                day_dir=day_dir,
-                brand_config_path=brand_config,
-                layout_ref_path=layout_ref,
-                palette_ref_path=palette_ref,
-                offline=offline,
-                dry_run=dry_run,
+        if active_bundle is not None:
+            draft = LinkedInPostDraft.model_validate_json(queued_draft_file.read_text(encoding="utf-8"))
+            raw_job = FluxCarouselJob.model_validate_json(queued_job_file.read_text(encoding="utf-8"))
+            local_layout = queued_dir / "layout_ref.png"
+            local_palette = queued_dir / "palette_ref.jpg"
+            job_obj = raw_job.model_copy(
+                update={
+                    "layout_ref_path": local_layout if local_layout.exists() else raw_job.layout_ref_path,
+                    "palette_ref_path": local_palette if local_palette.exists() else raw_job.palette_ref_path,
+                }
             )
+            if not skip_render:
+                expected = max(1, min(active_bundle.expected_slides, DEFAULT_MAX_DAILY_IMAGES))
+                is_carousel = expected > 1
+                rendered_dir = day_dir / "rendered"
+                if is_bundle_rendered_complete(day_dir, active_bundle):
+                    slide_paths = [rendered_dir / f"slide_{i:02d}.png" for i in range(1, expected + 1)]
+                    pdf_path = rendered_dir / "carousel.pdf"
+                    typer.echo(f"Using pre-rendered queue bundle ({len(slide_paths)} slide(s)) from {rendered_dir}")
+                else:
+                    image_backend = _resolve_local_image_backend(job_obj, offline=offline, dry_run=dry_run)
+                    slide_paths, pdf_path = generate_gemini_carousel(
+                        job=job_obj,
+                        out_dir=rendered_dir,
+                        backend=image_backend,
+                        model=DEFAULT_GEMINI_IMAGE_MODEL,
+                        skills_dir=skills_dir,
+                        max_slides=expected,
+                    )
+                draft = draft.model_copy(
+                    update={
+                        "pdf_path": pdf_path if is_carousel else None,
+                        "image_path": slide_paths[0] if not is_carousel else None,
+                    }
+                )
+        else:
+            schedule_slots = load_schedule(schedule)
+            today_slot = schedule_slots[_WEEKDAY_NAMES[target_date.weekday()]]
+
+            if trends_file is not None and trends_file.exists():
+                raw_items = json.loads(trends_file.read_text(encoding="utf-8"))
+                trends = [TrendCandidate.model_validate(item) for item in raw_items]
+            elif offline or today_slot.slot_kind == DaySlotKind.KNOWLEDGE_CAROUSEL:
+                trends = []
+            else:
+                try:
+                    trends = vet_and_rank_trends(fetch_all_trends(), seen_urls=used_urls, verify_links=True)
+                except TrendScrapingError as exc:
+                    typer.echo(f"Trend scraping failed for {date_ist}: {exc}", err=True)
+                    raise typer.Exit(code=1) from exc
+
+            planned = resolve_day_slot(
+                target_date=target_date,
+                schedule_path=schedule,
+                curriculum_path=curriculum,
+                trends=trends,
+                used_urls=used_urls,
+                used_topics=used_topics,
+            )
+
+            use_offline_copy = offline or not gemini_key
+            copy_backend = (
+                GeminiLinkedInCopyBackend(
+                    api_key=gemini_key,
+                    model=os.environ.get("GEMINI_TEXT_MODEL", "gemini-4-hydrogen"),
+                )
+                if not use_offline_copy
+                else None
+            )
+            draft = generate_linkedin_post(
+                planned=planned,
+                brand_profile_path=brand_profile,
+                voice_path=voice_guide,
+                backend=copy_backend,
+                offline=use_offline_copy,
+                skills_dir=skills_dir,
+            )
+            if not skip_render:
+                draft = _render_autopost_media(
+                    planned=planned,
+                    draft=draft,
+                    day_dir=day_dir,
+                    brand_config_path=brand_config,
+                    layout_ref_path=layout_ref,
+                    palette_ref_path=palette_ref,
+                    offline=offline,
+                    dry_run=dry_run,
+                )
 
         draft_path = day_dir / "draft.json"
         draft_path.write_text(draft.model_dump_json(indent=2), encoding="utf-8")
@@ -916,9 +975,17 @@ def linkedin_autopost_cmd(
                 post_urn=exc.post_urn,
                 comment_urn=None,
                 source_urls=draft.source_urls,
+                layout_ref_id=active_bundle.layout_ref_id if active_bundle else "",
+                palette_ref_id=active_bundle.palette_ref_id if active_bundle else "",
                 published_at_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             ),
         )
+        if active_bundle is not None:
+            queued_bundle_file.write_text(
+                active_bundle.model_copy(update={"status": "published", "post_urn": exc.post_urn}).model_dump_json(indent=2),
+                encoding="utf-8",
+            )
+            write_queue_index(queue_root=queue_root, history_path=history_path)
         typer.echo(f"WARNING: {exc} (ledger recorded to prevent duplicate posts)", err=True)
         return
     except (LinkedInAuthError, LinkedInAPIError) as exc:
@@ -934,9 +1001,23 @@ def linkedin_autopost_cmd(
             post_urn=result.post_urn or "",
             comment_urn=result.comment_urn,
             source_urls=draft.source_urls,
+            layout_ref_id=active_bundle.layout_ref_id if active_bundle else "",
+            palette_ref_id=active_bundle.palette_ref_id if active_bundle else "",
             published_at_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         ),
     )
+    if active_bundle is not None:
+        queued_bundle_file.write_text(
+            active_bundle.model_copy(
+                update={
+                    "status": "published",
+                    "post_urn": result.post_urn or "",
+                    "comment_urn": result.comment_urn,
+                }
+            ).model_dump_json(indent=2),
+            encoding="utf-8",
+        )
+        write_queue_index(queue_root=queue_root, history_path=history_path)
     typer.echo(
         f"Published {date_ist} ({draft.slot_kind.value}): post={result.post_urn} comment={result.comment_urn or 'none'}"
     )
@@ -993,6 +1074,55 @@ def prepare_bundle_cmd(
     )
     typer.echo(
         f"Prepared 3-input bundle for {bundle.date_ist} ({bundle.slot_kind.value}, {bundle.expected_slides} slide(s)) -> {queue_root / bundle.date_ist}"
+    )
+
+
+@app.command("batch-prepare")
+def batch_prepare_cmd(
+    days: int = typer.Option(2, min=1, max=7, help="Number of upcoming IST days to pre-generate and organize"),
+    start_date: Optional[str] = typer.Option(None, help="Optional start YYYY-MM-DD in Asia/Kolkata (defaults to tomorrow IST)"),
+    include_today: bool = typer.Option(False, help="Start from today IST (if unpublished) instead of tomorrow"),
+    trends_file: Optional[Path] = typer.Option(None, help="Optional pre-scraped trends JSON"),
+    queue_root: Path = typer.Option(DEFAULT_QUEUE_ROOT, help="Organized queue output root"),
+    schedule: Path = typer.Option(Path("config/linkedin_schedule.yaml"), help="7-day cadence YAML"),
+    curriculum: Path = typer.Option(Path("config/curriculum.yaml"), help="Curriculum YAML"),
+    brand_profile: Path = typer.Option(Path("config/brand_profile.md"), help="Brand profile markdown"),
+    voice_guide: Path = typer.Option(Path("config/voice.md"), help="Brand voice guide markdown"),
+    brand_config: Path = typer.Option(Path("config/brand.yaml"), help="Visual footer brand config YAML"),
+    history_path: Path = typer.Option(Path("data/published_history.json"), help="IST idempotency ledger JSON"),
+    dynamic_pinterest: bool = typer.Option(True, "--dynamic-pinterest/--signature", help="Scrape unique Pinterest layout & palette refs per queued day"),
+    require_antigravity: bool = typer.Option(True, "--require-antigravity/--allow-fallback", help="Require active Antigravity Pro session to render slides"),
+    push: bool = typer.Option(False, "--push/--no-push", help="Automatically commit & push organized queue/ to GitHub"),
+    offline: bool = typer.Option(False, help="Skip network APIs and use offline specimen backend"),
+    force: bool = typer.Option(False, help="Re-generate already prepared/rendered future dates"),
+) -> None:
+    """Pre-generate upcoming carousels (Pinterest refs + content + images + QA) into organized `queue/` and optionally push to GitHub."""
+    loaded_trends: list[TrendCandidate] | None = None
+    if trends_file is not None and trends_file.exists():
+        raw_items = json.loads(trends_file.read_text(encoding="utf-8"))
+        loaded_trends = [TrendCandidate.model_validate(item) for item in raw_items]
+
+    outcome = prepare_ahead_queue(
+        days=days,
+        start_date_str=start_date,
+        include_today=include_today,
+        queue_root=queue_root,
+        schedule_path=schedule,
+        curriculum_path=curriculum,
+        brand_profile_path=brand_profile,
+        voice_path=voice_guide,
+        brand_config_path=brand_config,
+        history_path=history_path,
+        trends=loaded_trends,
+        dynamic_pinterest=dynamic_pinterest,
+        require_antigravity=require_antigravity,
+        push_to_git=push,
+        offline=offline,
+        force=force,
+    )
+    typer.echo(
+        f"Batch Queue Summary -> {outcome.message}"
+        + (f" | Index: {outcome.index_path}" if outcome.index_path else "")
     )
 
 

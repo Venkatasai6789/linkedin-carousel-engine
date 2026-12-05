@@ -98,6 +98,8 @@ def test_cli_linkedin_autopost_dry_run_offline_carousel_passes_qa(tmp_path: Path
             "2026-12-08",  # Tuesday -> knowledge_carousel (PDF)
             "--dry-run",
             "--offline",
+            "--queue-root",
+            str(tmp_path / "empty_queue"),
             "--out-dir",
             str(out_dir),
             "--history-path",
@@ -137,10 +139,14 @@ def test_cli_linkedin_autopost_dry_run_offline_carousel_passes_qa(tmp_path: Path
             str(concise_trends),
             "--dry-run",
             "--offline",
+            "--queue-root",
+            str(tmp_path / "empty_queue"),
             "--out-dir",
             str(out_dir),
             "--history-path",
             str(history_path),
+            "--queue-root",
+            str(tmp_path / "empty_queue"),
         ],
     )
     assert res_fri.exit_code == 0, res_fri.output
@@ -227,6 +233,8 @@ def test_cli_linkedin_autopost_aborts_on_duplicate_ist_date_and_publishes_on_new
                 str(trends_file),
                 "--history-path",
                 str(history_path),
+                "--queue-root",
+                str(tmp_path / "empty_queue"),
                 "--out-dir",
                 str(tmp_path / "out"),
             ],
@@ -262,6 +270,8 @@ def test_cli_linkedin_autopost_fails_fast_without_gemini_on_live_and_records_par
             str(trends_file),
             "--history-path",
             str(history_path),
+            "--queue-root",
+            str(tmp_path / "empty_queue"),
             "--out-dir",
             str(tmp_path / "out"),
         ],
@@ -293,6 +303,8 @@ def test_cli_linkedin_autopost_fails_fast_without_gemini_on_live_and_records_par
                 str(trends_file),
                 "--history-path",
                 str(history_path),
+                "--queue-root",
+                str(tmp_path / "empty_queue"),
                 "--out-dir",
                 str(tmp_path / "out"),
             ],
@@ -302,3 +314,90 @@ def test_cli_linkedin_autopost_fails_fast_without_gemini_on_live_and_records_par
     saved = json.loads(history_path.read_text(encoding="utf-8"))
     assert [r["post_urn"] for r in saved] == ["urn:li:share:partial555"]
     assert saved[0]["comment_urn"] is None
+
+
+def test_cli_linkedin_autopost_consumes_prerendered_queue_and_updates_status(tmp_path: Path, monkeypatch):
+    from PIL import Image
+    from carousel_engine.generators.gemini_antigravity import _export_pdf
+    from carousel_engine.linkedin.watchtower import DailyPrepBundle, prepare_daily_bundle
+
+    monkeypatch.setenv("LINKEDIN_ACCESS_TOKEN", "live-test-token")
+    queue_root = tmp_path / "queue"
+    history_path = tmp_path / "published_history.json"
+    bundle = prepare_daily_bundle(
+        target_date_str="2026-12-08",
+        queue_root=queue_root,
+        history_path=history_path,
+        trends=_sample_trends(),
+        offline=True,
+    )
+    rendered_dir = queue_root / "2026-12-08" / "rendered"
+    rendered_dir.mkdir(parents=True, exist_ok=True)
+    # Write real 1080x1350 sentinel PNGs + valid PDF representing Antigravity Pro output
+    sentinel_imgs: list[Path] = []
+    for i in range(1, bundle.expected_slides + 1):
+        p = rendered_dir / f"slide_{i:02d}.png"
+        Image.new("RGB", (1080, 1350), (12, 18, 28)).save(p, format="PNG")
+        sentinel_imgs.append(p)
+    first_slide_bytes = sentinel_imgs[0].read_bytes()
+    _export_pdf(sentinel_imgs, rendered_dir / "carousel.pdf")
+
+    dry = runner.invoke(
+        app,
+        [
+            "linkedin-autopost",
+            "--date",
+            "2026-12-08",
+            "--dry-run",
+            "--offline",
+            "--queue-root",
+            str(queue_root),
+            "--history-path",
+            str(history_path),
+        ],
+    )
+    assert dry.exit_code == 0, dry.output
+    assert "Using pre-rendered queue bundle" in dry.output
+    # Exact pre-rendered Antigravity slide bytes must remain untouched!
+    assert sentinel_imgs[0].read_bytes() == first_slide_bytes
+
+    with respx.mock(assert_all_called=True) as mock_http:
+        mock_http.get("https://api.linkedin.com/v2/userinfo").mock(
+            return_value=httpx.Response(200, json={"sub": "member42"})
+        )
+        mock_http.post("https://api.linkedin.com/rest/documents?action=initializeUpload").mock(
+            return_value=httpx.Response(
+                200,
+                json={"value": {"uploadUrl": "https://upload.linkedin.test/doc", "document": "urn:li:document:q1"}},
+            )
+        )
+        mock_http.put("https://upload.linkedin.test/doc").mock(return_value=httpx.Response(201))
+        mock_http.get("https://api.linkedin.com/rest/documents/urn%3Ali%3Adocument%3Aq1").mock(
+            return_value=httpx.Response(200, json={"status": "AVAILABLE"})
+        )
+        mock_http.post("https://api.linkedin.com/rest/posts").mock(
+            return_value=httpx.Response(201, headers={"x-restli-id": "urn:li:ugcPost:queued777"})
+        )
+        mock_http.post(
+            "https://api.linkedin.com/rest/socialActions/urn%3Ali%3AugcPost%3Aqueued777/comments"
+        ).mock(return_value=httpx.Response(201, json={"id": "comment_q1"}))
+        live = runner.invoke(
+            app,
+            [
+                "linkedin-autopost",
+                "--date",
+                "2026-12-08",
+                "--offline",
+                "--queue-root",
+                str(queue_root),
+                "--history-path",
+                str(history_path),
+            ],
+        )
+        assert live.exit_code == 0, live.output
+        assert "urn:li:ugcPost:queued777" in live.output
+
+    updated = DailyPrepBundle.model_validate_json((queue_root / "2026-12-08" / "bundle.json").read_text(encoding="utf-8"))
+    assert updated.status == "published"
+    assert updated.post_urn == "urn:li:ugcPost:queued777"
+    assert "urn:li:ugcPost:queued777" in (queue_root / "INDEX.md").read_text(encoding="utf-8")

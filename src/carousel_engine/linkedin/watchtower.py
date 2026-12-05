@@ -118,6 +118,16 @@ class WatchtowerOutcome(BaseModel):
     message: str = ""
 
 
+class BatchPrepOutcome(BaseModel):
+    prepared_dates: list[str] = Field(default_factory=list)
+    rendered_dates: list[str] = Field(default_factory=list)
+    skipped_dates: list[str] = Field(default_factory=list)
+    waiting_antigravity_dates: list[str] = Field(default_factory=list)
+    pushed_to_git: bool = False
+    index_path: Path | None = None
+    message: str = ""
+
+
 class WifiStatus(BaseModel):
     connected: bool
     ssid: str | None = None
@@ -630,6 +640,145 @@ def _local_pin(path: Path) -> PinAsset:
     )
 
 
+def collect_queue_used_history(
+    queue_root: Path = DEFAULT_QUEUE_ROOT,
+    exclude_date_ist: str | None = None,
+) -> tuple[set[str], set[str]]:
+    """Collect URLs and topics already allocated in queued bundles so multi-day pre-gen never repeats."""
+    used_urls: set[str] = set()
+    used_topics: set[str] = set()
+    if not queue_root.exists():
+        return used_urls, used_topics
+    for day_dir in sorted(queue_root.iterdir()):
+        if not day_dir.is_dir():
+            continue
+        if exclude_date_ist and day_dir.name == exclude_date_ist:
+            continue
+        bpath = day_dir / "bundle.json"
+        if bpath.exists():
+            try:
+                bundle = DailyPrepBundle.model_validate_json(bpath.read_text(encoding="utf-8"))
+                if bundle.topic.strip():
+                    used_topics.add(bundle.topic.strip())
+            except Exception:
+                pass
+        dpath = day_dir / "draft.json"
+        if dpath.exists():
+            try:
+                draft = LinkedInPostDraft.model_validate_json(dpath.read_text(encoding="utf-8"))
+                if draft.topic.strip():
+                    used_topics.add(draft.topic.strip())
+                for url in draft.source_urls:
+                    cleaned = url.strip().rstrip("/")
+                    if cleaned:
+                        used_urls.add(cleaned)
+            except Exception:
+                pass
+    return used_urls, used_topics
+
+
+def is_bundle_rendered_complete(
+    day_q: Path,
+    bundle: DailyPrepBundle,
+    max_daily_images: int = DEFAULT_MAX_DAILY_IMAGES,
+) -> bool:
+    """Return True when every expected PNG slide (and carousel.pdf for multi-slide decks) exists in rendered/."""
+    expected = max(1, min(bundle.expected_slides, max_daily_images))
+    rendered_dir = day_q / "rendered"
+    slides_ok = all((rendered_dir / f"slide_{i:02d}.png").exists() for i in range(1, expected + 1))
+    if not slides_ok:
+        return False
+    if expected > 1 and not (rendered_dir / "carousel.pdf").exists():
+        return False
+    return True
+
+
+def write_queue_index(
+    queue_root: Path = DEFAULT_QUEUE_ROOT,
+    history_path: Path = Path("data/published_history.json"),
+) -> Path:
+    """Write organized `queue/queue_index.json` and `queue/INDEX.md` reflecting all queued dates."""
+    from datetime import date as date_cls
+
+    queue_root.mkdir(parents=True, exist_ok=True)
+    history = load_publish_history(history_path)
+    hist_by_date = {rec.date_ist: rec for rec in history}
+
+    entries: list[dict] = []
+    for day_dir in sorted(queue_root.iterdir()):
+        if not day_dir.is_dir():
+            continue
+        bpath = day_dir / "bundle.json"
+        if not bpath.exists():
+            continue
+        try:
+            bundle = DailyPrepBundle.model_validate_json(bpath.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        expected = max(1, min(bundle.expected_slides, DEFAULT_MAX_DAILY_IMAGES))
+        rendered_dir = day_dir / "rendered"
+        rendered_count = sum(
+            1 for i in range(1, expected + 1) if (rendered_dir / f"slide_{i:02d}.png").exists()
+        )
+        has_pdf = (rendered_dir / "carousel.pdf").exists()
+        review_approved: bool | None = None
+        rpath = day_dir / "review_report.json"
+        if rpath.exists():
+            try:
+                review_approved = bool(json.loads(rpath.read_text(encoding="utf-8")).get("approved"))
+            except Exception:
+                review_approved = None
+        hist_rec = hist_by_date.get(bundle.date_ist)
+        effective_status = "published" if hist_rec is not None else bundle.status
+        post_urn = hist_rec.post_urn if hist_rec is not None else bundle.post_urn
+        try:
+            weekday = date_cls.fromisoformat(bundle.date_ist).strftime("%a")
+        except ValueError:
+            weekday = ""
+        entries.append(
+            {
+                "date_ist": bundle.date_ist,
+                "weekday": weekday,
+                "slot_kind": bundle.slot_kind.value,
+                "topic": bundle.topic,
+                "status": effective_status,
+                "expected_slides": expected,
+                "slides_rendered": rendered_count,
+                "has_pdf": has_pdf,
+                "review_approved": review_approved,
+                "layout_ref_id": bundle.layout_ref_id,
+                "palette_ref_id": bundle.palette_ref_id,
+                "post_urn": post_urn,
+                "draft_path": f"{bundle.date_ist}/draft.json",
+                "rendered_dir": f"{bundle.date_ist}/rendered",
+            }
+        )
+
+    json_path = queue_root / "queue_index.json"
+    _atomic_write_json(json_path, {"total": len(entries), "items": entries})
+
+    lines = [
+        "# Organized LinkedIn Carousel Queue",
+        "",
+        "| Date (IST) | Day | Slot | Topic | Media | QA Review | Status | LinkedIn URN |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for item in entries:
+        media = f"{item['slides_rendered']}/{item['expected_slides']} PNG" + (" + PDF" if item["has_pdf"] else "")
+        qa_str = "PASS" if item["review_approved"] is True else ("FAIL" if item["review_approved"] is False else "pending")
+        urn = item["post_urn"] or "-"
+        topic_cell = str(item["topic"]).replace("|", "/").replace("\n", " ")[:68]
+        lines.append(
+            f"| `{item['date_ist']}` | {item['weekday']} | `{item['slot_kind']}` | {topic_cell} | "
+            f"{media} | {qa_str} | `{item['status']}` | `{urn}` |"
+        )
+    if not entries:
+        lines.append("| - | - | - | *(empty queue)* | - | - | - | - |")
+    md_path = queue_root / "INDEX.md"
+    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return md_path
+
+
 def prepare_daily_bundle(
     target_date_str: str | None = None,
     queue_root: Path = DEFAULT_QUEUE_ROOT,
@@ -660,6 +809,15 @@ def prepare_daily_bundle(
     if not force and bundle_file.exists():
         existing = DailyPrepBundle.model_validate_json(bundle_file.read_text(encoding="utf-8"))
         if existing.status == "published" or already_published_in_history:
+            write_queue_index(queue_root=queue_root, history_path=history_path)
+            return existing
+        if (
+            existing.status in {"pending", "rendered"}
+            and (day_q / "draft.json").exists()
+            and (day_q / "flux_job.json").exists()
+            and is_bundle_rendered_complete(day_q, existing)
+        ):
+            write_queue_index(queue_root=queue_root, history_path=history_path)
             return existing
     if not force and already_published_in_history:
         raise RuntimeError(f"Refusing to prepare bundle for {date_ist}: already published in {history_path}.")
@@ -674,6 +832,9 @@ def prepare_daily_bundle(
             stale_file.unlink(missing_ok=True)
     used_urls = {url.rstrip("/") for rec in history for url in rec.source_urls if url.strip()}
     used_topics = {rec.topic for rec in history}
+    q_urls, q_topics = collect_queue_used_history(queue_root=queue_root, exclude_date_ist=date_ist)
+    used_urls |= q_urls
+    used_topics |= q_topics
 
     planned: DailyPlannedSlot = resolve_day_slot(
         target_date=target_date,
@@ -823,7 +984,16 @@ def prepare_daily_bundle(
         expected_slides=expected_slides,
     )
     (day_q / "bundle.json").write_text(bundle.model_dump_json(indent=2), encoding="utf-8")
+    write_queue_index(queue_root=queue_root, history_path=history_path)
     return bundle
+
+
+def has_antigravity_session() -> bool:
+    """Return True when active Antigravity IDE ConversationService credentials exist in env."""
+    return bool(
+        os.environ.get("ANTIGRAVITY_LS_ADDRESS", "").strip()
+        and os.environ.get("ANTIGRAVITY_CSRF_TOKEN", "").strip()
+    )
 
 
 def _load_daily_image_count(state_path: Path, date_ist: str) -> tuple[dict, int]:
@@ -840,6 +1010,47 @@ def _increment_daily_image_count(state_path: Path, date_ist: str, count: int) ->
     _atomic_write_json(state_path, raw)
 
 
+def _regenerate_failed_slides(
+    job: FluxCarouselJob,
+    rendered_dir: Path,
+    failed_indices: list[int],
+    expected: int,
+    backend: GeminiImageBackend,
+    skills_dir: Path | None,
+    pdf_path: Path,
+) -> int:
+    """Regenerate only Reviewer-rejected slide indices and rebuild carousel.pdf if multi-slide."""
+    import io
+    from PIL import Image as PILImage
+    from carousel_engine.generators.gemini_antigravity import (
+        DEFAULT_IMAGE_SKILLS_DIR,
+        LINKEDIN_SLIDE_SIZE,
+        _export_pdf,
+        build_gemini_3input_prompt,
+        load_image_generation_skills,
+    )
+
+    effective_skills_dir = skills_dir or (DEFAULT_IMAGE_SKILLS_DIR if DEFAULT_IMAGE_SKILLS_DIR.exists() else None)
+    skills_text = load_image_generation_skills(effective_skills_dir) if effective_skills_dir else ""
+    l_bytes = job.layout_ref_path.read_bytes()
+    p_bytes = job.palette_ref_path.read_bytes()
+    regenerated = 0
+    for slide in job.slides[:expected]:
+        if slide.index not in failed_indices:
+            continue
+        prompt = build_gemini_3input_prompt(slide, job=job, skills_context=skills_text)
+        raw_png = backend.generate_slide_image(prompt=prompt, layout_bytes=l_bytes, palette_bytes=p_bytes)
+        with PILImage.open(io.BytesIO(raw_png)) as im:
+            rgb = im.convert("RGB")
+            if rgb.size != LINKEDIN_SLIDE_SIZE:
+                rgb = rgb.resize(LINKEDIN_SLIDE_SIZE, PILImage.Resampling.LANCZOS)
+            rgb.save(rendered_dir / f"slide_{slide.index:02d}.png")
+        regenerated += 1
+    if expected > 1:
+        _export_pdf([rendered_dir / f"slide_{i:02d}.png" for i in range(1, expected + 1)], pdf_path)
+    return regenerated
+
+
 def _resolve_local_image_backend(
     job: FluxCarouselJob,
     offline: bool,
@@ -847,11 +1058,7 @@ def _resolve_local_image_backend(
 ) -> GeminiImageBackend:
     if offline:
         return OfflineGeminiSpecimenBackend()
-    has_antigravity = bool(
-        os.environ.get("ANTIGRAVITY_LS_ADDRESS", "").strip()
-        and os.environ.get("ANTIGRAVITY_CSRF_TOKEN", "").strip()
-    )
-    if not dry_run and has_antigravity:
+    if not dry_run and has_antigravity_session():
         return AntigravityIdeImageBackend(
             layout_ref_path=job.layout_ref_path,
             palette_ref_path=job.palette_ref_path,
@@ -1018,35 +1225,17 @@ def run_watchtower_once(
                 break
             regen_backend = image_backend or _resolve_local_image_backend(job, offline=offline, dry_run=dry_run)
             resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
-            # Remove only failed slides so generate_gemini_carousel + _export_pdf rebuilds cleanly
-            from carousel_engine.generators.gemini_antigravity import (
-                DEFAULT_IMAGE_SKILLS_DIR,
-                _export_pdf,
-                build_gemini_3input_prompt,
-                load_image_generation_skills,
-                LINKEDIN_SLIDE_SIZE,
+            regenerated = _regenerate_failed_slides(
+                job=job,
+                rendered_dir=rendered_dir,
+                failed_indices=failed_indices,
+                expected=expected,
+                backend=regen_backend,
+                skills_dir=resolved_skills,
+                pdf_path=pdf_path,
             )
-            from PIL import Image as PILImage
-            import io
-
-            effective_skills_dir = resolved_skills or (DEFAULT_IMAGE_SKILLS_DIR if DEFAULT_IMAGE_SKILLS_DIR.exists() else None)
-            skills_text = load_image_generation_skills(effective_skills_dir) if effective_skills_dir else ""
-            l_bytes = job.layout_ref_path.read_bytes()
-            p_bytes = job.palette_ref_path.read_bytes()
-            for slide in job.slides[:expected]:
-                if slide.index not in failed_indices:
-                    continue
-                prompt = build_gemini_3input_prompt(slide, job=job, skills_context=skills_text)
-                raw_png = regen_backend.generate_slide_image(prompt=prompt, layout_bytes=l_bytes, palette_bytes=p_bytes)
-                with PILImage.open(io.BytesIO(raw_png)) as im:
-                    rgb = im.convert("RGB")
-                    if rgb.size != LINKEDIN_SLIDE_SIZE:
-                        rgb = rgb.resize(LINKEDIN_SLIDE_SIZE, PILImage.Resampling.LANCZOS)
-                    rgb.save(rendered_dir / f"slide_{slide.index:02d}.png")
-                images_count += 1
-            _increment_daily_image_count(state_path, date_ist, len(failed_indices))
-            if is_carousel:
-                _export_pdf([rendered_dir / f"slide_{i:02d}.png" for i in range(1, expected + 1)], pdf_path)
+            images_count += regenerated
+            _increment_daily_image_count(state_path, date_ist, regenerated)
 
             review_report = review_before_publish(
                 draft=draft,
@@ -1110,6 +1299,7 @@ def run_watchtower_once(
         update={"status": "published", "post_urn": post_urn, "comment_urn": comment_urn}
     )
     bundle_file.write_text(updated.model_dump_json(indent=2), encoding="utf-8")
+    write_queue_index(queue_root=queue_root, history_path=history_path)
     return WatchtowerOutcome(
         date_ist=date_ist,
         action="published",
@@ -1131,13 +1321,12 @@ def git_sync_pull(repo_dir: Path = Path(".")) -> None:
     )
 
 
-def git_sync_push_state(
-    repo_dir: Path = Path("."),
-    date_ist: str | None = None,
-    history_path: Path = Path("data/published_history.json"),
-    queue_root: Path = DEFAULT_QUEUE_ROOT,
+def _git_commit_and_push_paths(
+    repo_dir: Path,
+    paths_to_stage: list[Path],
+    commit_message: str,
 ) -> bool:
-    """Commit and push updated publish ledger / bundle state back to origin so Cloud cron skips duplicate runs."""
+    """Stage paths cleanly, pull --rebase --autostash, and push to origin."""
     repo_root = repo_dir.resolve()
     remote_check = subprocess.run(
         ["git", "-C", str(repo_root), "remote", "get-url", "origin"],
@@ -1148,25 +1337,20 @@ def git_sync_push_state(
     if remote_check.returncode != 0 or not remote_check.stdout.strip():
         return False
 
-    paths_to_stage: list[str] = []
-    hist_abs = history_path.resolve()
-    try:
-        paths_to_stage.append(str(hist_abs.relative_to(repo_root)))
-    except ValueError:
-        pass
-    if date_ist:
-        for rel_name in ("bundle.json", "draft.json"):
-            cand = (queue_root / date_ist / rel_name).resolve()
-            if cand.exists():
-                try:
-                    paths_to_stage.append(str(cand.relative_to(repo_root)))
-                except ValueError:
-                    pass
-    if not paths_to_stage:
+    rel_paths: list[str] = []
+    for p in paths_to_stage:
+        p_abs = p.resolve()
+        if not p_abs.exists():
+            continue
+        try:
+            rel_paths.append(str(p_abs.relative_to(repo_root)))
+        except ValueError:
+            continue
+    if not rel_paths:
         return False
 
     subprocess.run(
-        ["git", "-C", str(repo_root), "add", *paths_to_stage],
+        ["git", "-C", str(repo_root), "add", *rel_paths],
         check=False,
         capture_output=True,
         text=True,
@@ -1178,9 +1362,8 @@ def git_sync_push_state(
     if diff_proc.returncode == 0:
         return False
 
-    msg_date = date_ist or today_ist().isoformat()
     subprocess.run(
-        ["git", "-C", str(repo_root), "commit", "-m", f"chore(watchtower): sync published state {msg_date} [skip ci]"],
+        ["git", "-C", str(repo_root), "commit", "-m", commit_message],
         check=False,
         capture_output=True,
         text=True,
@@ -1198,6 +1381,260 @@ def git_sync_push_state(
         text=True,
     )
     return push_proc.returncode == 0
+
+
+def git_sync_push_state(
+    repo_dir: Path = Path("."),
+    date_ist: str | None = None,
+    history_path: Path = Path("data/published_history.json"),
+    queue_root: Path = DEFAULT_QUEUE_ROOT,
+) -> bool:
+    """Commit and push updated publish ledger / bundle state back to origin so Cloud cron skips duplicate runs."""
+    paths: list[Path] = [history_path, queue_root / "INDEX.md", queue_root / "queue_index.json"]
+    if date_ist:
+        paths.extend([queue_root / date_ist / "bundle.json", queue_root / date_ist / "draft.json"])
+    msg_date = date_ist or today_ist().isoformat()
+    return _git_commit_and_push_paths(
+        repo_dir=repo_dir,
+        paths_to_stage=paths,
+        commit_message=f"chore(watchtower): sync published state {msg_date} [skip ci]",
+    )
+
+
+def git_sync_push_queue(
+    repo_dir: Path = Path("."),
+    queue_root: Path = DEFAULT_QUEUE_ROOT,
+    history_path: Path = Path("data/published_history.json"),
+    label: str = "batch-prepare",
+) -> bool:
+    """Commit and push pre-generated organized queue bundles + index to GitHub."""
+    return _git_commit_and_push_paths(
+        repo_dir=repo_dir,
+        paths_to_stage=[queue_root, history_path],
+        commit_message=f"chore(queue): {label} pre-rendered LinkedIn queue [skip ci]",
+    )
+
+
+def prepare_ahead_queue(
+    days: int = 2,
+    start_date_str: str | None = None,
+    include_today: bool = False,
+    queue_root: Path = DEFAULT_QUEUE_ROOT,
+    schedule_path: Path = Path("config/linkedin_schedule.yaml"),
+    curriculum_path: Path = Path("config/curriculum.yaml"),
+    brand_profile_path: Path = Path("config/brand_profile.md"),
+    voice_path: Path = Path("config/voice.md"),
+    brand_config_path: Path = Path("config/brand.yaml"),
+    history_path: Path = Path("data/published_history.json"),
+    trends: list[TrendCandidate] | None = None,
+    image_backend: GeminiImageBackend | None = None,
+    review_backend: PrePublishReviewBackend | None = None,
+    skills_dir: Path | None = Path(".agents/skills"),
+    max_daily_images: int = DEFAULT_MAX_DAILY_IMAGES,
+    dynamic_pinterest: bool = True,
+    require_antigravity: bool = True,
+    push_to_git: bool = False,
+    repo_dir: Path = Path("."),
+    offline: bool = False,
+    force: bool = False,
+    max_review_retries: int = 1,
+) -> BatchPrepOutcome:
+    """Prepare + image-generate + QA-review + organize `queue/YYYY-MM-DD/` for upcoming days before they run."""
+    from datetime import date as date_cls, timedelta
+
+    base_day = date_cls.fromisoformat(start_date_str) if start_date_str else (
+        today_ist() if include_today else (today_ist() + timedelta(days=1))
+    )
+    history = load_publish_history(history_path)
+    published_dates = {rec.date_ist for rec in history}
+
+    resolved_trends = trends
+    if resolved_trends is None and not offline:
+        try:
+            from carousel_engine.trends.sources import fetch_all_trends
+            from carousel_engine.trends.vetter import vet_and_rank_trends
+
+            used_urls = {url.rstrip("/") for rec in history for url in rec.source_urls if url.strip()}
+            q_urls, _ = collect_queue_used_history(queue_root=queue_root)
+            resolved_trends = vet_and_rank_trends(
+                fetch_all_trends(),
+                seen_urls=used_urls | q_urls,
+                verify_links=True,
+            )
+        except Exception:
+            resolved_trends = []
+
+    prepared_dates: list[str] = []
+    rendered_dates: list[str] = []
+    skipped_dates: list[str] = []
+    waiting_dates: list[str] = []
+
+    for offset in range(max(days, 1)):
+        target_date = base_day + timedelta(days=offset)
+        date_ist = target_date.isoformat()
+        day_q = queue_root / date_ist
+        bfile = day_q / "bundle.json"
+
+        if not force and date_ist in published_dates:
+            skipped_dates.append(date_ist)
+            continue
+        if not force and bfile.exists():
+            try:
+                existing_b = DailyPrepBundle.model_validate_json(bfile.read_text(encoding="utf-8"))
+                if existing_b.status == "published":
+                    skipped_dates.append(date_ist)
+                    continue
+            except Exception:
+                pass
+
+        bundle = prepare_daily_bundle(
+            target_date_str=date_ist,
+            queue_root=queue_root,
+            schedule_path=schedule_path,
+            curriculum_path=curriculum_path,
+            brand_profile_path=brand_profile_path,
+            voice_path=voice_path,
+            brand_config_path=brand_config_path,
+            history_path=history_path,
+            trends=resolved_trends or [],
+            skills_dir=skills_dir,
+            offline=offline,
+            dynamic_pinterest=dynamic_pinterest,
+            force=force,
+        )
+        prepared_dates.append(date_ist)
+
+        review_file = day_q / "review_report.json"
+        review_ok = False
+        if review_file.exists():
+            try:
+                review_ok = bool(json.loads(review_file.read_text(encoding="utf-8")).get("approved"))
+            except Exception:
+                review_ok = False
+
+        if not force and is_bundle_rendered_complete(day_q, bundle, max_daily_images) and review_ok:
+            skipped_dates.append(date_ist)
+            continue
+
+        if require_antigravity and not offline and image_backend is None and not has_antigravity_session():
+            waiting_dates.append(date_ist)
+            continue
+
+        draft = LinkedInPostDraft.model_validate_json((day_q / "draft.json").read_text(encoding="utf-8"))
+        raw_job = FluxCarouselJob.model_validate_json((day_q / "flux_job.json").read_text(encoding="utf-8"))
+        local_layout = day_q / "layout_ref.png"
+        local_palette = day_q / "palette_ref.jpg"
+        job = raw_job.model_copy(
+            update={
+                "layout_ref_path": local_layout if local_layout.exists() else raw_job.layout_ref_path,
+                "palette_ref_path": local_palette if local_palette.exists() else raw_job.palette_ref_path,
+            }
+        )
+        expected = max(1, min(bundle.expected_slides, max_daily_images))
+        is_carousel = expected > 1
+        rendered_dir = day_q / "rendered"
+
+        backend = image_backend or _resolve_local_image_backend(job, offline=offline, dry_run=False)
+        resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
+        if not force and is_bundle_rendered_complete(day_q, bundle, max_daily_images):
+            slide_paths = [rendered_dir / f"slide_{i:02d}.png" for i in range(1, expected + 1)]
+            pdf_path = rendered_dir / "carousel.pdf"
+        else:
+            slide_paths, pdf_path = generate_gemini_carousel(
+                job=job,
+                out_dir=rendered_dir,
+                backend=backend,
+                model=DEFAULT_GEMINI_IMAGE_MODEL,
+                skills_dir=resolved_skills,
+                max_slides=expected,
+            )
+
+        draft = draft.model_copy(
+            update={
+                "pdf_path": pdf_path if is_carousel else None,
+                "image_path": slide_paths[0] if not is_carousel else None,
+            }
+        )
+        (day_q / "draft.json").write_text(draft.model_dump_json(indent=2), encoding="utf-8")
+
+        verify_publish_readiness(
+            draft=draft,
+            history_path=history_path,
+            verify_links=not offline,
+            force=force,
+        )
+        use_offline_review = offline or (review_backend is None and not resolve_review_api_key())
+        review_report = review_before_publish(
+            draft=draft,
+            job=job,
+            slides_dir=rendered_dir,
+            out_dir=day_q,
+            expected_slides=expected,
+            brand_profile_path=brand_profile_path,
+            voice_path=voice_path,
+            backend=review_backend,
+            offline=use_offline_review,
+            strict=False,
+        )
+        retry_num = 0
+        while not review_report.approved and retry_num < max_review_retries:
+            retry_num += 1
+            failed_indices = [f.index for f in review_report.slide_findings if not f.passed]
+            if not failed_indices:
+                break
+            _regenerate_failed_slides(
+                job=job,
+                rendered_dir=rendered_dir,
+                failed_indices=failed_indices,
+                expected=expected,
+                backend=backend,
+                skills_dir=resolved_skills,
+                pdf_path=pdf_path,
+            )
+            review_report = review_before_publish(
+                draft=draft,
+                job=job,
+                slides_dir=rendered_dir,
+                out_dir=day_q,
+                expected_slides=expected,
+                brand_profile_path=brand_profile_path,
+                voice_path=voice_path,
+                backend=review_backend,
+                offline=use_offline_review,
+                strict=False,
+            )
+        if not review_report.approved:
+            raise PrePublishReviewError(
+                f"Batch pre-render QA blocked {date_ist}: "
+                + "; ".join(review_report.blocking_issues or [review_report.summary or "QA rejected"])
+            )
+
+        updated = bundle.model_copy(update={"status": "rendered"})
+        bfile.write_text(updated.model_dump_json(indent=2), encoding="utf-8")
+        rendered_dates.append(date_ist)
+
+    index_path = write_queue_index(queue_root=queue_root, history_path=history_path)
+    pushed = False
+    if push_to_git and (rendered_dates or prepared_dates):
+        pushed = git_sync_push_queue(
+            repo_dir=repo_dir,
+            queue_root=queue_root,
+            history_path=history_path,
+            label=",".join(rendered_dates or prepared_dates),
+        )
+
+    return BatchPrepOutcome(
+        prepared_dates=prepared_dates,
+        rendered_dates=rendered_dates,
+        skipped_dates=skipped_dates,
+        waiting_antigravity_dates=waiting_dates,
+        pushed_to_git=pushed,
+        index_path=index_path,
+        message=(
+            f"Rendered={rendered_dates}, Skipped={skipped_dates}, "
+            f"WaitingAntigravity={waiting_dates}, Pushed={pushed}"
+        ),
+    )
 
 
 def _set_windows_keep_awake(active: bool) -> None:

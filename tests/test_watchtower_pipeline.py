@@ -728,3 +728,100 @@ def test_prepare_bundle_skips_already_published_date_and_never_uses_gemini_key_f
     job = FluxCarouselJob.model_validate_json((queue_root / "2026-12-10" / "flux_job.json").read_text(encoding="utf-8"))
     resolved = _resolve_local_image_backend(job=job, offline=False, dry_run=False)
     assert isinstance(resolved, PillowDynamicCarouselBackend)
+
+
+def test_prepare_daily_bundle_preserves_prerendered_pending_slides_and_builds_index(tmp_path: Path):
+    queue_root = tmp_path / "queue"
+    history_path = tmp_path / "published_history.json"
+    b1 = prepare_daily_bundle(
+        target_date_str="2026-12-11",
+        queue_root=queue_root,
+        history_path=history_path,
+        trends=_sample_trends(),
+        offline=True,
+    )
+    rendered_dir = queue_root / "2026-12-11" / "rendered"
+    rendered_dir.mkdir(parents=True, exist_ok=True)
+    for i in range(1, b1.expected_slides + 1):
+        (rendered_dir / f"slide_{i:02d}.png").write_bytes(f"sentinel-slide-{i}".encode("utf-8"))
+    if b1.expected_slides > 1:
+        (rendered_dir / "carousel.pdf").write_bytes(b"%PDF-sentinel")
+
+    # Simulates 07:43 AM daily-prep-bundle.yml running BEFORE publish: MUST preserve pre-rendered slides!
+    b2 = prepare_daily_bundle(
+        target_date_str="2026-12-11",
+        queue_root=queue_root,
+        history_path=history_path,
+        trends=_sample_trends(),
+        offline=True,
+    )
+    assert b2.date_ist == "2026-12-11"
+    assert (rendered_dir / "slide_01.png").read_bytes() == b"sentinel-slide-1"
+    assert (queue_root / "INDEX.md").exists()
+    assert (queue_root / "queue_index.json").exists()
+    idx_data = json.loads((queue_root / "queue_index.json").read_text(encoding="utf-8"))
+    assert idx_data["total"] == 1
+    assert idx_data["items"][0]["date_ist"] == "2026-12-11"
+
+
+def test_prepare_ahead_queue_deduplicates_days_and_waits_for_antigravity(tmp_path: Path, monkeypatch):
+    from carousel_engine.generators.gemini_antigravity import OfflineGeminiSpecimenBackend
+    from carousel_engine.linkedin.reviewer import OfflinePrePublishReviewBackend
+    from carousel_engine.linkedin.watchtower import DailyPrepBundle, prepare_ahead_queue
+
+    queue_root = tmp_path / "queue"
+    history_path = tmp_path / "published_history.json"
+    monkeypatch.delenv("ANTIGRAVITY_LS_ADDRESS", raising=False)
+    monkeypatch.delenv("ANTIGRAVITY_CSRF_TOKEN", raising=False)
+
+    # Unattended host without Antigravity session preserves quality (waits instead of downgrading)
+    waiting = prepare_ahead_queue(
+        days=2,
+        start_date_str="2026-12-12",
+        queue_root=queue_root,
+        history_path=history_path,
+        trends=_sample_trends(),
+        require_antigravity=True,
+        offline=False,
+        push_to_git=False,
+    )
+    assert waiting.waiting_antigravity_dates == ["2026-12-12", "2026-12-13"]
+    assert waiting.rendered_dates == []
+
+    # With image backend (e.g. Antigravity Pro / specimen), batch-prepare renders, reviews, and deduplicates topics
+    rendered = prepare_ahead_queue(
+        days=2,
+        start_date_str="2026-12-12",
+        queue_root=queue_root,
+        history_path=history_path,
+        trends=_sample_trends(),
+        image_backend=OfflineGeminiSpecimenBackend(),
+        review_backend=OfflinePrePublishReviewBackend(),
+        require_antigravity=False,
+        offline=True,
+        push_to_git=False,
+    )
+    assert rendered.rendered_dates == ["2026-12-12", "2026-12-13"]
+    b1 = DailyPrepBundle.model_validate_json((queue_root / "2026-12-12" / "bundle.json").read_text(encoding="utf-8"))
+    b2 = DailyPrepBundle.model_validate_json((queue_root / "2026-12-13" / "bundle.json").read_text(encoding="utf-8"))
+    assert b1.status == "rendered"
+    assert b2.status == "rendered"
+    assert b1.topic != b2.topic
+    assert (queue_root / "2026-12-12" / "review_report.json").exists()
+    assert (queue_root / "2026-12-13" / "review_report.json").exists()
+
+    # Re-running batch-prepare skips already rendered & QA-approved future days cleanly
+    second = prepare_ahead_queue(
+        days=2,
+        start_date_str="2026-12-12",
+        queue_root=queue_root,
+        history_path=history_path,
+        trends=_sample_trends(),
+        image_backend=OfflineGeminiSpecimenBackend(),
+        review_backend=OfflinePrePublishReviewBackend(),
+        require_antigravity=False,
+        offline=True,
+        push_to_git=False,
+    )
+    assert second.skipped_dates == ["2026-12-12", "2026-12-13"]
+    assert second.rendered_dates == []

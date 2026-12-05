@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_190_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "sab-theek-haina",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/single_slides/personal-branding",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/personal-branding/sab-theek-haina__carousel_190_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 35.6,
+  "avg_edge_density_pct": 13.7,
+  "avg_margins_pct": {
+    "top": 1.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 5.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/sab-theek-haina__carousel_190_pinterest.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#460D4F",
+    "bg_surface": "#4C1455",
+    "bg_card": "#51195A",
+    "text_primary": "#F8F6F0",
+    "text_secondary": "#BBA7B9",
+    "accent": "#D5E14F",
+    "accent_glow": "rgba(213, 225, 79, 0.28)",
+    "border_subtle": "#6C3C72",
+    "raw_dominant_hexes": [
+      "#48114F",
+      "#D5E14F",
+      "#511655",
+      "#581F59",
+      "#EBEDB9",
+      "#5C2361"
+    ],
+    "wcag_primary_ratio": 13.58,
+    "wcag_secondary_ratio": 6.53,
+    "accent_contrast_ratio": 10.28,
+    "saturation_mean": 0.434,
+    "canvas_luminance": 0.022,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/sab-theek-haina__carousel-190-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/sab-theek-haina__carousel-190-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "sab-theek-haina__carousel_190_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/personal-branding/sab-theek-haina__carousel_190_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/personal-branding/sab-theek-haina__carousel_190_pinterest.png",
+        "width": 1068,
+        "height": 1338,
+        "aspect_ratio": 0.798,
+        "margin_top_pct": 1.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 5.0,
+        "whitespace_pct": 35.6,
+        "edge_density_pct": 13.7,
+        "split_columns": 1,
+        "mean_luminance": 94.8,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.52,
+          "headline": 0.797,
+          "visual_body": 0.691,
+          "footer": 0.501
+        },
+        "foreground_bbox": {
+          "x_min": 0.05,
+          "y_min": 0.01,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/sab-theek-haina__carousel_190_pinterest.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#460D4F",
+        "bg_surface": "#4C1455",
+        "bg_card": "#51195A",
+        "text_primary": "#F8F6F0",
+        "text_secondary": "#BBA7B9",
+        "accent": "#D5E14F",
+        "accent_glow": "rgba(213, 225, 79, 0.28)",
+        "border_subtle": "#6C3C72",
+        "raw_dominant_hexes": [
+          "#48114F",
+          "#D5E14F",
+          "#511655",
+          "#581F59",
+          "#EBEDB9",
+          "#5C2361"
+        ],
+        "wcag_primary_ratio": 13.58,
+        "wcag_secondary_ratio": 6.53,
+        "accent_contrast_ratio": 10.28,
+        "saturation_mean": 0.434,
+        "canvas_luminance": 0.022,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

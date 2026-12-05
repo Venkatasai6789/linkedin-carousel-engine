@@ -1,0 +1,311 @@
+{
+  "source_id": "carousel_038_pinterest",
+  "kind": "multi_slide",
+  "organizer_name": "carousel-design-storytelling",
+  "category": "ui-ux-design",
+  "folder_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest",
+  "slide_count": 4,
+  "slide_paths": [
+    "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_01.png",
+    "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_02.png",
+    "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_03.png",
+    "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_04.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [
+    "clean-light-minimal"
+  ],
+  "alternates_polarity": true,
+  "avg_whitespace_pct": 24.8,
+  "avg_edge_density_pct": 12.7,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_01.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#581767",
+    "bg_surface": "#6B2071",
+    "bg_card": "#7A2879",
+    "text_primary": "#FCE0E5",
+    "text_secondary": "#C49CBA",
+    "accent": "#FC6E5B",
+    "accent_glow": "rgba(252, 110, 91, 0.28)",
+    "border_subtle": "#8F458A",
+    "raw_dominant_hexes": [
+      "#5B1866",
+      "#581765",
+      "#55165F",
+      "#FB6858",
+      "#BD2D32",
+      "#6E3267"
+    ],
+    "wcag_primary_ratio": 9.77,
+    "wcag_secondary_ratio": 5.08,
+    "accent_contrast_ratio": 4.34,
+    "saturation_mean": 0.488,
+    "canvas_luminance": 0.037,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/carousel-design-storytelling__carousel-038-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/carousel-design-storytelling__carousel-038-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "slide_01.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_01.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_01.png",
+        "width": 386,
+        "height": 482,
+        "aspect_ratio": 0.801,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 35.8,
+        "edge_density_pct": 13.1,
+        "split_columns": 1,
+        "mean_luminance": 99.3,
+        "flat_canvas": false,
+        "alignment": "right-aligned",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.172,
+          "headline": 0.678,
+          "visual_body": 0.781,
+          "footer": 0.925
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "cover_hook"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_01.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#581767",
+        "bg_surface": "#6B2071",
+        "bg_card": "#7A2879",
+        "text_primary": "#FCE0E5",
+        "text_secondary": "#C49CBA",
+        "accent": "#FC6E5B",
+        "accent_glow": "rgba(252, 110, 91, 0.28)",
+        "border_subtle": "#8F458A",
+        "raw_dominant_hexes": [
+          "#5B1866",
+          "#581765",
+          "#55165F",
+          "#FB6858",
+          "#BD2D32",
+          "#6E3267"
+        ],
+        "wcag_primary_ratio": 9.77,
+        "wcag_secondary_ratio": 5.08,
+        "accent_contrast_ratio": 4.34,
+        "saturation_mean": 0.488,
+        "canvas_luminance": 0.037,
+        "code_theme": "tokyo-night"
+      }
+    },
+    {
+      "slide_index": 2,
+      "filename": "slide_02.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_02.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_02.png",
+        "width": 402,
+        "height": 479,
+        "aspect_ratio": 0.839,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 4.5,
+        "edge_density_pct": 11.8,
+        "split_columns": 1,
+        "mean_luminance": 86.3,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 1.0,
+          "headline": 0.999,
+          "visual_body": 0.99,
+          "footer": 0.995
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_02.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#6D2675",
+        "bg_surface": "#611E6D",
+        "bg_card": "#581767",
+        "text_primary": "#FBF4FC",
+        "text_secondary": "#CBAECE",
+        "accent": "#B48CAB",
+        "accent_glow": "rgba(180, 140, 171, 0.28)",
+        "border_subtle": "#723A7F",
+        "raw_dominant_hexes": [
+          "#581767",
+          "#51105B",
+          "#5A1967",
+          "#56125F",
+          "#621967",
+          "#F6E7F0"
+        ],
+        "wcag_primary_ratio": 8.9,
+        "wcag_secondary_ratio": 4.8,
+        "accent_contrast_ratio": 3.33,
+        "saturation_mean": 0.51,
+        "canvas_luminance": 0.059,
+        "code_theme": "tokyo-night"
+      }
+    },
+    {
+      "slide_index": 3,
+      "filename": "slide_03.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_03.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_03.png",
+        "width": 379,
+        "height": 442,
+        "aspect_ratio": 0.857,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 5.1,
+        "edge_density_pct": 13.2,
+        "split_columns": 1,
+        "mean_luminance": 196.2,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 1.0,
+          "headline": 1.0,
+          "visual_body": 0.931,
+          "footer": 0.753
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_03.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#FDF6FD",
+        "bg_surface": "#F8EFF4",
+        "bg_card": "#F3E9ED",
+        "text_primary": "#0F172A",
+        "text_secondary": "#606372",
+        "accent": "#E7940F",
+        "accent_glow": "rgba(231, 148, 15, 0.28)",
+        "border_subtle": "#CFC7CE",
+        "raw_dominant_hexes": [
+          "#FDF6FD",
+          "#ECCBC2",
+          "#692A3A",
+          "#B4795E",
+          "#E3A864",
+          "#FCF2FB"
+        ],
+        "wcag_primary_ratio": 16.81,
+        "wcag_secondary_ratio": 5.61,
+        "accent_contrast_ratio": 2.29,
+        "saturation_mean": 0.212,
+        "canvas_luminance": 0.939,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 4,
+      "filename": "slide_04.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_04.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_04.png",
+        "width": 345,
+        "height": 479,
+        "aspect_ratio": 0.72,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 53.7,
+        "edge_density_pct": 12.5,
+        "split_columns": 1,
+        "mean_luminance": 106.2,
+        "flat_canvas": true,
+        "alignment": "left-aligned",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.103,
+          "headline": 0.406,
+          "visual_body": 0.778,
+          "footer": 0.653
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "closing_cta"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_04.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#670679",
+        "bg_surface": "#700784",
+        "bg_card": "#77078D",
+        "text_primary": "#EEE6F0",
+        "text_secondary": "#C09AC8",
+        "accent": "#BB87BB",
+        "accent_glow": "rgba(187, 135, 187, 0.28)",
+        "border_subtle": "#8A2B9D",
+        "raw_dominant_hexes": [
+          "#670679",
+          "#660577",
+          "#78088D",
+          "#E7DDE9",
+          "#D1BDCD",
+          "#A57DA6"
+        ],
+        "wcag_primary_ratio": 9.16,
+        "wcag_secondary_ratio": 4.63,
+        "accent_contrast_ratio": 3.88,
+        "saturation_mean": 0.454,
+        "canvas_luminance": 0.044,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

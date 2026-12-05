@@ -4,14 +4,17 @@
 
 <br/><br/>
 
+[![Version v2.0.0](https://img.shields.io/badge/version-v2.0.0%20Skill%20Automation-031802?style=flat-square&logo=github&logoColor=5FBA0E&labelColor=030303)](https://github.com/Venkatasai6789/linkedin-carousel-engine/releases)
 [![CI Quality Gate](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/ci.yml)
 [![Daily Cloud Prep Bundle](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-prep-bundle.yml/badge.svg)](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-prep-bundle.yml)
 [![Daily LinkedIn Auto-Post](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-linkedin-autopost.yml/badge.svg)](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-linkedin-autopost.yml)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-031802?style=flat-square&logo=python&logoColor=5FBA0E&labelColor=030303)](pyproject.toml)
-[![Pytest Suite](https://img.shields.io/badge/tests-92%20passed-5FBA0E?style=flat-square&logo=pytest&logoColor=F0F6EE&labelColor=030303)](tests/)
+[![Pytest Suite](https://img.shields.io/badge/tests-95%20passed-5FBA0E?style=flat-square&logo=pytest&logoColor=F0F6EE&labelColor=030303)](tests/)
 [![Antigravity Pro](https://img.shields.io/badge/Antigravity-Pro%20%7C%20nano--banana--2.1-031802?style=flat-square&logo=googlegemini&logoColor=5FBA0E&labelColor=030303)](src/carousel_engine/generators/gemini_antigravity.py)
 
-**End-to-end automated LinkedIn carousel production & publishing system** pairing high-resolution Pinterest layout/palette acquisition, pixel-by-pixel design extraction, 3-input **Antigravity Pro / Gemini** multimodal generation, multimodal pre-publish QA verification, and a zero-drain Windows Watchtower + GitHub Actions scheduler.
+# Skill LinkedIn Carousel Automation (`v2.0.0`)
+
+**Hands-free Skill-Driven LinkedIn carousel production, interactive Telegram Co-Pilot, & publishing system** built on curated **pixel-by-pixel analyzed carousel layouts** (`design_system/layouts/`) + **non-hallucinated WCAG-verified style palettes** (`design_system/palettes_by_style/`) encoded into modular agent **Skills** (`.agents/skills/carousel-layout-library/` & `.agents/skills/carousel-color-design-system/`) — eliminating unstable runtime Pinterest scraping.
 
 </div>
 
@@ -155,11 +158,14 @@ uv run playwright install chromium
 # LINKEDIN_CLIENT_ID=...
 # LINKEDIN_CLIENT_SECRET=...
 # LINKEDIN_ACCESS_TOKEN=...
+# TELEGRAM_BOT_TOKEN=...             # Optional Telegram Co-Pilot Bot token
+# TELEGRAM_CHAT_ID=...               # Strict allowlisted Telegram user/chat ID
 ```
 
 **GitHub Actions Repository Secrets** (`Settings → Secrets and variables → Actions`):
 - `GEMINI_API_KEY`
 - `LINKEDIN_ACCESS_TOKEN`
+- `TELEGRAM_BOT_TOKEN` & `TELEGRAM_CHAT_ID` *(interactive Co-Pilot digest, approvals & swaps)*
 - `GEMINI_REVIEW_API_KEY` *(optional)*
 
 ### Core CLI Commands (`uv run carousel-engine ...`)
@@ -176,6 +182,9 @@ uv run playwright install chromium
 | `batch-prepare [--days 2] [--dynamic-pinterest] [--push]` | Pre-generate upcoming carousels (Pinterest refs + Antigravity Pro images + QA) & push organized `queue/` |
 | `harvest-carousels [--target-count 220]` | Scrape 200+ high-res LinkedIn carousel images across Pinterest, Behance, PostNitro & others (excluding webdesigns) |
 | `organize-carousels [--force]` | Analyze pixel-by-pixel + Vision grids, split multi-slide mockups into `slide_XX.png` folders, and index single slides |
+| `build-design-system` | Reconcile kept `organized/` carousels, extract pixel geometry + non-hallucinated palettes by style, and regenerate `.agents/skills/` |
+| `telegram-digest [--date YYYY-MM-DD]` | Push daily curated layout/palette preview, slides, PDF & inline Co-Pilot buttons (`Approve`, `Swap Layout`, `Swap Palette`, `Skip`) |
+| `telegram-bot [--once / --poll]` | Process Telegram Co-Pilot callbacks & slash commands (`/approve`, `/swap_layout`, `/swap_palette`, `/caption`, `/pause`, `/status`) |
 | `review-bundle --date YYYY-MM-DD` | Run pixel swatch comparison + `gemini-3.8-flash` pre-publish QA audit |
 | `watchtower-run --once --watch-window-minutes 15 --power-after hibernate` | Poll GitHub queue, render/review/publish live, sync state, and hibernate |
 | `watchtower-install --time 08:45 --watch-window-minutes 15 --power-after hibernate` | Register `LinkedInAutopostWatchtower_1` daily wake task in Windows |
@@ -206,15 +215,18 @@ linkedin-carousel-engine/
 │   ├── curriculum.yaml               # Evergreen full-stack, backend, AI & UI/UX carousel topics
 │   └── linkedin_schedule.yaml        # 7-day cadence mixing live trends and curriculum carousels
 ├── data/published_history.json       # IST idempotency ledger, URNs & used pin/URL history
+├── design_system/                    # Pixel-by-pixel layouts/ telemetry & non-hallucinated palettes_by_style/ catalogs
 ├── queue/YYYY-MM-DD/                 # Daily portable cloud-to-Watchtower handoff bundles
 ├── src/carousel_engine/
+│   ├── design_system/                # Pixel geometry analyzer, style palette quantizer, skill generator & non-repeating selector
 │   ├── extraction/                   # Vision layout isolation, Canny map & reference extractor
 │   ├── generators/                   # Antigravity Pro IDE backend, Gemini API/CLI & inference.sh runners
 │   ├── linkedin/                     # Planner, writer, OAuth, REST client, reviewer agent & Watchtower
-│   ├── pinterest/                    # Playwright DOM scraper, resolution gate & Pinterest client
+│   ├── pinterest/                    # Multi-slide splitter, Playwright DOM scraper & Pinterest client
 │   ├── prompt_engineer/              # Dynamic 1-7 slide sizer, tool logo cue binder & 3-input prompts
 │   ├── renderer/                     # Pixel swatch comparator & side-by-side comparison board
+│   ├── telegram/                     # Interactive Co-Pilot bot, inline approval buttons & command processor
 │   ├── templates/                    # Pure-Pillow palette pixel quantizer
 │   └── trends/                       # 8-source live scraper, vetting, link verifier & tool catalog
-└── tests/                            # 90 automated unit & contract tests
+└── tests/                            # 95 automated unit & contract tests
 ```

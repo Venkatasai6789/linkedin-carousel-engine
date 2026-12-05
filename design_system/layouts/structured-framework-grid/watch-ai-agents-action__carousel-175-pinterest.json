@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_175_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "watch-ai-agents-action",
+  "category": "tech-and-ai",
+  "folder_path": "assets/carousel_library/organized/single_slides/tech-and-ai",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/tech-and-ai/watch-ai-agents-action__carousel_175_pinterest.png"
+  ],
+  "dominant_archetype": "structured-framework-grid",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 62.4,
+  "avg_edge_density_pct": 13.0,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 3.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/watch-ai-agents-action__carousel_175_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#F8F6F0",
+    "bg_surface": "#E3F8F6",
+    "bg_card": "#D2FAFA",
+    "text_primary": "#222531",
+    "text_secondary": "#6B6C72",
+    "accent": "#C75C81",
+    "accent_glow": "rgba(199, 92, 129, 0.28)",
+    "border_subtle": "#B6D8DA",
+    "raw_dominant_hexes": [
+      "#14121D",
+      "#F7F6F2",
+      "#EEF6FB",
+      "#EDEEFC",
+      "#E9E9FD",
+      "#DCF7FB"
+    ],
+    "wcag_primary_ratio": 14.11,
+    "wcag_secondary_ratio": 4.84,
+    "accent_contrast_ratio": 3.68,
+    "saturation_mean": 0.087,
+    "canvas_luminance": 0.922,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/structured-framework-grid/watch-ai-agents-action__carousel-175-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/structured-framework-grid/watch-ai-agents-action__carousel-175-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "watch-ai-agents-action__carousel_175_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/watch-ai-agents-action__carousel_175_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/watch-ai-agents-action__carousel_175_pinterest.png",
+        "width": 1080,
+        "height": 1350,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 3.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 62.4,
+        "edge_density_pct": 13.0,
+        "split_columns": 1,
+        "mean_luminance": 203.8,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.501,
+          "headline": 0.479,
+          "visual_body": 0.418,
+          "footer": 0.279
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 0.97,
+          "y_max": 1.0
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/watch-ai-agents-action__carousel_175_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#F8F6F0",
+        "bg_surface": "#E3F8F6",
+        "bg_card": "#D2FAFA",
+        "text_primary": "#222531",
+        "text_secondary": "#6B6C72",
+        "accent": "#C75C81",
+        "accent_glow": "rgba(199, 92, 129, 0.28)",
+        "border_subtle": "#B6D8DA",
+        "raw_dominant_hexes": [
+          "#14121D",
+          "#F7F6F2",
+          "#EEF6FB",
+          "#EDEEFC",
+          "#E9E9FD",
+          "#DCF7FB"
+        ],
+        "wcag_primary_ratio": 14.11,
+        "wcag_secondary_ratio": 4.84,
+        "accent_contrast_ratio": 3.68,
+        "saturation_mean": 0.087,
+        "canvas_luminance": 0.922,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

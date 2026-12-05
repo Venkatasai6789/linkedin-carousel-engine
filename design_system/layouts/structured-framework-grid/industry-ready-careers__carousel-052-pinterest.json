@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_052_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "industry-ready-careers",
+  "category": "educational",
+  "folder_path": "assets/carousel_library/organized/single_slides/educational",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/educational/industry-ready-careers__carousel_052_pinterest.png"
+  ],
+  "dominant_archetype": "structured-framework-grid",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 64.4,
+  "avg_edge_density_pct": 13.6,
+  "avg_margins_pct": {
+    "top": 3.0,
+    "right": 0.0,
+    "bottom": 4.0,
+    "left": 5.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/educational/industry-ready-careers__carousel_052_pinterest.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#6D1113",
+    "bg_surface": "#711416",
+    "bg_card": "#751618",
+    "text_primary": "#FFFFFE",
+    "text_secondary": "#CDAEAE",
+    "accent": "#E1B5A1",
+    "accent_glow": "rgba(225, 181, 161, 0.28)",
+    "border_subtle": "#8B3B3D",
+    "raw_dominant_hexes": [
+      "#701315",
+      "#781C1D",
+      "#76181A",
+      "#E1B5A1",
+      "#FEFFFE",
+      "#751517"
+    ],
+    "wcag_primary_ratio": 12.06,
+    "wcag_secondary_ratio": 5.9,
+    "accent_contrast_ratio": 6.51,
+    "saturation_mean": 0.417,
+    "canvas_luminance": 0.037,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/structured-framework-grid/industry-ready-careers__carousel-052-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/structured-framework-grid/industry-ready-careers__carousel-052-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "industry-ready-careers__carousel_052_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/educational/industry-ready-careers__carousel_052_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/educational/industry-ready-careers__carousel_052_pinterest.png",
+        "width": 1080,
+        "height": 1339,
+        "aspect_ratio": 0.807,
+        "margin_top_pct": 3.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 4.0,
+        "margin_left_pct": 5.0,
+        "whitespace_pct": 64.4,
+        "edge_density_pct": 13.6,
+        "split_columns": 1,
+        "mean_luminance": 90.9,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.106,
+          "headline": 0.495,
+          "visual_body": 0.419,
+          "footer": 0.166
+        },
+        "foreground_bbox": {
+          "x_min": 0.05,
+          "y_min": 0.03,
+          "x_max": 1.0,
+          "y_max": 0.96
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/educational/industry-ready-careers__carousel_052_pinterest.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#6D1113",
+        "bg_surface": "#711416",
+        "bg_card": "#751618",
+        "text_primary": "#FFFFFE",
+        "text_secondary": "#CDAEAE",
+        "accent": "#E1B5A1",
+        "accent_glow": "rgba(225, 181, 161, 0.28)",
+        "border_subtle": "#8B3B3D",
+        "raw_dominant_hexes": [
+          "#701315",
+          "#781C1D",
+          "#76181A",
+          "#E1B5A1",
+          "#FEFFFE",
+          "#751517"
+        ],
+        "wcag_primary_ratio": 12.06,
+        "wcag_secondary_ratio": 5.9,
+        "accent_contrast_ratio": 6.51,
+        "saturation_mean": 0.417,
+        "canvas_luminance": 0.037,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

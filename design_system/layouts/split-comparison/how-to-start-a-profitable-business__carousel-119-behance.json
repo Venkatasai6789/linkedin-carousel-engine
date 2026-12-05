@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_119_behance",
+  "kind": "single_slide",
+  "organizer_name": "how-to-start-a-profitable-business",
+  "category": "business-growth",
+  "folder_path": "assets/carousel_library/organized/single_slides/business-growth",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/business-growth/how-to-start-a-profitable-business__carousel_119_behance.png"
+  ],
+  "dominant_archetype": "split-comparison",
+  "primary_style": "bold-corporate-blue",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 54.7,
+  "avg_edge_density_pct": 12.4,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/business-growth/how-to-start-a-profitable-business__carousel_119_behance.png",
+    "style_id": "bold-corporate-blue",
+    "polarity": "dark",
+    "bg_canvas": "#0B0C12",
+    "bg_surface": "#0A0B18",
+    "bg_card": "#0A0A1C",
+    "text_primary": "#F2F5F8",
+    "text_secondary": "#A3A6AA",
+    "accent": "#7C9FDA",
+    "accent_glow": "rgba(124, 159, 218, 0.28)",
+    "border_subtle": "#2F303F",
+    "raw_dominant_hexes": [
+      "#140A14",
+      "#0B0A11",
+      "#2A1A34",
+      "#1C0924",
+      "#8683AE",
+      "#0A0A26"
+    ],
+    "wcag_primary_ratio": 17.84,
+    "wcag_secondary_ratio": 7.99,
+    "accent_contrast_ratio": 7.28,
+    "saturation_mean": 0.307,
+    "canvas_luminance": 0.004,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/split-comparison/how-to-start-a-profitable-business__carousel-119-behance.json",
+  "zone_overlay_path": "design_system/layouts/split-comparison/how-to-start-a-profitable-business__carousel-119-behance_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "how-to-start-a-profitable-business__carousel_119_behance.png",
+      "image_path": "assets/carousel_library/organized/single_slides/business-growth/how-to-start-a-profitable-business__carousel_119_behance.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/business-growth/how-to-start-a-profitable-business__carousel_119_behance.png",
+        "width": 1080,
+        "height": 1350,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 54.7,
+        "edge_density_pct": 12.4,
+        "split_columns": 2,
+        "mean_luminance": 51.9,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.579,
+          "headline": 0.576,
+          "visual_body": 0.478,
+          "footer": 0.398
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "split-comparison",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/business-growth/how-to-start-a-profitable-business__carousel_119_behance.png",
+        "style_id": "bold-corporate-blue",
+        "polarity": "dark",
+        "bg_canvas": "#0B0C12",
+        "bg_surface": "#0A0B18",
+        "bg_card": "#0A0A1C",
+        "text_primary": "#F2F5F8",
+        "text_secondary": "#A3A6AA",
+        "accent": "#7C9FDA",
+        "accent_glow": "rgba(124, 159, 218, 0.28)",
+        "border_subtle": "#2F303F",
+        "raw_dominant_hexes": [
+          "#140A14",
+          "#0B0A11",
+          "#2A1A34",
+          "#1C0924",
+          "#8683AE",
+          "#0A0A26"
+        ],
+        "wcag_primary_ratio": 17.84,
+        "wcag_secondary_ratio": 7.99,
+        "accent_contrast_ratio": 7.28,
+        "saturation_mean": 0.307,
+        "canvas_luminance": 0.004,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

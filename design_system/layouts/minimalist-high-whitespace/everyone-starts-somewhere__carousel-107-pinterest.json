@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_107_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "everyone-starts-somewhere",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/single_slides/personal-branding",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/personal-branding/everyone-starts-somewhere__carousel_107_pinterest.png"
+  ],
+  "dominant_archetype": "minimalist-high-whitespace",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 69.9,
+  "avg_edge_density_pct": 11.2,
+  "avg_margins_pct": {
+    "top": 7.0,
+    "right": 0.0,
+    "bottom": 1.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/everyone-starts-somewhere__carousel_107_pinterest.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#000000",
+    "bg_surface": "#040606",
+    "bg_card": "#070B0A",
+    "text_primary": "#ECD9C7",
+    "text_secondary": "#9C8F83",
+    "accent": "#F19F6A",
+    "accent_glow": "rgba(241, 159, 106, 0.28)",
+    "border_subtle": "#2C2C28",
+    "raw_dominant_hexes": [
+      "#000000",
+      "#040707",
+      "#010201",
+      "#020605",
+      "#151816",
+      "#452519"
+    ],
+    "wcag_primary_ratio": 15.32,
+    "wcag_secondary_ratio": 6.67,
+    "accent_contrast_ratio": 9.91,
+    "saturation_mean": 0.2,
+    "canvas_luminance": 0.0,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/everyone-starts-somewhere__carousel-107-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/everyone-starts-somewhere__carousel-107-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "everyone-starts-somewhere__carousel_107_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/personal-branding/everyone-starts-somewhere__carousel_107_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/personal-branding/everyone-starts-somewhere__carousel_107_pinterest.png",
+        "width": 1065,
+        "height": 1321,
+        "aspect_ratio": 0.806,
+        "margin_top_pct": 7.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 1.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 69.9,
+        "edge_density_pct": 11.2,
+        "split_columns": 1,
+        "mean_luminance": 23.7,
+        "flat_canvas": true,
+        "alignment": "left-aligned",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.051,
+          "headline": 0.218,
+          "visual_body": 0.463,
+          "footer": 0.705
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.07,
+          "x_max": 1.0,
+          "y_max": 0.99
+        },
+        "archetype": "minimalist-high-whitespace",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/everyone-starts-somewhere__carousel_107_pinterest.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#000000",
+        "bg_surface": "#040606",
+        "bg_card": "#070B0A",
+        "text_primary": "#ECD9C7",
+        "text_secondary": "#9C8F83",
+        "accent": "#F19F6A",
+        "accent_glow": "rgba(241, 159, 106, 0.28)",
+        "border_subtle": "#2C2C28",
+        "raw_dominant_hexes": [
+          "#000000",
+          "#040707",
+          "#010201",
+          "#020605",
+          "#151816",
+          "#452519"
+        ],
+        "wcag_primary_ratio": 15.32,
+        "wcag_secondary_ratio": 6.67,
+        "accent_contrast_ratio": 9.91,
+        "saturation_mean": 0.2,
+        "canvas_luminance": 0.0,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

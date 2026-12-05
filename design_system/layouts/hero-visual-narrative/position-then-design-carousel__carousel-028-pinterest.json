@@ -1,0 +1,309 @@
+{
+  "source_id": "carousel_028_pinterest",
+  "kind": "multi_slide",
+  "organizer_name": "position-then-design-carousel",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest",
+  "slide_count": 4,
+  "slide_paths": [
+    "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_01.png",
+    "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_02.png",
+    "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_03.png",
+    "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_04.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 35.0,
+  "avg_edge_density_pct": 13.5,
+  "avg_margins_pct": {
+    "top": 1.5,
+    "right": 0.0,
+    "bottom": 1.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_01.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#ECEFF6",
+    "bg_surface": "#D7DDE6",
+    "bg_card": "#C6CED9",
+    "text_primary": "#0F172A",
+    "text_secondary": "#5A606F",
+    "accent": "#0450A3",
+    "accent_glow": "rgba(4, 80, 163, 0.28)",
+    "border_subtle": "#A9B1BD",
+    "raw_dominant_hexes": [
+      "#ECEFF6",
+      "#2B65AB",
+      "#E0E4EC",
+      "#C8CFDA",
+      "#6E7582",
+      "#163A67"
+    ],
+    "wcag_primary_ratio": 15.51,
+    "wcag_secondary_ratio": 5.47,
+    "accent_contrast_ratio": 6.8,
+    "saturation_mean": 0.164,
+    "canvas_luminance": 0.862,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/position-then-design-carousel__carousel-028-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/position-then-design-carousel__carousel-028-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "slide_01.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_01.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_01.png",
+        "width": 914,
+        "height": 1147,
+        "aspect_ratio": 0.797,
+        "margin_top_pct": 3.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 65.8,
+        "edge_density_pct": 13.1,
+        "split_columns": 1,
+        "mean_luminance": 210.5,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.048,
+          "headline": 0.295,
+          "visual_body": 0.656,
+          "footer": 0.296
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.03,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "cover_hook"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_01.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#ECEFF6",
+        "bg_surface": "#D7DDE6",
+        "bg_card": "#C6CED9",
+        "text_primary": "#0F172A",
+        "text_secondary": "#5A606F",
+        "accent": "#0450A3",
+        "accent_glow": "rgba(4, 80, 163, 0.28)",
+        "border_subtle": "#A9B1BD",
+        "raw_dominant_hexes": [
+          "#ECEFF6",
+          "#2B65AB",
+          "#E0E4EC",
+          "#C8CFDA",
+          "#6E7582",
+          "#163A67"
+        ],
+        "wcag_primary_ratio": 15.51,
+        "wcag_secondary_ratio": 5.47,
+        "accent_contrast_ratio": 6.8,
+        "saturation_mean": 0.164,
+        "canvas_luminance": 0.862,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 2,
+      "filename": "slide_02.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_02.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_02.png",
+        "width": 913,
+        "height": 1147,
+        "aspect_ratio": 0.796,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 7.7,
+        "edge_density_pct": 13.4,
+        "split_columns": 1,
+        "mean_luminance": 215.9,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.99,
+          "headline": 0.968,
+          "visual_body": 0.904,
+          "footer": 0.784
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_02.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#ECEFF6",
+        "bg_surface": "#E7EAF1",
+        "bg_card": "#E3E6ED",
+        "text_primary": "#0F172A",
+        "text_secondary": "#5A606F",
+        "accent": "#263E60",
+        "accent_glow": "rgba(38, 62, 96, 0.28)",
+        "border_subtle": "#C1C5CE",
+        "raw_dominant_hexes": [
+          "#ECEFF6",
+          "#2F4465",
+          "#E6EBF2",
+          "#D7DBE4",
+          "#F2F4F7",
+          "#697B9A"
+        ],
+        "wcag_primary_ratio": 15.51,
+        "wcag_secondary_ratio": 5.47,
+        "accent_contrast_ratio": 9.4,
+        "saturation_mean": 0.103,
+        "canvas_luminance": 0.862,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 3,
+      "filename": "slide_03.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_03.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_03.png",
+        "width": 914,
+        "height": 1146,
+        "aspect_ratio": 0.798,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 6.3,
+        "edge_density_pct": 14.0,
+        "split_columns": 1,
+        "mean_luminance": 221.3,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.992,
+          "headline": 0.969,
+          "visual_body": 0.912,
+          "footer": 0.831
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_03.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#ECEFF6",
+        "bg_surface": "#F2F4F8",
+        "bg_card": "#F6F8FA",
+        "text_primary": "#494D5B",
+        "text_secondary": "#6A6D7A",
+        "accent": "#2E5692",
+        "accent_glow": "rgba(46, 86, 146, 0.28)",
+        "border_subtle": "#DADDE1",
+        "raw_dominant_hexes": [
+          "#ECEFF6",
+          "#E0E4EC",
+          "#4D5467",
+          "#EAEDF4",
+          "#BBB7B7",
+          "#F4F6F9"
+        ],
+        "wcag_primary_ratio": 7.31,
+        "wcag_secondary_ratio": 4.47,
+        "accent_contrast_ratio": 6.37,
+        "saturation_mean": 0.057,
+        "canvas_luminance": 0.862,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 4,
+      "filename": "slide_04.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_04.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_04.png",
+        "width": 914,
+        "height": 1146,
+        "aspect_ratio": 0.798,
+        "margin_top_pct": 3.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 4.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 60.2,
+        "edge_density_pct": 13.5,
+        "split_columns": 1,
+        "mean_luminance": 206.0,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.117,
+          "headline": 0.498,
+          "visual_body": 0.645,
+          "footer": 0.02
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.03,
+          "x_max": 1.0,
+          "y_max": 0.96
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "closing_cta"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_04.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#E9F0FA",
+        "bg_surface": "#E4EAF3",
+        "bg_card": "#E0E5EE",
+        "text_primary": "#0F172A",
+        "text_secondary": "#596171",
+        "accent": "#25416D",
+        "accent_glow": "rgba(37, 65, 109, 0.28)",
+        "border_subtle": "#BFC4CF",
+        "raw_dominant_hexes": [
+          "#E9F0F9",
+          "#D7DBE4",
+          "#20365D",
+          "#ECEFF6",
+          "#5181B6",
+          "#E0E5EE"
+        ],
+        "wcag_primary_ratio": 15.57,
+        "wcag_secondary_ratio": 5.43,
+        "accent_contrast_ratio": 8.91,
+        "saturation_mean": 0.142,
+        "canvas_luminance": 0.865,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

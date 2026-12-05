@@ -1,0 +1,85 @@
+{
+  "style_id": "vibrant-gradient-tech",
+  "display_name": "Vibrant Multi-Tone Gradient Tech & AI",
+  "description": "Atmospheric violet, indigo, emerald, or cyan gradient fields with frosted UI cards, studio 3D cutouts, and futuristic contrast.",
+  "deck_count": 2,
+  "slide_count": 8,
+  "swatch_image_path": "design_system/palettes_by_style/vibrant-gradient-tech/style_swatches.png",
+  "spec_path": "design_system/palettes_by_style/vibrant-gradient-tech/style_spec.json",
+  "styling_principles": [
+    "Place legible body text inside high-opacity matte or crisp solid cards layered over saturated gradient backdrops.",
+    "Anchor multi-tone blends along outer corners so center headline corridors remain distortion-free and readable.",
+    "Pair gradient accents with sharp monochromatic ink inside nested cards to keep WCAG AA contrast above 7:1.",
+    "Maintain the same gradient corner anchor and lighting temperature across every slide in the deck."
+  ],
+  "representative_palettes": [
+    {
+      "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_03.png",
+      "style_id": "vibrant-gradient-tech",
+      "polarity": "light",
+      "bg_canvas": "#D1FBE7",
+      "bg_surface": "#C9EEDB",
+      "bg_card": "#C3E3D2",
+      "text_primary": "#0F172A",
+      "text_secondary": "#51656A",
+      "accent": "#0A3981",
+      "accent_glow": "rgba(10, 57, 129, 0.28)",
+      "border_subtle": "#A6C2B7",
+      "raw_dominant_hexes": [
+        "#D1FBE7",
+        "#0B2C60",
+        "#07223C",
+        "#3B5C5D",
+        "#CDF7E2",
+        "#91C0A9"
+      ],
+      "wcag_primary_ratio": 15.87,
+      "wcag_secondary_ratio": 5.46,
+      "accent_contrast_ratio": 9.75,
+      "saturation_mean": 0.363,
+      "canvas_luminance": 0.883,
+      "code_theme": "github-light",
+      "source_id": "carousel_109_pinterest",
+      "organizer_name": "kolowise-savings-habits-carousel",
+      "category": "b2b-marketing",
+      "kind": "multi_slide",
+      "alternates_polarity": true
+    },
+    {
+      "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/why-customers-dont-remember-you__carousel_194_pinterest.png",
+      "style_id": "vibrant-gradient-tech",
+      "polarity": "dark",
+      "bg_canvas": "#28752C",
+      "bg_surface": "#216225",
+      "bg_card": "#1B531F",
+      "text_primary": "#EEEFEE",
+      "text_secondary": "#C6D7C7",
+      "accent": "#B4ED02",
+      "accent_glow": "rgba(180, 237, 2, 0.28)",
+      "border_subtle": "#3D6C40",
+      "raw_dominant_hexes": [
+        "#26772B",
+        "#B3EC03",
+        "#27792D",
+        "#DDDFCC",
+        "#183716",
+        "#BB9A7C"
+      ],
+      "wcag_primary_ratio": 4.96,
+      "wcag_secondary_ratio": 3.8,
+      "accent_contrast_ratio": 4.1,
+      "saturation_mean": 0.451,
+      "canvas_luminance": 0.134,
+      "code_theme": "tokyo-night",
+      "source_id": "carousel_194_pinterest",
+      "organizer_name": "why-customers-dont-remember-you",
+      "category": "personal-branding",
+      "kind": "single_slide",
+      "alternates_polarity": false
+    }
+  ],
+  "source_images": [
+    "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_01.png",
+    "assets/carousel_library/organized/single_slides/personal-branding/why-customers-dont-remember-you__carousel_194_pinterest.png"
+  ]
+}

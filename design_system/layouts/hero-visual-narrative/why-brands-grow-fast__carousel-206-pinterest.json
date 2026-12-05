@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_206_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "why-brands-grow-fast",
+  "category": "business-growth",
+  "folder_path": "assets/carousel_library/organized/single_slides/business-growth",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/business-growth/why-brands-grow-fast__carousel_206_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 0.8,
+  "avg_edge_density_pct": 12.6,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/business-growth/why-brands-grow-fast__carousel_206_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#FDFDFD",
+    "bg_surface": "#F1F1F1",
+    "bg_card": "#E8E8E8",
+    "text_primary": "#020203",
+    "text_secondary": "#575758",
+    "accent": "#090A0C",
+    "accent_glow": "rgba(9, 10, 12, 0.28)",
+    "border_subtle": "#C3C3C3",
+    "raw_dominant_hexes": [
+      "#FDFDFD",
+      "#08080A",
+      "#B1B0A6",
+      "#FCFDF9",
+      "#222223",
+      "#FEFEFE"
+    ],
+    "wcag_primary_ratio": 20.39,
+    "wcag_secondary_ratio": 7.1,
+    "accent_contrast_ratio": 19.47,
+    "saturation_mean": 0.034,
+    "canvas_luminance": 0.982,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/why-brands-grow-fast__carousel-206-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/why-brands-grow-fast__carousel-206-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "why-brands-grow-fast__carousel_206_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/business-growth/why-brands-grow-fast__carousel_206_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/business-growth/why-brands-grow-fast__carousel_206_pinterest.png",
+        "width": 1068,
+        "height": 1341,
+        "aspect_ratio": 0.796,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 0.8,
+        "edge_density_pct": 12.6,
+        "split_columns": 1,
+        "mean_luminance": 186.5,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.971,
+          "headline": 0.999,
+          "visual_body": 0.999,
+          "footer": 1.0
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/business-growth/why-brands-grow-fast__carousel_206_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#FDFDFD",
+        "bg_surface": "#F1F1F1",
+        "bg_card": "#E8E8E8",
+        "text_primary": "#020203",
+        "text_secondary": "#575758",
+        "accent": "#090A0C",
+        "accent_glow": "rgba(9, 10, 12, 0.28)",
+        "border_subtle": "#C3C3C3",
+        "raw_dominant_hexes": [
+          "#FDFDFD",
+          "#08080A",
+          "#B1B0A6",
+          "#FCFDF9",
+          "#222223",
+          "#FEFEFE"
+        ],
+        "wcag_primary_ratio": 20.39,
+        "wcag_secondary_ratio": 7.1,
+        "accent_contrast_ratio": 19.47,
+        "saturation_mean": 0.034,
+        "canvas_luminance": 0.982,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

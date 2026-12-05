@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_048_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "lusha-event-sales-testimonial",
+  "category": "b2b-marketing",
+  "folder_path": "assets/carousel_library/organized/single_slides/b2b-marketing",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/b2b-marketing/lusha-event-sales-testimonial__carousel_048_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 34.3,
+  "avg_edge_density_pct": 12.8,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/lusha-event-sales-testimonial__carousel_048_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#FCFFFF",
+    "bg_surface": "#D0E6FD",
+    "bg_card": "#ACD1FB",
+    "text_primary": "#37363A",
+    "text_secondary": "#5E5E61",
+    "accent": "#72B0FE",
+    "accent_glow": "rgba(114, 176, 254, 0.28)",
+    "border_subtle": "#99B8DC",
+    "raw_dominant_hexes": [
+      "#7AB4FC",
+      "#96C5FE",
+      "#2B2B30",
+      "#86BBFD",
+      "#AACFFC",
+      "#8FC1FD"
+    ],
+    "wcag_primary_ratio": 11.93,
+    "wcag_secondary_ratio": 6.43,
+    "accent_contrast_ratio": 2.23,
+    "saturation_mean": 0.258,
+    "canvas_luminance": 0.994,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/lusha-event-sales-testimonial__carousel-048-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/lusha-event-sales-testimonial__carousel-048-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "lusha-event-sales-testimonial__carousel_048_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/lusha-event-sales-testimonial__carousel_048_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/lusha-event-sales-testimonial__carousel_048_pinterest.png",
+        "width": 1080,
+        "height": 1350,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 34.3,
+        "edge_density_pct": 12.8,
+        "split_columns": 1,
+        "mean_luminance": 174.1,
+        "flat_canvas": false,
+        "alignment": "right-aligned",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.119,
+          "headline": 0.609,
+          "visual_body": 0.981,
+          "footer": 1.0
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/lusha-event-sales-testimonial__carousel_048_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#FCFFFF",
+        "bg_surface": "#D0E6FD",
+        "bg_card": "#ACD1FB",
+        "text_primary": "#37363A",
+        "text_secondary": "#5E5E61",
+        "accent": "#72B0FE",
+        "accent_glow": "rgba(114, 176, 254, 0.28)",
+        "border_subtle": "#99B8DC",
+        "raw_dominant_hexes": [
+          "#7AB4FC",
+          "#96C5FE",
+          "#2B2B30",
+          "#86BBFD",
+          "#AACFFC",
+          "#8FC1FD"
+        ],
+        "wcag_primary_ratio": 11.93,
+        "wcag_secondary_ratio": 6.43,
+        "accent_contrast_ratio": 2.23,
+        "saturation_mean": 0.258,
+        "canvas_luminance": 0.994,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

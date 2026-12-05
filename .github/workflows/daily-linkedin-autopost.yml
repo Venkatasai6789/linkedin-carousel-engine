@@ -50,11 +50,23 @@ jobs:
       - name: Run unit and contract tests before publishing (fail-fast gate)
         run: uv run pytest -v
 
+      - name: Sync Telegram Co-Pilot approvals & commands (when configured)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TZ: Asia/Kolkata
+        run: |
+          if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]; then
+            uv run carousel-engine telegram-bot --once || true
+          fi
+
       - name: Execute LinkedIn auto-post pipeline
         env:
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_REVIEW_API_KEY: ${{ secrets.GEMINI_REVIEW_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TZ: Asia/Kolkata
           DRY_RUN_INPUT: ${{ inputs.dry_run }}
           DATE_IST_INPUT: ${{ inputs.date_ist }}

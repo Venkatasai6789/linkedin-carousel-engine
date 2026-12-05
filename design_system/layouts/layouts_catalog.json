@@ -1,0 +1,2764 @@
+{
+  "total_decks_and_cards": 109,
+  "total_images_analyzed": 439,
+  "archetypes": {
+    "editorial-typography": {
+      "count": 5,
+      "rule_summary": "Typography-first layout driven by expressive serif/sans headline contrast, clean vertical rhythm bands, and tight horizontal alignment margins.",
+      "items": [
+        {
+          "source_id": "carousel_014_pinterest",
+          "organizer_name": "marketing-agency-carousel-design",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 4,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 71.2,
+          "avg_edge_density_pct": 12.8,
+          "avg_margins_pct": {
+            "top": 4.8,
+            "right": 3.8,
+            "bottom": 1.2,
+            "left": 6.2
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/marketing-agency-carousel-design__carousel_014_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/marketing-agency-carousel-design__carousel_014_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/marketing-agency-carousel-design__carousel_014_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/marketing-agency-carousel-design__carousel_014_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/marketing-agency-carousel-design__carousel_014_pinterest/slide_04.png"
+          ],
+          "layout_spec_path": "design_system/layouts/editorial-typography/marketing-agency-carousel-design__carousel-014-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/editorial-typography/marketing-agency-carousel-design__carousel-014-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_073_pinterest",
+          "organizer_name": "marketing-that-actually-works",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 77.7,
+          "avg_edge_density_pct": 12.7,
+          "avg_margins_pct": {
+            "top": 10.0,
+            "right": 0.0,
+            "bottom": 6.0,
+            "left": 8.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/marketing-that-actually-works__carousel_073_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/marketing-that-actually-works__carousel_073_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/editorial-typography/marketing-that-actually-works__carousel-073-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/editorial-typography/marketing-that-actually-works__carousel-073-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_056_pinterest",
+          "organizer_name": "no-one-read-carousel",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 80.7,
+          "avg_edge_density_pct": 13.3,
+          "avg_margins_pct": {
+            "top": 8.0,
+            "right": 0.0,
+            "bottom": 6.0,
+            "left": 9.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/no-one-read-carousel__carousel_056_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/no-one-read-carousel__carousel_056_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/editorial-typography/no-one-read-carousel__carousel-056-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/editorial-typography/no-one-read-carousel__carousel-056-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_186_pinterest",
+          "organizer_name": "the-wait-is-over",
+          "kind": "single_slide",
+          "category": "editorial-typography",
+          "slide_count": 1,
+          "primary_style": "warm-editorial",
+          "avg_whitespace_pct": 76.2,
+          "avg_edge_density_pct": 13.2,
+          "avg_margins_pct": {
+            "top": 7.0,
+            "right": 7.0,
+            "bottom": 0.0,
+            "left": 4.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/editorial-typography/the-wait-is-over__carousel_186_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/editorial-typography/the-wait-is-over__carousel_186_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/editorial-typography/the-wait-is-over__carousel-186-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/editorial-typography/the-wait-is-over__carousel-186-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_214_pinterest",
+          "organizer_name": "ai-prompts-autopilot",
+          "kind": "single_slide",
+          "category": "tech-and-ai",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 65.8,
+          "avg_edge_density_pct": 11.5,
+          "avg_margins_pct": {
+            "top": 2.0,
+            "right": 0.0,
+            "bottom": 10.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/tech-and-ai/ai-prompts-autopilot__carousel_214_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/tech-and-ai/ai-prompts-autopilot__carousel_214_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/editorial-typography/ai-prompts-autopilot__carousel-214-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/editorial-typography/ai-prompts-autopilot__carousel-214-pinterest_pixel_zones.png"
+        }
+      ]
+    },
+    "hero-visual-narrative": {
+      "count": 64,
+      "rule_summary": "Anchored by a prominent visual artifact (portrait, 3D tech render, UI device mockup, or annotated screenshot) occupying the lower/side focal zone alongside concise copy.",
+      "items": [
+        {
+          "source_id": "carousel_187_pinterest",
+          "organizer_name": "4-slide-instagram-carousel",
+          "kind": "multi_slide",
+          "category": "editorial-typography",
+          "slide_count": 8,
+          "primary_style": "monochrome-high-contrast",
+          "avg_whitespace_pct": 43.2,
+          "avg_edge_density_pct": 8.1,
+          "avg_margins_pct": {
+            "top": 0.5,
+            "right": 0.5,
+            "bottom": 0.5,
+            "left": 11.6
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/4-slide-instagram-carousel__carousel_187_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/4-slide-instagram-carousel__carousel_187_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/4-slide-instagram-carousel__carousel_187_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/4-slide-instagram-carousel__carousel_187_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/4-slide-instagram-carousel__carousel_187_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/4-slide-instagram-carousel__carousel_187_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/4-slide-instagram-carousel__carousel_187_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/4-slide-instagram-carousel__carousel_187_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/4-slide-instagram-carousel__carousel_187_pinterest/slide_08.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/4-slide-instagram-carousel__carousel-187-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/4-slide-instagram-carousel__carousel-187-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_026_pinterest",
+          "organizer_name": "ajopro-financial-planning-carousel",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 37.1,
+          "avg_edge_density_pct": 12.2,
+          "avg_margins_pct": {
+            "top": 1.0,
+            "right": 1.4,
+            "bottom": 1.1,
+            "left": 1.6
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/ajopro-financial-planning-carousel__carousel_026_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/ajopro-financial-planning-carousel__carousel_026_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ajopro-financial-planning-carousel__carousel_026_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ajopro-financial-planning-carousel__carousel_026_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ajopro-financial-planning-carousel__carousel_026_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ajopro-financial-planning-carousel__carousel_026_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ajopro-financial-planning-carousel__carousel_026_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ajopro-financial-planning-carousel__carousel_026_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ajopro-financial-planning-carousel__carousel_026_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ajopro-financial-planning-carousel__carousel_026_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/ajopro-financial-planning-carousel__carousel-026-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/ajopro-financial-planning-carousel__carousel-026-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_061_pinterest",
+          "organizer_name": "b2b-linkedin-carousel-kit",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 3,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 50.4,
+          "avg_edge_density_pct": 12.3,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_03.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/b2b-linkedin-carousel-kit__carousel-061-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/b2b-linkedin-carousel-kit__carousel-061-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_017_pinterest",
+          "organizer_name": "blenza-tech-and-ai",
+          "kind": "multi_slide",
+          "category": "tech-and-ai",
+          "slide_count": 9,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 38.3,
+          "avg_edge_density_pct": 11.4,
+          "avg_margins_pct": {
+            "top": 2.7,
+            "right": 3.6,
+            "bottom": 3.4,
+            "left": 3.1
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-and-ai__carousel_017_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-and-ai__carousel_017_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-and-ai__carousel_017_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-and-ai__carousel_017_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-and-ai__carousel_017_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-and-ai__carousel_017_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-and-ai__carousel_017_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-and-ai__carousel_017_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-and-ai__carousel_017_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-and-ai__carousel_017_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/blenza-tech-and-ai__carousel-017-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/blenza-tech-and-ai__carousel-017-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_117_pinterest",
+          "organizer_name": "blenza-tech-art-services",
+          "kind": "multi_slide",
+          "category": "tech-and-ai",
+          "slide_count": 9,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 37.2,
+          "avg_edge_density_pct": 11.5,
+          "avg_margins_pct": {
+            "top": 2.7,
+            "right": 3.6,
+            "bottom": 3.4,
+            "left": 3.1
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-art-services__carousel_117_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-art-services__carousel_117_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-art-services__carousel_117_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-art-services__carousel_117_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-art-services__carousel_117_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-art-services__carousel_117_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-art-services__carousel_117_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-art-services__carousel_117_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-art-services__carousel_117_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/blenza-tech-art-services__carousel_117_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/blenza-tech-art-services__carousel-117-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/blenza-tech-art-services__carousel-117-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_068_pinterest",
+          "organizer_name": "build-linkedin-presence",
+          "kind": "multi_slide",
+          "category": "personal-branding",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 25.9,
+          "avg_edge_density_pct": 11.4,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/build-linkedin-presence__carousel_068_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/build-linkedin-presence__carousel_068_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/build-linkedin-presence__carousel_068_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/build-linkedin-presence__carousel_068_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/build-linkedin-presence__carousel_068_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/build-linkedin-presence__carousel_068_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/build-linkedin-presence__carousel_068_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/build-linkedin-presence__carousel_068_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/build-linkedin-presence__carousel_068_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/build-linkedin-presence__carousel_068_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/build-linkedin-presence__carousel-068-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/build-linkedin-presence__carousel-068-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_038_pinterest",
+          "organizer_name": "carousel-design-storytelling",
+          "kind": "multi_slide",
+          "category": "ui-ux-design",
+          "slide_count": 4,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 24.8,
+          "avg_edge_density_pct": 12.7,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/carousel-design-storytelling__carousel_038_pinterest/slide_04.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/carousel-design-storytelling__carousel-038-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/carousel-design-storytelling__carousel-038-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_191_pinterest",
+          "organizer_name": "digital-marketing-brand-strategy",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 12,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 46.5,
+          "avg_edge_density_pct": 11.9,
+          "avg_margins_pct": {
+            "top": 0.4,
+            "right": 0.0,
+            "bottom": 0.4,
+            "left": 0.3
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_09.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_10.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_11.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-brand-strategy__carousel_191_pinterest/slide_12.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/digital-marketing-brand-strategy__carousel-191-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/digital-marketing-brand-strategy__carousel-191-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_139_pinterest",
+          "organizer_name": "digital-marketing-business-success",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 9,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 42.3,
+          "avg_edge_density_pct": 11.6,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-business-success__carousel_139_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-business-success__carousel_139_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-business-success__carousel_139_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-business-success__carousel_139_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-business-success__carousel_139_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-business-success__carousel_139_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-business-success__carousel_139_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-business-success__carousel_139_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-business-success__carousel_139_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-business-success__carousel_139_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/digital-marketing-business-success__carousel-139-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/digital-marketing-business-success__carousel-139-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_100_pinterest",
+          "organizer_name": "editorial-style-templates",
+          "kind": "multi_slide",
+          "category": "editorial-typography",
+          "slide_count": 4,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 25.5,
+          "avg_edge_density_pct": 13.1,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/editorial-style-templates__carousel_100_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/editorial-style-templates__carousel_100_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/editorial-style-templates__carousel_100_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/editorial-style-templates__carousel_100_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/editorial-style-templates__carousel_100_pinterest/slide_04.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/editorial-style-templates__carousel-100-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/editorial-style-templates__carousel-100-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_188_pinterest",
+          "organizer_name": "estudio-monaco-branding",
+          "kind": "multi_slide",
+          "category": "personal-branding",
+          "slide_count": 12,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 34.4,
+          "avg_edge_density_pct": 11.8,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_09.png",
+            "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_10.png",
+            "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_11.png",
+            "assets/carousel_library/organized/multi_slide_carousels/estudio-monaco-branding__carousel_188_pinterest/slide_12.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/estudio-monaco-branding__carousel-188-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/estudio-monaco-branding__carousel-188-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_085_pinterest",
+          "organizer_name": "hibiscus-fusion-latte-promo",
+          "kind": "multi_slide",
+          "category": "educational",
+          "slide_count": 6,
+          "primary_style": "warm-editorial",
+          "avg_whitespace_pct": 47.7,
+          "avg_edge_density_pct": 11.9,
+          "avg_margins_pct": {
+            "top": 1.5,
+            "right": 2.8,
+            "bottom": 1.0,
+            "left": 3.2
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/hibiscus-fusion-latte-promo__carousel_085_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/hibiscus-fusion-latte-promo__carousel_085_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/hibiscus-fusion-latte-promo__carousel_085_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/hibiscus-fusion-latte-promo__carousel_085_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/hibiscus-fusion-latte-promo__carousel_085_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/hibiscus-fusion-latte-promo__carousel_085_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/hibiscus-fusion-latte-promo__carousel_085_pinterest/slide_06.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/hibiscus-fusion-latte-promo__carousel-085-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/hibiscus-fusion-latte-promo__carousel-085-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_201_pinterest",
+          "organizer_name": "instagram-stories-grant-offer",
+          "kind": "multi_slide",
+          "category": "educational",
+          "slide_count": 4,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 34.0,
+          "avg_edge_density_pct": 12.6,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_04.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/instagram-stories-grant-offer__carousel-201-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/instagram-stories-grant-offer__carousel-201-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_109_pinterest",
+          "organizer_name": "kolowise-savings-habits-carousel",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 4,
+          "primary_style": "vibrant-gradient-tech",
+          "avg_whitespace_pct": 30.2,
+          "avg_edge_density_pct": 11.1,
+          "avg_margins_pct": {
+            "top": 5.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_04.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/kolowise-savings-habits-carousel__carousel-109-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/kolowise-savings-habits-carousel__carousel-109-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_019_pinterest",
+          "organizer_name": "linkedin-profile-revamp-carousel",
+          "kind": "multi_slide",
+          "category": "personal-branding",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 14.5,
+          "avg_edge_density_pct": 11.4,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/linkedin-profile-revamp-carousel__carousel_019_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-profile-revamp-carousel__carousel_019_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-profile-revamp-carousel__carousel_019_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-profile-revamp-carousel__carousel_019_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-profile-revamp-carousel__carousel_019_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-profile-revamp-carousel__carousel_019_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-profile-revamp-carousel__carousel_019_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-profile-revamp-carousel__carousel_019_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-profile-revamp-carousel__carousel_019_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-profile-revamp-carousel__carousel_019_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/linkedin-profile-revamp-carousel__carousel-019-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/linkedin-profile-revamp-carousel__carousel-019-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_044_pinterest",
+          "organizer_name": "management-vs-leadership-differences",
+          "kind": "multi_slide",
+          "category": "educational",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 51.5,
+          "avg_edge_density_pct": 12.4,
+          "avg_margins_pct": {
+            "top": 1.3,
+            "right": 0.4,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/management-vs-leadership-differences__carousel_044_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/management-vs-leadership-differences__carousel_044_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/management-vs-leadership-differences__carousel_044_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/management-vs-leadership-differences__carousel_044_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/management-vs-leadership-differences__carousel_044_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/management-vs-leadership-differences__carousel_044_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/management-vs-leadership-differences__carousel_044_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/management-vs-leadership-differences__carousel_044_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/management-vs-leadership-differences__carousel_044_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/management-vs-leadership-differences__carousel_044_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/management-vs-leadership-differences__carousel-044-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/management-vs-leadership-differences__carousel-044-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_032_pinterest",
+          "organizer_name": "nexora-brand-growth-strategy",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 48.3,
+          "avg_edge_density_pct": 11.8,
+          "avg_margins_pct": {
+            "top": 1.4,
+            "right": 0.1,
+            "bottom": 0.4,
+            "left": 1.3
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/nexora-brand-growth-strategy__carousel_032_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/nexora-brand-growth-strategy__carousel_032_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/nexora-brand-growth-strategy__carousel_032_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/nexora-brand-growth-strategy__carousel_032_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/nexora-brand-growth-strategy__carousel_032_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/nexora-brand-growth-strategy__carousel_032_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/nexora-brand-growth-strategy__carousel_032_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/nexora-brand-growth-strategy__carousel_032_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/nexora-brand-growth-strategy__carousel_032_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/nexora-brand-growth-strategy__carousel_032_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/nexora-brand-growth-strategy__carousel-032-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/nexora-brand-growth-strategy__carousel-032-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_028_pinterest",
+          "organizer_name": "position-then-design-carousel",
+          "kind": "multi_slide",
+          "category": "personal-branding",
+          "slide_count": 4,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 35.0,
+          "avg_edge_density_pct": 13.5,
+          "avg_margins_pct": {
+            "top": 1.5,
+            "right": 0.0,
+            "bottom": 1.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/position-then-design-carousel__carousel_028_pinterest/slide_04.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/position-then-design-carousel__carousel-028-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/position-then-design-carousel__carousel-028-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_040_pinterest",
+          "organizer_name": "sintra-bank-financial-services",
+          "kind": "multi_slide",
+          "category": "business-growth",
+          "slide_count": 9,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 41.8,
+          "avg_edge_density_pct": 11.9,
+          "avg_margins_pct": {
+            "top": 1.2,
+            "right": 0.8,
+            "bottom": 0.3,
+            "left": 0.7
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/sintra-bank-financial-services__carousel_040_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/sintra-bank-financial-services__carousel_040_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/sintra-bank-financial-services__carousel_040_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/sintra-bank-financial-services__carousel_040_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/sintra-bank-financial-services__carousel_040_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/sintra-bank-financial-services__carousel_040_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/sintra-bank-financial-services__carousel_040_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/sintra-bank-financial-services__carousel_040_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/sintra-bank-financial-services__carousel_040_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/sintra-bank-financial-services__carousel_040_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/sintra-bank-financial-services__carousel-040-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/sintra-bank-financial-services__carousel-040-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_210_pinterest",
+          "organizer_name": "smart-office-marketing-strategy",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 9,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 43.1,
+          "avg_edge_density_pct": 11.8,
+          "avg_margins_pct": {
+            "top": 1.9,
+            "right": 2.7,
+            "bottom": 2.0,
+            "left": 1.7
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/smart-office-marketing-strategy__carousel_210_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/smart-office-marketing-strategy__carousel_210_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/smart-office-marketing-strategy__carousel_210_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/smart-office-marketing-strategy__carousel_210_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/smart-office-marketing-strategy__carousel_210_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/smart-office-marketing-strategy__carousel_210_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/smart-office-marketing-strategy__carousel_210_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/smart-office-marketing-strategy__carousel_210_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/smart-office-marketing-strategy__carousel_210_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/smart-office-marketing-strategy__carousel_210_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/smart-office-marketing-strategy__carousel-210-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/smart-office-marketing-strategy__carousel-210-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_089_pinterest",
+          "organizer_name": "social-media-strategy",
+          "kind": "multi_slide",
+          "category": "personal-branding",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 28.9,
+          "avg_edge_density_pct": 12.2,
+          "avg_margins_pct": {
+            "top": 0.7,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 1.3
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/social-media-strategy__carousel_089_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/social-media-strategy__carousel_089_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/social-media-strategy__carousel_089_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/social-media-strategy__carousel_089_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/social-media-strategy__carousel_089_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/social-media-strategy__carousel_089_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/social-media-strategy__carousel_089_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/social-media-strategy__carousel_089_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/social-media-strategy__carousel_089_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/social-media-strategy__carousel_089_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/social-media-strategy__carousel-089-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/social-media-strategy__carousel-089-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_066_pinterest",
+          "organizer_name": "strategic-marketing-carousel",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 9,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 42.0,
+          "avg_edge_density_pct": 11.5,
+          "avg_margins_pct": {
+            "top": 2.3,
+            "right": 0.3,
+            "bottom": 1.8,
+            "left": 0.4
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/strategic-marketing-carousel__carousel_066_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/strategic-marketing-carousel__carousel_066_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/strategic-marketing-carousel__carousel_066_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/strategic-marketing-carousel__carousel_066_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/strategic-marketing-carousel__carousel_066_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/strategic-marketing-carousel__carousel_066_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/strategic-marketing-carousel__carousel_066_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/strategic-marketing-carousel__carousel_066_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/strategic-marketing-carousel__carousel_066_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/strategic-marketing-carousel__carousel_066_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/strategic-marketing-carousel__carousel-066-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/strategic-marketing-carousel__carousel-066-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_059_pinterest",
+          "organizer_name": "assessified-assessment-platform",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 27.7,
+          "avg_edge_density_pct": 13.5,
+          "avg_margins_pct": {
+            "top": 4.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/assessified-assessment-platform__carousel_059_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/assessified-assessment-platform__carousel_059_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/assessified-assessment-platform__carousel-059-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/assessified-assessment-platform__carousel-059-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_047_pinterest",
+          "organizer_name": "b2b-marketing-mistakes",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 34.8,
+          "avg_edge_density_pct": 12.0,
+          "avg_margins_pct": {
+            "top": 9.0,
+            "right": 0.0,
+            "bottom": 8.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/b2b-marketing-mistakes__carousel_047_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/b2b-marketing-mistakes__carousel_047_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/b2b-marketing-mistakes__carousel-047-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/b2b-marketing-mistakes__carousel-047-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_046_pinterest",
+          "organizer_name": "carrier-verification-accountability",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 69.4,
+          "avg_edge_density_pct": 12.9,
+          "avg_margins_pct": {
+            "top": 5.0,
+            "right": 6.0,
+            "bottom": 8.0,
+            "left": 8.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/carrier-verification-accountability__carousel_046_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/carrier-verification-accountability__carousel_046_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/carrier-verification-accountability__carousel-046-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/carrier-verification-accountability__carousel-046-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_132_slidemodel",
+          "organizer_name": "company-heading-presentation-template",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 0.0,
+          "avg_edge_density_pct": 11.5,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/company-heading-presentation-template__carousel_132_slidemodel.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/company-heading-presentation-template__carousel_132_slidemodel.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/company-heading-presentation-template__carousel-132-slidemodel.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/company-heading-presentation-template__carousel-132-slidemodel_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_048_pinterest",
+          "organizer_name": "lusha-event-sales-testimonial",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 34.3,
+          "avg_edge_density_pct": 12.8,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/lusha-event-sales-testimonial__carousel_048_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/lusha-event-sales-testimonial__carousel_048_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/lusha-event-sales-testimonial__carousel-048-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/lusha-event-sales-testimonial__carousel-048-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_080_pinterest",
+          "organizer_name": "marketing-is-out-of-office",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 5.6,
+          "avg_edge_density_pct": 12.6,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/marketing-is-out-of-office__carousel_080_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/marketing-is-out-of-office__carousel_080_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/marketing-is-out-of-office__carousel-080-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/marketing-is-out-of-office__carousel-080-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_140_pinterest",
+          "organizer_name": "pitch-deck-checklist",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 62.1,
+          "avg_edge_density_pct": 13.4,
+          "avg_margins_pct": {
+            "top": 8.0,
+            "right": 0.0,
+            "bottom": 1.0,
+            "left": 9.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/pitch-deck-checklist__carousel_140_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/pitch-deck-checklist__carousel_140_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/pitch-deck-checklist__carousel-140-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/pitch-deck-checklist__carousel-140-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_031_pinterest",
+          "organizer_name": "scroll-stopping-content-hooks",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 23.6,
+          "avg_edge_density_pct": 13.2,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 2.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/scroll-stopping-content-hooks__carousel_031_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/scroll-stopping-content-hooks__carousel_031_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/scroll-stopping-content-hooks__carousel-031-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/scroll-stopping-content-hooks__carousel-031-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_115_pinterest",
+          "organizer_name": "social-comet-marketing-solutions",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 50.1,
+          "avg_edge_density_pct": 12.9,
+          "avg_margins_pct": {
+            "top": 2.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 2.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/social-comet-marketing-solutions__carousel_115_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/social-comet-marketing-solutions__carousel_115_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/social-comet-marketing-solutions__carousel-115-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/social-comet-marketing-solutions__carousel-115-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_218_pinterest",
+          "organizer_name": "training-dummy-purpose",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 7.7,
+          "avg_edge_density_pct": 12.5,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/training-dummy-purpose__carousel_218_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/training-dummy-purpose__carousel_218_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/training-dummy-purpose__carousel-218-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/training-dummy-purpose__carousel-218-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_121_dochipo",
+          "organizer_name": "cut-unnecessary-expenses",
+          "kind": "single_slide",
+          "category": "business-growth",
+          "slide_count": 1,
+          "primary_style": "warm-editorial",
+          "avg_whitespace_pct": 64.3,
+          "avg_edge_density_pct": 14.3,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 4.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/business-growth/cut-unnecessary-expenses__carousel_121_dochipo.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/business-growth/cut-unnecessary-expenses__carousel_121_dochipo.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/cut-unnecessary-expenses__carousel-121-dochipo.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/cut-unnecessary-expenses__carousel-121-dochipo_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_120_behance",
+          "organizer_name": "develop-marketing-strategy",
+          "kind": "single_slide",
+          "category": "business-growth",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 61.1,
+          "avg_edge_density_pct": 12.9,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/business-growth/develop-marketing-strategy__carousel_120_behance.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/business-growth/develop-marketing-strategy__carousel_120_behance.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/develop-marketing-strategy__carousel-120-behance.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/develop-marketing-strategy__carousel-120-behance_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_206_pinterest",
+          "organizer_name": "why-brands-grow-fast",
+          "kind": "single_slide",
+          "category": "business-growth",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 0.8,
+          "avg_edge_density_pct": 12.6,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/business-growth/why-brands-grow-fast__carousel_206_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/business-growth/why-brands-grow-fast__carousel_206_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/why-brands-grow-fast__carousel-206-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/why-brands-grow-fast__carousel-206-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_174_pinterest",
+          "organizer_name": "all-high-retention-carousels",
+          "kind": "single_slide",
+          "category": "editorial-typography",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 8.8,
+          "avg_edge_density_pct": 13.3,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/editorial-typography/all-high-retention-carousels__carousel_174_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/editorial-typography/all-high-retention-carousels__carousel_174_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/all-high-retention-carousels__carousel-174-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/all-high-retention-carousels__carousel-174-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_136_behance",
+          "organizer_name": "clean-composition-secrets",
+          "kind": "single_slide",
+          "category": "editorial-typography",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 11.7,
+          "avg_edge_density_pct": 12.5,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/editorial-typography/clean-composition-secrets__carousel_136_behance.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/editorial-typography/clean-composition-secrets__carousel_136_behance.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/clean-composition-secrets__carousel-136-behance.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/clean-composition-secrets__carousel-136-behance_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_050_pinterest",
+          "organizer_name": "signs-research-career",
+          "kind": "single_slide",
+          "category": "educational",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 0.5,
+          "avg_edge_density_pct": 12.1,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/educational/signs-research-career__carousel_050_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/educational/signs-research-career__carousel_050_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/signs-research-career__carousel-050-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/signs-research-career__carousel-050-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_216_pinterest",
+          "organizer_name": "create-content-in-hours",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 58.5,
+          "avg_edge_density_pct": 12.2,
+          "avg_margins_pct": {
+            "top": 5.0,
+            "right": 8.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/create-content-in-hours__carousel_216_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/create-content-in-hours__carousel_216_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/create-content-in-hours__carousel-216-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/create-content-in-hours__carousel-216-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_076_pinterest",
+          "organizer_name": "creative-people-strategy",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 6.3,
+          "avg_edge_density_pct": 13.2,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/creative-people-strategy__carousel_076_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/creative-people-strategy__carousel_076_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/creative-people-strategy__carousel-076-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/creative-people-strategy__carousel-076-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_147_behance",
+          "organizer_name": "first-impression",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 0.2,
+          "avg_edge_density_pct": 13.8,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/first-impression__carousel_147_behance.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/first-impression__carousel_147_behance.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/first-impression__carousel-147-behance.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/first-impression__carousel-147-behance_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_193_pinterest",
+          "organizer_name": "habits-changed-my-life",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 9.1,
+          "avg_edge_density_pct": 13.4,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/habits-changed-my-life__carousel_193_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/habits-changed-my-life__carousel_193_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/habits-changed-my-life__carousel-193-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/habits-changed-my-life__carousel-193-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_202_pinterest",
+          "organizer_name": "hardest-part-of-making-content",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 24.2,
+          "avg_edge_density_pct": 12.2,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/hardest-part-of-making-content__carousel_202_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/hardest-part-of-making-content__carousel_202_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/hardest-part-of-making-content__carousel-202-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/hardest-part-of-making-content__carousel-202-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_163_pinterest",
+          "organizer_name": "linkedin-branding-for-dani",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 34.0,
+          "avg_edge_density_pct": 12.6,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/linkedin-branding-for-dani__carousel_163_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/linkedin-branding-for-dani__carousel_163_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/linkedin-branding-for-dani__carousel-163-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/linkedin-branding-for-dani__carousel-163-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_143_behance",
+          "organizer_name": "linkedin-cover-transformation",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 17.2,
+          "avg_edge_density_pct": 12.5,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/linkedin-cover-transformation__carousel_143_behance.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/linkedin-cover-transformation__carousel_143_behance.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/linkedin-cover-transformation__carousel-143-behance.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/linkedin-cover-transformation__carousel-143-behance_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_077_pinterest",
+          "organizer_name": "linkedin-lucky-girl",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 2.6,
+          "avg_edge_density_pct": 12.8,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/linkedin-lucky-girl__carousel_077_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/linkedin-lucky-girl__carousel_077_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/linkedin-lucky-girl__carousel-077-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/linkedin-lucky-girl__carousel-077-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_192_pinterest",
+          "organizer_name": "moments-defined-this-year",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 34.6,
+          "avg_edge_density_pct": 13.8,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/moments-defined-this-year__carousel_192_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/moments-defined-this-year__carousel_192_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/moments-defined-this-year__carousel-192-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/moments-defined-this-year__carousel-192-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_106_pinterest",
+          "organizer_name": "no-one-knows",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "monochrome-high-contrast",
+          "avg_whitespace_pct": 35.6,
+          "avg_edge_density_pct": 12.0,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/no-one-knows__carousel_106_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/no-one-knows__carousel_106_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/no-one-knows__carousel-106-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/no-one-knows__carousel-106-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_190_pinterest",
+          "organizer_name": "sab-theek-haina",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 35.6,
+          "avg_edge_density_pct": 13.7,
+          "avg_margins_pct": {
+            "top": 1.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 5.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/sab-theek-haina__carousel_190_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/sab-theek-haina__carousel_190_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/sab-theek-haina__carousel-190-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/sab-theek-haina__carousel-190-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_181_pinterest",
+          "organizer_name": "save-for-later-branding",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 1.9,
+          "avg_edge_density_pct": 13.7,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/save-for-later-branding__carousel_181_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/save-for-later-branding__carousel_181_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/save-for-later-branding__carousel-181-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/save-for-later-branding__carousel-181-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_215_pinterest",
+          "organizer_name": "start-over-digital-products",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 34.2,
+          "avg_edge_density_pct": 12.9,
+          "avg_margins_pct": {
+            "top": 1.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/start-over-digital-products__carousel_215_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/start-over-digital-products__carousel_215_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/start-over-digital-products__carousel-215-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/start-over-digital-products__carousel-215-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_212_pinterest",
+          "organizer_name": "stop-scrolling-design",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 36.3,
+          "avg_edge_density_pct": 12.3,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/stop-scrolling-design__carousel_212_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/stop-scrolling-design__carousel_212_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/stop-scrolling-design__carousel-212-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/stop-scrolling-design__carousel-212-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_033_pinterest",
+          "organizer_name": "viral-carousel-ideas",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 59.4,
+          "avg_edge_density_pct": 12.2,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 6.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/viral-carousel-ideas__carousel_033_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/viral-carousel-ideas__carousel_033_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/viral-carousel-ideas__carousel-033-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/viral-carousel-ideas__carousel-033-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_108_pinterest",
+          "organizer_name": "viral-carousels-2026",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 32.5,
+          "avg_edge_density_pct": 12.4,
+          "avg_margins_pct": {
+            "top": 3.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/viral-carousels-2026__carousel_108_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/viral-carousels-2026__carousel_108_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/viral-carousels-2026__carousel-108-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/viral-carousels-2026__carousel-108-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_194_pinterest",
+          "organizer_name": "why-customers-dont-remember-you",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "vibrant-gradient-tech",
+          "avg_whitespace_pct": 1.9,
+          "avg_edge_density_pct": 12.5,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/why-customers-dont-remember-you__carousel_194_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/why-customers-dont-remember-you__carousel_194_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/why-customers-dont-remember-you__carousel-194-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/why-customers-dont-remember-you__carousel-194-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_204_pinterest",
+          "organizer_name": "karachi-to-60b-deal",
+          "kind": "single_slide",
+          "category": "tech-and-ai",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 33.1,
+          "avg_edge_density_pct": 12.1,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 8.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/tech-and-ai/karachi-to-60b-deal__carousel_204_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/tech-and-ai/karachi-to-60b-deal__carousel_204_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/karachi-to-60b-deal__carousel-204-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/karachi-to-60b-deal__carousel-204-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_179_pinterest",
+          "organizer_name": "secure-ai-organization",
+          "kind": "single_slide",
+          "category": "tech-and-ai",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 55.8,
+          "avg_edge_density_pct": 12.8,
+          "avg_margins_pct": {
+            "top": 12.0,
+            "right": 0.0,
+            "bottom": 12.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/tech-and-ai/secure-ai-organization__carousel_179_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/tech-and-ai/secure-ai-organization__carousel_179_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/secure-ai-organization__carousel-179-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/secure-ai-organization__carousel-179-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_207_pinterest",
+          "organizer_name": "stop-guessing-ai-prompts",
+          "kind": "single_slide",
+          "category": "tech-and-ai",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 70.6,
+          "avg_edge_density_pct": 14.0,
+          "avg_margins_pct": {
+            "top": 4.0,
+            "right": 12.0,
+            "bottom": 6.0,
+            "left": 4.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/tech-and-ai/stop-guessing-ai-prompts__carousel_207_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/tech-and-ai/stop-guessing-ai-prompts__carousel_207_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/stop-guessing-ai-prompts__carousel-207-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/stop-guessing-ai-prompts__carousel-207-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_152_pinterest",
+          "organizer_name": "tech-gift-ideas",
+          "kind": "single_slide",
+          "category": "tech-and-ai",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 3.3,
+          "avg_edge_density_pct": 13.2,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/tech-and-ai/tech-gift-ideas__carousel_152_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/tech-and-ai/tech-gift-ideas__carousel_152_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/tech-gift-ideas__carousel-152-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/tech-gift-ideas__carousel-152-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_057_pinterest",
+          "organizer_name": "things-ai-cant-do",
+          "kind": "single_slide",
+          "category": "tech-and-ai",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 67.6,
+          "avg_edge_density_pct": 13.0,
+          "avg_margins_pct": {
+            "top": 3.0,
+            "right": 3.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/tech-and-ai/things-ai-cant-do__carousel_057_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/tech-and-ai/things-ai-cant-do__carousel_057_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/things-ai-cant-do__carousel-057-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/things-ai-cant-do__carousel-057-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_131_behance",
+          "organizer_name": "adaptability-and-customization",
+          "kind": "single_slide",
+          "category": "ui-ux-design",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 38.1,
+          "avg_edge_density_pct": 12.5,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 4.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/ui-ux-design/adaptability-and-customization__carousel_131_behance.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/ui-ux-design/adaptability-and-customization__carousel_131_behance.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/adaptability-and-customization__carousel-131-behance.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/adaptability-and-customization__carousel-131-behance_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_142_behance",
+          "organizer_name": "enhancing-user-engagement-interactive-3d",
+          "kind": "single_slide",
+          "category": "ui-ux-design",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 58.4,
+          "avg_edge_density_pct": 11.8,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 7.0,
+            "bottom": 0.0,
+            "left": 5.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/ui-ux-design/enhancing-user-engagement-interactive-3d__carousel_142_behance.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/ui-ux-design/enhancing-user-engagement-interactive-3d__carousel_142_behance.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/enhancing-user-engagement-interactive-3d__carousel-142-behance.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/enhancing-user-engagement-interactive-3d__carousel-142-behance_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_051_pinterest",
+          "organizer_name": "five-design-questions",
+          "kind": "single_slide",
+          "category": "ui-ux-design",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 10.0,
+          "avg_edge_density_pct": 13.0,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/ui-ux-design/five-design-questions__carousel_051_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/ui-ux-design/five-design-questions__carousel_051_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/five-design-questions__carousel-051-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/five-design-questions__carousel-051-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_138_pinterest",
+          "organizer_name": "logo-design-hacks",
+          "kind": "single_slide",
+          "category": "ui-ux-design",
+          "slide_count": 1,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 21.0,
+          "avg_edge_density_pct": 12.4,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/ui-ux-design/logo-design-hacks__carousel_138_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/ui-ux-design/logo-design-hacks__carousel_138_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/hero-visual-narrative/logo-design-hacks__carousel-138-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/hero-visual-narrative/logo-design-hacks__carousel-138-pinterest_pixel_zones.png"
+        }
+      ]
+    },
+    "minimalist-high-whitespace": {
+      "count": 11,
+      "rule_summary": "High breathing room (>68% open canvas), oversized focal hook statement (10-18 words), tiny brand/page corner metadata, zero visual clutter.",
+      "items": [
+        {
+          "source_id": "carousel_217_pinterest",
+          "organizer_name": "avoid-talking-about-offer",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 6,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 65.1,
+          "avg_edge_density_pct": 10.4,
+          "avg_margins_pct": {
+            "top": 2.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_06.png"
+          ],
+          "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/avoid-talking-about-offer__carousel-217-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/avoid-talking-about-offer__carousel-217-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_171_pinterest",
+          "organizer_name": "axorweb-website-templates",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 9,
+          "primary_style": "monochrome-high-contrast",
+          "avg_whitespace_pct": 67.1,
+          "avg_edge_density_pct": 9.7,
+          "avg_margins_pct": {
+            "top": 7.4,
+            "right": 3.7,
+            "bottom": 5.7,
+            "left": 3.6
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/axorweb-website-templates__carousel_171_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/axorweb-website-templates__carousel_171_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/axorweb-website-templates__carousel_171_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/axorweb-website-templates__carousel_171_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/axorweb-website-templates__carousel_171_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/axorweb-website-templates__carousel_171_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/axorweb-website-templates__carousel_171_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/axorweb-website-templates__carousel_171_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/axorweb-website-templates__carousel_171_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/axorweb-website-templates__carousel_171_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/axorweb-website-templates__carousel-171-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/axorweb-website-templates__carousel-171-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_173_pinterest",
+          "organizer_name": "digital-experience-agency-branding",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 9,
+          "primary_style": "monochrome-high-contrast",
+          "avg_whitespace_pct": 56.2,
+          "avg_edge_density_pct": 10.8,
+          "avg_margins_pct": {
+            "top": 0.7,
+            "right": 0.0,
+            "bottom": 1.9,
+            "left": 1.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/digital-experience-agency-branding__carousel_173_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/digital-experience-agency-branding__carousel_173_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-experience-agency-branding__carousel_173_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-experience-agency-branding__carousel_173_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-experience-agency-branding__carousel_173_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-experience-agency-branding__carousel_173_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-experience-agency-branding__carousel_173_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-experience-agency-branding__carousel_173_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-experience-agency-branding__carousel_173_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-experience-agency-branding__carousel_173_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/digital-experience-agency-branding__carousel-173-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/digital-experience-agency-branding__carousel-173-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_103_pinterest",
+          "organizer_name": "scalable-brand-growth-strategy",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 12,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 57.6,
+          "avg_edge_density_pct": 9.8,
+          "avg_margins_pct": {
+            "top": 2.3,
+            "right": 2.2,
+            "bottom": 3.1,
+            "left": 3.8
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_09.png",
+            "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_10.png",
+            "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_11.png",
+            "assets/carousel_library/organized/multi_slide_carousels/scalable-brand-growth-strategy__carousel_103_pinterest/slide_12.png"
+          ],
+          "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/scalable-brand-growth-strategy__carousel-103-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/scalable-brand-growth-strategy__carousel-103-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_016_pinterest",
+          "organizer_name": "side-hustle-to-full-time",
+          "kind": "multi_slide",
+          "category": "business-growth",
+          "slide_count": 6,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 77.6,
+          "avg_edge_density_pct": 10.7,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 1.2
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/side-hustle-to-full-time__carousel_016_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/side-hustle-to-full-time__carousel_016_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/side-hustle-to-full-time__carousel_016_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/side-hustle-to-full-time__carousel_016_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/side-hustle-to-full-time__carousel_016_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/side-hustle-to-full-time__carousel_016_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/side-hustle-to-full-time__carousel_016_pinterest/slide_06.png"
+          ],
+          "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/side-hustle-to-full-time__carousel-016-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/side-hustle-to-full-time__carousel-016-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_045_pinterest",
+          "organizer_name": "target-audience-demographics-psychographics",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 77.5,
+          "avg_edge_density_pct": 10.5,
+          "avg_margins_pct": {
+            "top": 2.0,
+            "right": 2.3,
+            "bottom": 0.6,
+            "left": 3.3
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/target-audience-demographics-psychographics__carousel_045_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/target-audience-demographics-psychographics__carousel_045_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/target-audience-demographics-psychographics__carousel_045_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/target-audience-demographics-psychographics__carousel_045_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/target-audience-demographics-psychographics__carousel_045_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/target-audience-demographics-psychographics__carousel_045_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/target-audience-demographics-psychographics__carousel_045_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/target-audience-demographics-psychographics__carousel_045_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/target-audience-demographics-psychographics__carousel_045_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/target-audience-demographics-psychographics__carousel_045_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/target-audience-demographics-psychographics__carousel-045-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/target-audience-demographics-psychographics__carousel-045-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_176_pinterest",
+          "organizer_name": "the-secret-ingredient-food-produce",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 6,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 64.7,
+          "avg_edge_density_pct": 11.0,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/the-secret-ingredient-food-produce__carousel_176_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/the-secret-ingredient-food-produce__carousel_176_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/the-secret-ingredient-food-produce__carousel_176_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/the-secret-ingredient-food-produce__carousel_176_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/the-secret-ingredient-food-produce__carousel_176_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/the-secret-ingredient-food-produce__carousel_176_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/the-secret-ingredient-food-produce__carousel_176_pinterest/slide_06.png"
+          ],
+          "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/the-secret-ingredient-food-produce__carousel-176-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/the-secret-ingredient-food-produce__carousel-176-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_219_pinterest",
+          "organizer_name": "why-people-follow",
+          "kind": "multi_slide",
+          "category": "personal-branding",
+          "slide_count": 6,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 60.4,
+          "avg_edge_density_pct": 8.8,
+          "avg_margins_pct": {
+            "top": 2.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_06.png"
+          ],
+          "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/why-people-follow__carousel-219-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/why-people-follow__carousel-219-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_098_pinterest",
+          "organizer_name": "challenge-yourself",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "monochrome-high-contrast",
+          "avg_whitespace_pct": 76.2,
+          "avg_edge_density_pct": 9.4,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/challenge-yourself__carousel_098_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/challenge-yourself__carousel_098_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/challenge-yourself__carousel-098-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/challenge-yourself__carousel-098-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_107_pinterest",
+          "organizer_name": "everyone-starts-somewhere",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 69.9,
+          "avg_edge_density_pct": 11.2,
+          "avg_margins_pct": {
+            "top": 7.0,
+            "right": 0.0,
+            "bottom": 1.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/everyone-starts-somewhere__carousel_107_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/everyone-starts-somewhere__carousel_107_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/everyone-starts-somewhere__carousel-107-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/everyone-starts-somewhere__carousel-107-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_124_behance",
+          "organizer_name": "specialize-your-work",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "warm-editorial",
+          "avg_whitespace_pct": 75.1,
+          "avg_edge_density_pct": 12.0,
+          "avg_margins_pct": {
+            "top": 4.0,
+            "right": 2.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/specialize-your-work__carousel_124_behance.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/specialize-your-work__carousel_124_behance.png"
+          ],
+          "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/specialize-your-work__carousel-124-behance.json",
+          "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/specialize-your-work__carousel-124-behance_pixel_zones.png"
+        }
+      ]
+    },
+    "split-comparison": {
+      "count": 3,
+      "rule_summary": "Two-column contrast layout divided down the central vertical axis (40-60% band) comparing Before/After, Old/New, or Wrong/Right frameworks.",
+      "items": [
+        {
+          "source_id": "carousel_111_pinterest",
+          "organizer_name": "linkedin-sales-tools",
+          "kind": "single_slide",
+          "category": "b2b-marketing",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 79.5,
+          "avg_edge_density_pct": 13.5,
+          "avg_margins_pct": {
+            "top": 5.0,
+            "right": 0.0,
+            "bottom": 5.0,
+            "left": 7.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/b2b-marketing/linkedin-sales-tools__carousel_111_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/b2b-marketing/linkedin-sales-tools__carousel_111_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/split-comparison/linkedin-sales-tools__carousel-111-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/split-comparison/linkedin-sales-tools__carousel-111-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_119_behance",
+          "organizer_name": "how-to-start-a-profitable-business",
+          "kind": "single_slide",
+          "category": "business-growth",
+          "slide_count": 1,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 54.7,
+          "avg_edge_density_pct": 12.4,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/business-growth/how-to-start-a-profitable-business__carousel_119_behance.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/business-growth/how-to-start-a-profitable-business__carousel_119_behance.png"
+          ],
+          "layout_spec_path": "design_system/layouts/split-comparison/how-to-start-a-profitable-business__carousel-119-behance.json",
+          "zone_overlay_path": "design_system/layouts/split-comparison/how-to-start-a-profitable-business__carousel-119-behance_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_135_behance",
+          "organizer_name": "adobe-firefly-revolutionize-design",
+          "kind": "single_slide",
+          "category": "tech-and-ai",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 73.6,
+          "avg_edge_density_pct": 8.0,
+          "avg_margins_pct": {
+            "top": 6.0,
+            "right": 4.0,
+            "bottom": 6.0,
+            "left": 4.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/tech-and-ai/adobe-firefly-revolutionize-design__carousel_135_behance.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/tech-and-ai/adobe-firefly-revolutionize-design__carousel_135_behance.png"
+          ],
+          "layout_spec_path": "design_system/layouts/split-comparison/adobe-firefly-revolutionize-design__carousel-135-behance.json",
+          "zone_overlay_path": "design_system/layouts/split-comparison/adobe-firefly-revolutionize-design__carousel-135-behance_pixel_zones.png"
+        }
+      ]
+    },
+    "structured-framework-grid": {
+      "count": 26,
+      "rule_summary": "Modular nested cards, numbered rows, checkboxes, or 2x2 matrices presenting actionable multi-step breakdowns with disciplined inner gutters.",
+      "items": [
+        {
+          "source_id": "carousel_071_pinterest",
+          "organizer_name": "ai-app-builder-emergent",
+          "kind": "multi_slide",
+          "category": "tech-and-ai",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 19.9,
+          "avg_edge_density_pct": 11.1,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/ai-app-builder-emergent__carousel_071_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/ai-app-builder-emergent__carousel_071_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ai-app-builder-emergent__carousel_071_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ai-app-builder-emergent__carousel_071_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ai-app-builder-emergent__carousel_071_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ai-app-builder-emergent__carousel_071_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ai-app-builder-emergent__carousel_071_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ai-app-builder-emergent__carousel_071_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ai-app-builder-emergent__carousel_071_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/ai-app-builder-emergent__carousel_071_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/ai-app-builder-emergent__carousel-071-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/ai-app-builder-emergent__carousel-071-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_054_pinterest",
+          "organizer_name": "b2b-marketing-tech-solutions",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 9,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 43.0,
+          "avg_edge_density_pct": 9.4,
+          "avg_margins_pct": {
+            "top": 0.3,
+            "right": 0.0,
+            "bottom": 1.4,
+            "left": 1.1
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/b2b-marketing-tech-solutions__carousel_054_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-marketing-tech-solutions__carousel_054_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-marketing-tech-solutions__carousel_054_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-marketing-tech-solutions__carousel_054_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-marketing-tech-solutions__carousel_054_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-marketing-tech-solutions__carousel_054_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-marketing-tech-solutions__carousel_054_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-marketing-tech-solutions__carousel_054_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-marketing-tech-solutions__carousel_054_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-marketing-tech-solutions__carousel_054_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/b2b-marketing-tech-solutions__carousel-054-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/b2b-marketing-tech-solutions__carousel-054-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_029_pinterest",
+          "organizer_name": "b2b-positioning-strategy-carousel",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 15,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 17.3,
+          "avg_edge_density_pct": 10.5,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_09.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_10.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_11.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_12.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_13.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_14.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-positioning-strategy-carousel__carousel_029_pinterest/slide_15.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/b2b-positioning-strategy-carousel__carousel-029-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/b2b-positioning-strategy-carousel__carousel-029-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_041_pinterest",
+          "organizer_name": "b2b-saas-automation-lessons",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 31.9,
+          "avg_edge_density_pct": 11.6,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.8,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/b2b-saas-automation-lessons__carousel_041_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-saas-automation-lessons__carousel_041_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-saas-automation-lessons__carousel_041_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-saas-automation-lessons__carousel_041_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-saas-automation-lessons__carousel_041_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-saas-automation-lessons__carousel_041_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-saas-automation-lessons__carousel_041_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-saas-automation-lessons__carousel_041_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-saas-automation-lessons__carousel_041_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/b2b-saas-automation-lessons__carousel_041_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/b2b-saas-automation-lessons__carousel-041-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/b2b-saas-automation-lessons__carousel-041-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_053_pinterest",
+          "organizer_name": "carousel-education-instagram-post",
+          "kind": "multi_slide",
+          "category": "educational",
+          "slide_count": 6,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 29.8,
+          "avg_edge_density_pct": 10.8,
+          "avg_margins_pct": {
+            "top": 1.8,
+            "right": 0.0,
+            "bottom": 1.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/carousel-education-instagram-post__carousel_053_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/carousel-education-instagram-post__carousel_053_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/carousel-education-instagram-post__carousel_053_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/carousel-education-instagram-post__carousel_053_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/carousel-education-instagram-post__carousel_053_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/carousel-education-instagram-post__carousel_053_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/carousel-education-instagram-post__carousel_053_pinterest/slide_06.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/carousel-education-instagram-post__carousel-053-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/carousel-education-instagram-post__carousel-053-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_064_pinterest",
+          "organizer_name": "coach-link-brand-platform",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 10,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 59.0,
+          "avg_edge_density_pct": 10.5,
+          "avg_margins_pct": {
+            "top": 0.2,
+            "right": 0.3,
+            "bottom": 1.2,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/coach-link-brand-platform__carousel_064_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/coach-link-brand-platform__carousel_064_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/coach-link-brand-platform__carousel_064_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/coach-link-brand-platform__carousel_064_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/coach-link-brand-platform__carousel_064_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/coach-link-brand-platform__carousel_064_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/coach-link-brand-platform__carousel_064_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/coach-link-brand-platform__carousel_064_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/coach-link-brand-platform__carousel_064_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/coach-link-brand-platform__carousel_064_pinterest/slide_09.png",
+            "assets/carousel_library/organized/multi_slide_carousels/coach-link-brand-platform__carousel_064_pinterest/slide_10.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/coach-link-brand-platform__carousel-064-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/coach-link-brand-platform__carousel-064-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_088_pinterest",
+          "organizer_name": "design-strategy-market-traction",
+          "kind": "multi_slide",
+          "category": "business-growth",
+          "slide_count": 6,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 0.1,
+          "avg_edge_density_pct": 10.9,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/design-strategy-market-traction__carousel_088_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/design-strategy-market-traction__carousel_088_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/design-strategy-market-traction__carousel_088_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/design-strategy-market-traction__carousel_088_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/design-strategy-market-traction__carousel_088_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/design-strategy-market-traction__carousel_088_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/design-strategy-market-traction__carousel_088_pinterest/slide_06.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/design-strategy-market-traction__carousel-088-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/design-strategy-market-traction__carousel-088-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_169_pinterest",
+          "organizer_name": "digital-marketing-services",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 28.8,
+          "avg_edge_density_pct": 10.4,
+          "avg_margins_pct": {
+            "top": 1.9,
+            "right": 0.4,
+            "bottom": 1.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-services__carousel_169_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-services__carousel_169_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-services__carousel_169_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-services__carousel_169_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-services__carousel_169_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-services__carousel_169_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-services__carousel_169_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-services__carousel_169_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-services__carousel_169_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/digital-marketing-services__carousel_169_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/digital-marketing-services__carousel-169-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/digital-marketing-services__carousel-169-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_170_pinterest",
+          "organizer_name": "less-doubt-more-confidence",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 58.8,
+          "avg_edge_density_pct": 6.6,
+          "avg_margins_pct": {
+            "top": 1.8,
+            "right": 0.0,
+            "bottom": 0.9,
+            "left": 0.1
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/less-doubt-more-confidence__carousel_170_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/less-doubt-more-confidence__carousel_170_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/less-doubt-more-confidence__carousel_170_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/less-doubt-more-confidence__carousel_170_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/less-doubt-more-confidence__carousel_170_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/less-doubt-more-confidence__carousel_170_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/less-doubt-more-confidence__carousel_170_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/less-doubt-more-confidence__carousel_170_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/less-doubt-more-confidence__carousel_170_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/less-doubt-more-confidence__carousel_170_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/less-doubt-more-confidence__carousel-170-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/less-doubt-more-confidence__carousel-170-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_087_pinterest",
+          "organizer_name": "linkedin-carousel-templates",
+          "kind": "multi_slide",
+          "category": "personal-branding",
+          "slide_count": 6,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 16.2,
+          "avg_edge_density_pct": 7.9,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/linkedin-carousel-templates__carousel_087_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-carousel-templates__carousel_087_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-carousel-templates__carousel_087_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-carousel-templates__carousel_087_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-carousel-templates__carousel_087_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-carousel-templates__carousel_087_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/linkedin-carousel-templates__carousel_087_pinterest/slide_06.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/linkedin-carousel-templates__carousel-087-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/linkedin-carousel-templates__carousel-087-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_112_pinterest",
+          "organizer_name": "loopify-paid-advertisement-copilot",
+          "kind": "multi_slide",
+          "category": "b2b-marketing",
+          "slide_count": 4,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 65.2,
+          "avg_edge_density_pct": 10.8,
+          "avg_margins_pct": {
+            "top": 9.5,
+            "right": 1.2,
+            "bottom": 2.0,
+            "left": 0.5
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_04.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/loopify-paid-advertisement-copilot__carousel-112-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/loopify-paid-advertisement-copilot__carousel-112-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_039_pinterest",
+          "organizer_name": "motivation-vs-action-clarity",
+          "kind": "multi_slide",
+          "category": "personal-branding",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 37.0,
+          "avg_edge_density_pct": 9.9,
+          "avg_margins_pct": {
+            "top": 0.7,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 1.4
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/motivation-vs-action-clarity__carousel_039_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/motivation-vs-action-clarity__carousel_039_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/motivation-vs-action-clarity__carousel_039_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/motivation-vs-action-clarity__carousel_039_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/motivation-vs-action-clarity__carousel_039_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/motivation-vs-action-clarity__carousel_039_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/motivation-vs-action-clarity__carousel_039_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/motivation-vs-action-clarity__carousel_039_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/motivation-vs-action-clarity__carousel_039_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/motivation-vs-action-clarity__carousel_039_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/motivation-vs-action-clarity__carousel-039-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/motivation-vs-action-clarity__carousel-039-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_049_pinterest",
+          "organizer_name": "northpeak-university-ad-campaign",
+          "kind": "multi_slide",
+          "category": "educational",
+          "slide_count": 9,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 48.0,
+          "avg_edge_density_pct": 11.5,
+          "avg_margins_pct": {
+            "top": 0.7,
+            "right": 4.0,
+            "bottom": 0.0,
+            "left": 0.6
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/northpeak-university-ad-campaign__carousel_049_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/northpeak-university-ad-campaign__carousel_049_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/northpeak-university-ad-campaign__carousel_049_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/northpeak-university-ad-campaign__carousel_049_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/northpeak-university-ad-campaign__carousel_049_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/northpeak-university-ad-campaign__carousel_049_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/northpeak-university-ad-campaign__carousel_049_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/northpeak-university-ad-campaign__carousel_049_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/northpeak-university-ad-campaign__carousel_049_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/northpeak-university-ad-campaign__carousel_049_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/northpeak-university-ad-campaign__carousel-049-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/northpeak-university-ad-campaign__carousel-049-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_183_pinterest",
+          "organizer_name": "offer-creation-framework",
+          "kind": "multi_slide",
+          "category": "business-growth",
+          "slide_count": 8,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 35.0,
+          "avg_edge_density_pct": 9.9,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.5,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/offer-creation-framework__carousel_183_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/offer-creation-framework__carousel_183_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/offer-creation-framework__carousel_183_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/offer-creation-framework__carousel_183_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/offer-creation-framework__carousel_183_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/offer-creation-framework__carousel_183_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/offer-creation-framework__carousel_183_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/offer-creation-framework__carousel_183_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/offer-creation-framework__carousel_183_pinterest/slide_08.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/offer-creation-framework__carousel-183-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/offer-creation-framework__carousel-183-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_063_pinterest",
+          "organizer_name": "tech-solutions-automation-carousel",
+          "kind": "multi_slide",
+          "category": "tech-and-ai",
+          "slide_count": 9,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 48.2,
+          "avg_edge_density_pct": 7.4,
+          "avg_margins_pct": {
+            "top": 0.1,
+            "right": 0.0,
+            "bottom": 1.8,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-automation-carousel__carousel_063_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-automation-carousel__carousel_063_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-automation-carousel__carousel_063_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-automation-carousel__carousel_063_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-automation-carousel__carousel_063_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-automation-carousel__carousel_063_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-automation-carousel__carousel_063_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-automation-carousel__carousel_063_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-automation-carousel__carousel_063_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-automation-carousel__carousel_063_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/tech-solutions-automation-carousel__carousel-063-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/tech-solutions-automation-carousel__carousel-063-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_113_pinterest",
+          "organizer_name": "tech-solutions-scalable-technology",
+          "kind": "multi_slide",
+          "category": "tech-and-ai",
+          "slide_count": 9,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 54.3,
+          "avg_edge_density_pct": 7.8,
+          "avg_margins_pct": {
+            "top": 2.2,
+            "right": 1.1,
+            "bottom": 2.7,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-scalable-technology__carousel_113_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-scalable-technology__carousel_113_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-scalable-technology__carousel_113_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-scalable-technology__carousel_113_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-scalable-technology__carousel_113_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-scalable-technology__carousel_113_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-scalable-technology__carousel_113_pinterest/slide_06.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-scalable-technology__carousel_113_pinterest/slide_07.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-scalable-technology__carousel_113_pinterest/slide_08.png",
+            "assets/carousel_library/organized/multi_slide_carousels/tech-solutions-scalable-technology__carousel_113_pinterest/slide_09.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/tech-solutions-scalable-technology__carousel-113-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/tech-solutions-scalable-technology__carousel-113-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_209_pinterest",
+          "organizer_name": "why-your-website-needs-to-be-fast",
+          "kind": "multi_slide",
+          "category": "business-growth",
+          "slide_count": 6,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 43.4,
+          "avg_edge_density_pct": 10.9,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/multi_slide_carousels/why-your-website-needs-to-be-fast__carousel_209_pinterest/slide_01.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/multi_slide_carousels/why-your-website-needs-to-be-fast__carousel_209_pinterest/slide_01.png",
+            "assets/carousel_library/organized/multi_slide_carousels/why-your-website-needs-to-be-fast__carousel_209_pinterest/slide_02.png",
+            "assets/carousel_library/organized/multi_slide_carousels/why-your-website-needs-to-be-fast__carousel_209_pinterest/slide_03.png",
+            "assets/carousel_library/organized/multi_slide_carousels/why-your-website-needs-to-be-fast__carousel_209_pinterest/slide_04.png",
+            "assets/carousel_library/organized/multi_slide_carousels/why-your-website-needs-to-be-fast__carousel_209_pinterest/slide_05.png",
+            "assets/carousel_library/organized/multi_slide_carousels/why-your-website-needs-to-be-fast__carousel_209_pinterest/slide_06.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/why-your-website-needs-to-be-fast__carousel-209-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/why-your-website-needs-to-be-fast__carousel-209-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_104_pinterest",
+          "organizer_name": "offer-is-too-weak",
+          "kind": "single_slide",
+          "category": "business-growth",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 42.0,
+          "avg_edge_density_pct": 6.4,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 9.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/business-growth/offer-is-too-weak__carousel_104_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/business-growth/offer-is-too-weak__carousel_104_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/offer-is-too-weak__carousel-104-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/offer-is-too-weak__carousel-104-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_052_pinterest",
+          "organizer_name": "industry-ready-careers",
+          "kind": "single_slide",
+          "category": "educational",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 64.4,
+          "avg_edge_density_pct": 13.6,
+          "avg_margins_pct": {
+            "top": 3.0,
+            "right": 0.0,
+            "bottom": 4.0,
+            "left": 5.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/educational/industry-ready-careers__carousel_052_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/educational/industry-ready-careers__carousel_052_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/industry-ready-careers__carousel-052-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/industry-ready-careers__carousel-052-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_055_pinterest",
+          "organizer_name": "focus-on-progress",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 25.8,
+          "avg_edge_density_pct": 11.1,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/focus-on-progress__carousel_055_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/focus-on-progress__carousel_055_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/focus-on-progress__carousel-055-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/focus-on-progress__carousel-055-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_164_pinterest",
+          "organizer_name": "personal-branding-for-hazel",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 1.6,
+          "avg_edge_density_pct": 11.0,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/personal-branding-for-hazel__carousel_164_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/personal-branding-for-hazel__carousel_164_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/personal-branding-for-hazel__carousel-164-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/personal-branding-for-hazel__carousel-164-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_130_canva",
+          "organizer_name": "things-to-understand-about-your-audience",
+          "kind": "single_slide",
+          "category": "personal-branding",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 74.1,
+          "avg_edge_density_pct": 13.3,
+          "avg_margins_pct": {
+            "top": 7.0,
+            "right": 5.0,
+            "bottom": 3.0,
+            "left": 5.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/personal-branding/things-to-understand-about-your-audience__carousel_130_canva.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/personal-branding/things-to-understand-about-your-audience__carousel_130_canva.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/things-to-understand-about-your-audience__carousel-130-canva.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/things-to-understand-about-your-audience__carousel-130-canva_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_175_pinterest",
+          "organizer_name": "watch-ai-agents-action",
+          "kind": "single_slide",
+          "category": "tech-and-ai",
+          "slide_count": 1,
+          "primary_style": "clean-light-minimal",
+          "avg_whitespace_pct": 62.4,
+          "avg_edge_density_pct": 13.0,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 3.0,
+            "bottom": 0.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/tech-and-ai/watch-ai-agents-action__carousel_175_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/tech-and-ai/watch-ai-agents-action__carousel_175_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/watch-ai-agents-action__carousel-175-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/watch-ai-agents-action__carousel-175-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_099_pinterest",
+          "organizer_name": "creative-lab-hiring",
+          "kind": "single_slide",
+          "category": "ui-ux-design",
+          "slide_count": 1,
+          "primary_style": "monochrome-high-contrast",
+          "avg_whitespace_pct": 58.2,
+          "avg_edge_density_pct": 13.7,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 5.0,
+            "left": 9.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/ui-ux-design/creative-lab-hiring__carousel_099_pinterest.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/ui-ux-design/creative-lab-hiring__carousel_099_pinterest.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/creative-lab-hiring__carousel-099-pinterest.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/creative-lab-hiring__carousel-099-pinterest_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_129_behance",
+          "organizer_name": "embrace-white-space",
+          "kind": "single_slide",
+          "category": "ui-ux-design",
+          "slide_count": 1,
+          "primary_style": "bold-corporate-blue",
+          "avg_whitespace_pct": 57.6,
+          "avg_edge_density_pct": 9.9,
+          "avg_margins_pct": {
+            "top": 0.0,
+            "right": 0.0,
+            "bottom": 4.0,
+            "left": 16.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/ui-ux-design/embrace-white-space__carousel_129_behance.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/ui-ux-design/embrace-white-space__carousel_129_behance.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/embrace-white-space__carousel-129-behance.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/embrace-white-space__carousel-129-behance_pixel_zones.png"
+        },
+        {
+          "source_id": "carousel_141_behance",
+          "organizer_name": "free-stock-photos",
+          "kind": "single_slide",
+          "category": "ui-ux-design",
+          "slide_count": 1,
+          "primary_style": "obsidian-dark",
+          "avg_whitespace_pct": 61.7,
+          "avg_edge_density_pct": 10.8,
+          "avg_margins_pct": {
+            "top": 6.0,
+            "right": 0.0,
+            "bottom": 1.0,
+            "left": 0.0
+          },
+          "cover_image": "assets/carousel_library/organized/single_slides/ui-ux-design/free-stock-photos__carousel_141_behance.png",
+          "slide_paths": [
+            "assets/carousel_library/organized/single_slides/ui-ux-design/free-stock-photos__carousel_141_behance.png"
+          ],
+          "layout_spec_path": "design_system/layouts/structured-framework-grid/free-stock-photos__carousel-141-behance.json",
+          "zone_overlay_path": "design_system/layouts/structured-framework-grid/free-stock-photos__carousel-141-behance_pixel_zones.png"
+        }
+      ]
+    }
+  }
+}

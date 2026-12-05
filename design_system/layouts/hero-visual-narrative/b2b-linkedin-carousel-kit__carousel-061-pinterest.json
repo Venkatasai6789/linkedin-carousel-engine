@@ -1,0 +1,245 @@
+{
+  "source_id": "carousel_061_pinterest",
+  "kind": "multi_slide",
+  "organizer_name": "b2b-linkedin-carousel-kit",
+  "category": "b2b-marketing",
+  "folder_path": "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest",
+  "slide_count": 3,
+  "slide_paths": [
+    "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_01.png",
+    "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_02.png",
+    "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_03.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 50.4,
+  "avg_edge_density_pct": 12.3,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_01.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#EBE4DA",
+    "bg_surface": "#D7CFC3",
+    "bg_card": "#C6BDB1",
+    "text_primary": "#0B0A09",
+    "text_secondary": "#575450",
+    "accent": "#173B6C",
+    "accent_glow": "rgba(23, 59, 108, 0.28)",
+    "border_subtle": "#A8A096",
+    "raw_dominant_hexes": [
+      "#EBE4DA",
+      "#EAE3D9",
+      "#ECE5DB",
+      "#141414",
+      "#2A3F5B",
+      "#ADA69C"
+    ],
+    "wcag_primary_ratio": 15.68,
+    "wcag_secondary_ratio": 5.97,
+    "accent_contrast_ratio": 8.86,
+    "saturation_mean": 0.1,
+    "canvas_luminance": 0.782,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/b2b-linkedin-carousel-kit__carousel-061-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/b2b-linkedin-carousel-kit__carousel-061-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "slide_01.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_01.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_01.png",
+        "width": 501,
+        "height": 651,
+        "aspect_ratio": 0.77,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 3.9,
+        "edge_density_pct": 11.7,
+        "split_columns": 1,
+        "mean_luminance": 177.3,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.987,
+          "headline": 0.973,
+          "visual_body": 0.959,
+          "footer": 0.982
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "cover_hook"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_01.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#EBE4DA",
+        "bg_surface": "#D7CFC3",
+        "bg_card": "#C6BDB1",
+        "text_primary": "#0B0A09",
+        "text_secondary": "#575450",
+        "accent": "#173B6C",
+        "accent_glow": "rgba(23, 59, 108, 0.28)",
+        "border_subtle": "#A8A096",
+        "raw_dominant_hexes": [
+          "#EBE4DA",
+          "#EAE3D9",
+          "#ECE5DB",
+          "#141414",
+          "#2A3F5B",
+          "#ADA69C"
+        ],
+        "wcag_primary_ratio": 15.68,
+        "wcag_secondary_ratio": 5.97,
+        "accent_contrast_ratio": 8.86,
+        "saturation_mean": 0.1,
+        "canvas_luminance": 0.782,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 2,
+      "filename": "slide_02.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_02.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_02.png",
+        "width": 341,
+        "height": 441,
+        "aspect_ratio": 0.773,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 66.3,
+        "edge_density_pct": 13.0,
+        "split_columns": 1,
+        "mean_luminance": 208.4,
+        "flat_canvas": true,
+        "alignment": "left-aligned",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.297,
+          "headline": 0.423,
+          "visual_body": 0.384,
+          "footer": 0.265
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_02.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#F5EFE4",
+        "bg_surface": "#F9F3E7",
+        "bg_card": "#FDF6EA",
+        "text_primary": "#010101",
+        "text_secondary": "#54524E",
+        "accent": "#23406A",
+        "accent_glow": "rgba(35, 64, 106, 0.28)",
+        "border_subtle": "#D5CFC5",
+        "raw_dominant_hexes": [
+          "#F5EFE4",
+          "#2E3D54",
+          "#F4EEE3",
+          "#F6EFE4",
+          "#FAF5E9",
+          "#CBC9C5"
+        ],
+        "wcag_primary_ratio": 18.24,
+        "wcag_secondary_ratio": 6.81,
+        "accent_contrast_ratio": 9.12,
+        "saturation_mean": 0.098,
+        "canvas_luminance": 0.867,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 3,
+      "filename": "slide_03.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_03.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_03.png",
+        "width": 341,
+        "height": 291,
+        "aspect_ratio": 1.172,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 81.0,
+        "edge_density_pct": 12.3,
+        "split_columns": 1,
+        "mean_luminance": 237.6,
+        "flat_canvas": true,
+        "alignment": "left-aligned",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.582,
+          "headline": 0.191,
+          "visual_body": 0.032,
+          "footer": 0.089
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "minimalist-high-whitespace",
+        "slide_role": "closing_cta"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/b2b-linkedin-carousel-kit__carousel_061_pinterest/slide_03.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#FFFFFF",
+        "bg_surface": "#F6FAFF",
+        "bg_card": "#EFF6FF",
+        "text_primary": "#0F172A",
+        "text_secondary": "#616672",
+        "accent": "#1D3A89",
+        "accent_glow": "rgba(29, 58, 137, 0.28)",
+        "border_subtle": "#CBD2DD",
+        "raw_dominant_hexes": [
+          "#FFFFFF",
+          "#EFF6FF",
+          "#1D3A89",
+          "#D5D4CE",
+          "#FDFFFF",
+          "#DBEBFD"
+        ],
+        "wcag_primary_ratio": 17.85,
+        "wcag_secondary_ratio": 5.75,
+        "accent_contrast_ratio": 10.4,
+        "saturation_mean": 0.048,
+        "canvas_luminance": 1.0,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

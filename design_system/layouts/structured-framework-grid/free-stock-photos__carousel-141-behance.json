@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_141_behance",
+  "kind": "single_slide",
+  "organizer_name": "free-stock-photos",
+  "category": "ui-ux-design",
+  "folder_path": "assets/carousel_library/organized/single_slides/ui-ux-design",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/ui-ux-design/free-stock-photos__carousel_141_behance.png"
+  ],
+  "dominant_archetype": "structured-framework-grid",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 61.7,
+  "avg_edge_density_pct": 10.8,
+  "avg_margins_pct": {
+    "top": 6.0,
+    "right": 0.0,
+    "bottom": 1.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/free-stock-photos__carousel_141_behance.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#1C1C1D",
+    "bg_surface": "#202021",
+    "bg_card": "#242324",
+    "text_primary": "#FFFFFF",
+    "text_secondary": "#B2B2B2",
+    "accent": "#EE8BCF",
+    "accent_glow": "rgba(238, 139, 207, 0.28)",
+    "border_subtle": "#474647",
+    "raw_dominant_hexes": [
+      "#FFFFFF",
+      "#191B1A",
+      "#1B1B1B",
+      "#1D1C1C",
+      "#242425",
+      "#211C1F"
+    ],
+    "wcag_primary_ratio": 17.03,
+    "wcag_secondary_ratio": 8.03,
+    "accent_contrast_ratio": 7.48,
+    "saturation_mean": 0.031,
+    "canvas_luminance": 0.012,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/structured-framework-grid/free-stock-photos__carousel-141-behance.json",
+  "zone_overlay_path": "design_system/layouts/structured-framework-grid/free-stock-photos__carousel-141-behance_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "free-stock-photos__carousel_141_behance.png",
+      "image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/free-stock-photos__carousel_141_behance.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/free-stock-photos__carousel_141_behance.png",
+        "width": 1200,
+        "height": 1486,
+        "aspect_ratio": 0.808,
+        "margin_top_pct": 6.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 1.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 61.7,
+        "edge_density_pct": 10.8,
+        "split_columns": 1,
+        "mean_luminance": 77.5,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.143,
+          "headline": 0.315,
+          "visual_body": 0.768,
+          "footer": 0.159
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.06,
+          "x_max": 1.0,
+          "y_max": 0.99
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/free-stock-photos__carousel_141_behance.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#1C1C1D",
+        "bg_surface": "#202021",
+        "bg_card": "#242324",
+        "text_primary": "#FFFFFF",
+        "text_secondary": "#B2B2B2",
+        "accent": "#EE8BCF",
+        "accent_glow": "rgba(238, 139, 207, 0.28)",
+        "border_subtle": "#474647",
+        "raw_dominant_hexes": [
+          "#FFFFFF",
+          "#191B1A",
+          "#1B1B1B",
+          "#1D1C1C",
+          "#242425",
+          "#211C1F"
+        ],
+        "wcag_primary_ratio": 17.03,
+        "wcag_secondary_ratio": 8.03,
+        "accent_contrast_ratio": 7.48,
+        "saturation_mean": 0.031,
+        "canvas_luminance": 0.012,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

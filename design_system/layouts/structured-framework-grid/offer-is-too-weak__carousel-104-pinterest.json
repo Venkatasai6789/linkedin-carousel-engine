@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_104_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "offer-is-too-weak",
+  "category": "business-growth",
+  "folder_path": "assets/carousel_library/organized/single_slides/business-growth",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/business-growth/offer-is-too-weak__carousel_104_pinterest.png"
+  ],
+  "dominant_archetype": "structured-framework-grid",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 42.0,
+  "avg_edge_density_pct": 6.4,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 9.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/business-growth/offer-is-too-weak__carousel_104_pinterest.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#000000",
+    "bg_surface": "#090403",
+    "bg_card": "#100705",
+    "text_primary": "#FFFFFC",
+    "text_secondary": "#A8A8A6",
+    "accent": "#F15A26",
+    "accent_glow": "rgba(241, 90, 38, 0.28)",
+    "border_subtle": "#362F2D",
+    "raw_dominant_hexes": [
+      "#000000",
+      "#1A0B06",
+      "#662B14",
+      "#B44E27",
+      "#E5B19B",
+      "#F15A26"
+    ],
+    "wcag_primary_ratio": 20.96,
+    "wcag_secondary_ratio": 8.82,
+    "accent_contrast_ratio": 6.23,
+    "saturation_mean": 0.28,
+    "canvas_luminance": 0.0,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/structured-framework-grid/offer-is-too-weak__carousel-104-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/structured-framework-grid/offer-is-too-weak__carousel-104-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "offer-is-too-weak__carousel_104_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/business-growth/offer-is-too-weak__carousel_104_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/business-growth/offer-is-too-weak__carousel_104_pinterest.png",
+        "width": 1080,
+        "height": 1350,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 9.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 42.0,
+        "edge_density_pct": 6.4,
+        "split_columns": 1,
+        "mean_luminance": 67.4,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 1.0,
+          "headline": 0.717,
+          "visual_body": 0.328,
+          "footer": 0.195
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 0.91
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/business-growth/offer-is-too-weak__carousel_104_pinterest.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#000000",
+        "bg_surface": "#090403",
+        "bg_card": "#100705",
+        "text_primary": "#FFFFFC",
+        "text_secondary": "#A8A8A6",
+        "accent": "#F15A26",
+        "accent_glow": "rgba(241, 90, 38, 0.28)",
+        "border_subtle": "#362F2D",
+        "raw_dominant_hexes": [
+          "#000000",
+          "#1A0B06",
+          "#662B14",
+          "#B44E27",
+          "#E5B19B",
+          "#F15A26"
+        ],
+        "wcag_primary_ratio": 20.96,
+        "wcag_secondary_ratio": 8.82,
+        "accent_contrast_ratio": 6.23,
+        "saturation_mean": 0.28,
+        "canvas_luminance": 0.0,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

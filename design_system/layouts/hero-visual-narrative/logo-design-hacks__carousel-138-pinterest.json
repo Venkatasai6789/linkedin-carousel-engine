@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_138_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "logo-design-hacks",
+  "category": "ui-ux-design",
+  "folder_path": "assets/carousel_library/organized/single_slides/ui-ux-design",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/ui-ux-design/logo-design-hacks__carousel_138_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "bold-corporate-blue",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 21.0,
+  "avg_edge_density_pct": 12.4,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/logo-design-hacks__carousel_138_pinterest.png",
+    "style_id": "bold-corporate-blue",
+    "polarity": "dark",
+    "bg_canvas": "#010833",
+    "bg_surface": "#020B3D",
+    "bg_card": "#030E46",
+    "text_primary": "#D1C9DB",
+    "text_secondary": "#8A87A2",
+    "accent": "#D27E23",
+    "accent_glow": "rgba(210, 126, 35, 0.28)",
+    "border_subtle": "#242C5E",
+    "raw_dominant_hexes": [
+      "#030E42",
+      "#01041A",
+      "#070F43",
+      "#CF7D27",
+      "#04082F",
+      "#010A3B"
+    ],
+    "wcag_primary_ratio": 12.08,
+    "wcag_secondary_ratio": 5.6,
+    "accent_contrast_ratio": 6.23,
+    "saturation_mean": 0.641,
+    "canvas_luminance": 0.004,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/logo-design-hacks__carousel-138-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/logo-design-hacks__carousel-138-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "logo-design-hacks__carousel_138_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/logo-design-hacks__carousel_138_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/logo-design-hacks__carousel_138_pinterest.png",
+        "width": 750,
+        "height": 1124,
+        "aspect_ratio": 0.667,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 21.0,
+        "edge_density_pct": 12.4,
+        "split_columns": 1,
+        "mean_luminance": 49.7,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.619,
+          "headline": 0.812,
+          "visual_body": 0.876,
+          "footer": 1.0
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/logo-design-hacks__carousel_138_pinterest.png",
+        "style_id": "bold-corporate-blue",
+        "polarity": "dark",
+        "bg_canvas": "#010833",
+        "bg_surface": "#020B3D",
+        "bg_card": "#030E46",
+        "text_primary": "#D1C9DB",
+        "text_secondary": "#8A87A2",
+        "accent": "#D27E23",
+        "accent_glow": "rgba(210, 126, 35, 0.28)",
+        "border_subtle": "#242C5E",
+        "raw_dominant_hexes": [
+          "#030E42",
+          "#01041A",
+          "#070F43",
+          "#CF7D27",
+          "#04082F",
+          "#010A3B"
+        ],
+        "wcag_primary_ratio": 12.08,
+        "wcag_secondary_ratio": 5.6,
+        "accent_contrast_ratio": 6.23,
+        "saturation_mean": 0.641,
+        "canvas_luminance": 0.004,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

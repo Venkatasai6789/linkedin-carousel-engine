@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_204_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "karachi-to-60b-deal",
+  "category": "tech-and-ai",
+  "folder_path": "assets/carousel_library/organized/single_slides/tech-and-ai",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/tech-and-ai/karachi-to-60b-deal__carousel_204_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 33.1,
+  "avg_edge_density_pct": 12.1,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 8.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/karachi-to-60b-deal__carousel_204_pinterest.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#070607",
+    "bg_surface": "#0A0A0A",
+    "bg_card": "#0D0D0D",
+    "text_primary": "#FFFFFF",
+    "text_secondary": "#ABAAAB",
+    "accent": "#01838A",
+    "accent_glow": "rgba(1, 131, 138, 0.28)",
+    "border_subtle": "#343434",
+    "raw_dominant_hexes": [
+      "#01838A",
+      "#060606",
+      "#020202",
+      "#0A0B0B",
+      "#FDFEFE",
+      "#111212"
+    ],
+    "wcag_primary_ratio": 20.23,
+    "wcag_secondary_ratio": 8.74,
+    "accent_contrast_ratio": 4.45,
+    "saturation_mean": 0.184,
+    "canvas_luminance": 0.002,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/karachi-to-60b-deal__carousel-204-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/karachi-to-60b-deal__carousel-204-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "karachi-to-60b-deal__carousel_204_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/karachi-to-60b-deal__carousel_204_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/karachi-to-60b-deal__carousel_204_pinterest.png",
+        "width": 1080,
+        "height": 1440,
+        "aspect_ratio": 0.75,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 8.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 33.1,
+        "edge_density_pct": 12.1,
+        "split_columns": 1,
+        "mean_luminance": 70.6,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.974,
+          "headline": 0.805,
+          "visual_body": 0.622,
+          "footer": 0.046
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 0.92
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/karachi-to-60b-deal__carousel_204_pinterest.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#070607",
+        "bg_surface": "#0A0A0A",
+        "bg_card": "#0D0D0D",
+        "text_primary": "#FFFFFF",
+        "text_secondary": "#ABAAAB",
+        "accent": "#01838A",
+        "accent_glow": "rgba(1, 131, 138, 0.28)",
+        "border_subtle": "#343434",
+        "raw_dominant_hexes": [
+          "#01838A",
+          "#060606",
+          "#020202",
+          "#0A0B0B",
+          "#FDFEFE",
+          "#111212"
+        ],
+        "wcag_primary_ratio": 20.23,
+        "wcag_secondary_ratio": 8.74,
+        "accent_contrast_ratio": 4.45,
+        "saturation_mean": 0.184,
+        "canvas_luminance": 0.002,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

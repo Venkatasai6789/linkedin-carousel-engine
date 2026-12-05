@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_186_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "the-wait-is-over",
+  "category": "editorial-typography",
+  "folder_path": "assets/carousel_library/organized/single_slides/editorial-typography",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/editorial-typography/the-wait-is-over__carousel_186_pinterest.png"
+  ],
+  "dominant_archetype": "editorial-typography",
+  "primary_style": "warm-editorial",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 76.2,
+  "avg_edge_density_pct": 13.2,
+  "avg_margins_pct": {
+    "top": 7.0,
+    "right": 7.0,
+    "bottom": 0.0,
+    "left": 4.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/editorial-typography/the-wait-is-over__carousel_186_pinterest.png",
+    "style_id": "warm-editorial",
+    "polarity": "light",
+    "bg_canvas": "#F7F1E3",
+    "bg_surface": "#F2ECDC",
+    "bg_card": "#EDE7D7",
+    "text_primary": "#0F172A",
+    "text_secondary": "#5E6169",
+    "accent": "#CB102B",
+    "accent_glow": "rgba(203, 16, 43, 0.28)",
+    "border_subtle": "#C9C6BB",
+    "raw_dominant_hexes": [
+      "#F7F1E3",
+      "#CA102B",
+      "#EFE9DA",
+      "#F6F0E2",
+      "#490711",
+      "#FCF7EF"
+    ],
+    "wcag_primary_ratio": 15.85,
+    "wcag_secondary_ratio": 5.5,
+    "accent_contrast_ratio": 5.11,
+    "saturation_mean": 0.214,
+    "canvas_luminance": 0.882,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/editorial-typography/the-wait-is-over__carousel-186-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/editorial-typography/the-wait-is-over__carousel-186-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "the-wait-is-over__carousel_186_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/editorial-typography/the-wait-is-over__carousel_186_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/editorial-typography/the-wait-is-over__carousel_186_pinterest.png",
+        "width": 1609,
+        "height": 2019,
+        "aspect_ratio": 0.797,
+        "margin_top_pct": 7.0,
+        "margin_right_pct": 7.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 4.0,
+        "whitespace_pct": 76.2,
+        "edge_density_pct": 13.2,
+        "split_columns": 1,
+        "mean_luminance": 212.7,
+        "flat_canvas": true,
+        "alignment": "left-aligned",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.035,
+          "headline": 0.331,
+          "visual_body": 0.326,
+          "footer": 0.113
+        },
+        "foreground_bbox": {
+          "x_min": 0.04,
+          "y_min": 0.07,
+          "x_max": 0.93,
+          "y_max": 1.0
+        },
+        "archetype": "editorial-typography",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/editorial-typography/the-wait-is-over__carousel_186_pinterest.png",
+        "style_id": "warm-editorial",
+        "polarity": "light",
+        "bg_canvas": "#F7F1E3",
+        "bg_surface": "#F2ECDC",
+        "bg_card": "#EDE7D7",
+        "text_primary": "#0F172A",
+        "text_secondary": "#5E6169",
+        "accent": "#CB102B",
+        "accent_glow": "rgba(203, 16, 43, 0.28)",
+        "border_subtle": "#C9C6BB",
+        "raw_dominant_hexes": [
+          "#F7F1E3",
+          "#CA102B",
+          "#EFE9DA",
+          "#F6F0E2",
+          "#490711",
+          "#FCF7EF"
+        ],
+        "wcag_primary_ratio": 15.85,
+        "wcag_secondary_ratio": 5.5,
+        "accent_contrast_ratio": 5.11,
+        "saturation_mean": 0.214,
+        "canvas_luminance": 0.882,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_046_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "carrier-verification-accountability",
+  "category": "b2b-marketing",
+  "folder_path": "assets/carousel_library/organized/single_slides/b2b-marketing",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/b2b-marketing/carrier-verification-accountability__carousel_046_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 69.4,
+  "avg_edge_density_pct": 12.9,
+  "avg_margins_pct": {
+    "top": 5.0,
+    "right": 6.0,
+    "bottom": 8.0,
+    "left": 8.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/carrier-verification-accountability__carousel_046_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#FFFFFF",
+    "bg_surface": "#E5ECF0",
+    "bg_card": "#CFDDE3",
+    "text_primary": "#000000",
+    "text_secondary": "#575757",
+    "accent": "#0EA4F8",
+    "accent_glow": "rgba(14, 164, 248, 0.28)",
+    "border_subtle": "#AEBABF",
+    "raw_dominant_hexes": [
+      "#FFFFFF",
+      "#29B0FD",
+      "#1A1A1A",
+      "#363636",
+      "#FCFDFD",
+      "#050505"
+    ],
+    "wcag_primary_ratio": 21.0,
+    "wcag_secondary_ratio": 7.23,
+    "accent_contrast_ratio": 2.73,
+    "saturation_mean": 0.061,
+    "canvas_luminance": 1.0,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/carrier-verification-accountability__carousel-046-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/carrier-verification-accountability__carousel-046-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "carrier-verification-accountability__carousel_046_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/carrier-verification-accountability__carousel_046_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/carrier-verification-accountability__carousel_046_pinterest.png",
+        "width": 1057,
+        "height": 1327,
+        "aspect_ratio": 0.797,
+        "margin_top_pct": 5.0,
+        "margin_right_pct": 6.0,
+        "margin_bottom_pct": 8.0,
+        "margin_left_pct": 8.0,
+        "whitespace_pct": 69.4,
+        "edge_density_pct": 12.9,
+        "split_columns": 1,
+        "mean_luminance": 219.3,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.141,
+          "headline": 0.386,
+          "visual_body": 0.435,
+          "footer": 0.074
+        },
+        "foreground_bbox": {
+          "x_min": 0.08,
+          "y_min": 0.05,
+          "x_max": 0.94,
+          "y_max": 0.92
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/carrier-verification-accountability__carousel_046_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#FFFFFF",
+        "bg_surface": "#E5ECF0",
+        "bg_card": "#CFDDE3",
+        "text_primary": "#000000",
+        "text_secondary": "#575757",
+        "accent": "#0EA4F8",
+        "accent_glow": "rgba(14, 164, 248, 0.28)",
+        "border_subtle": "#AEBABF",
+        "raw_dominant_hexes": [
+          "#FFFFFF",
+          "#29B0FD",
+          "#1A1A1A",
+          "#363636",
+          "#FCFDFD",
+          "#050505"
+        ],
+        "wcag_primary_ratio": 21.0,
+        "wcag_secondary_ratio": 7.23,
+        "accent_contrast_ratio": 2.73,
+        "saturation_mean": 0.061,
+        "canvas_luminance": 1.0,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

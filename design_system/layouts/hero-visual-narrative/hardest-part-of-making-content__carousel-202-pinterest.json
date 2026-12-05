@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_202_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "hardest-part-of-making-content",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/single_slides/personal-branding",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/personal-branding/hardest-part-of-making-content__carousel_202_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 24.2,
+  "avg_edge_density_pct": 12.2,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/hardest-part-of-making-content__carousel_202_pinterest.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#423E3B",
+    "bg_surface": "#504D49",
+    "bg_card": "#5D5A53",
+    "text_primary": "#F9F9F8",
+    "text_secondary": "#BBB9B8",
+    "accent": "#F15114",
+    "accent_glow": "rgba(241, 81, 20, 0.28)",
+    "border_subtle": "#76736D",
+    "raw_dominant_hexes": [
+      "#7C7E79",
+      "#4E4946",
+      "#02050A",
+      "#D2501F",
+      "#F8F8F8",
+      "#04090F"
+    ],
+    "wcag_primary_ratio": 10.05,
+    "wcag_secondary_ratio": 5.42,
+    "accent_contrast_ratio": 2.99,
+    "saturation_mean": 0.26,
+    "canvas_luminance": 0.049,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/hardest-part-of-making-content__carousel-202-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/hardest-part-of-making-content__carousel-202-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "hardest-part-of-making-content__carousel_202_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/personal-branding/hardest-part-of-making-content__carousel_202_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/personal-branding/hardest-part-of-making-content__carousel_202_pinterest.png",
+        "width": 1440,
+        "height": 1905,
+        "aspect_ratio": 0.756,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 24.2,
+        "edge_density_pct": 12.2,
+        "split_columns": 1,
+        "mean_luminance": 92.5,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 1.0,
+          "headline": 0.992,
+          "visual_body": 0.631,
+          "footer": 0.385
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/hardest-part-of-making-content__carousel_202_pinterest.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#423E3B",
+        "bg_surface": "#504D49",
+        "bg_card": "#5D5A53",
+        "text_primary": "#F9F9F8",
+        "text_secondary": "#BBB9B8",
+        "accent": "#F15114",
+        "accent_glow": "rgba(241, 81, 20, 0.28)",
+        "border_subtle": "#76736D",
+        "raw_dominant_hexes": [
+          "#7C7E79",
+          "#4E4946",
+          "#02050A",
+          "#D2501F",
+          "#F8F8F8",
+          "#04090F"
+        ],
+        "wcag_primary_ratio": 10.05,
+        "wcag_secondary_ratio": 5.42,
+        "accent_contrast_ratio": 2.99,
+        "saturation_mean": 0.26,
+        "canvas_luminance": 0.049,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

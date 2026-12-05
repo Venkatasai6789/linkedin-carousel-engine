@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_051_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "five-design-questions",
+  "category": "ui-ux-design",
+  "folder_path": "assets/carousel_library/organized/single_slides/ui-ux-design",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/ui-ux-design/five-design-questions__carousel_051_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 10.0,
+  "avg_edge_density_pct": 13.0,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/five-design-questions__carousel_051_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#E2DDD7",
+    "bg_surface": "#DFDAD3",
+    "bg_card": "#DCD7D0",
+    "text_primary": "#2E2C2B",
+    "text_secondary": "#524F4D",
+    "accent": "#EC4402",
+    "accent_glow": "rgba(236, 68, 2, 0.28)",
+    "border_subtle": "#C0BCB6",
+    "raw_dominant_hexes": [
+      "#E84404",
+      "#37302D",
+      "#E4E1DB",
+      "#E3DED8",
+      "#DEDAD4",
+      "#DCD9D4"
+    ],
+    "wcag_primary_ratio": 10.29,
+    "wcag_secondary_ratio": 6.02,
+    "accent_contrast_ratio": 2.88,
+    "saturation_mean": 0.176,
+    "canvas_luminance": 0.728,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/five-design-questions__carousel-051-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/five-design-questions__carousel-051-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "five-design-questions__carousel_051_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/five-design-questions__carousel_051_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/five-design-questions__carousel_051_pinterest.png",
+        "width": 1085,
+        "height": 1360,
+        "aspect_ratio": 0.798,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 10.0,
+        "edge_density_pct": 13.0,
+        "split_columns": 1,
+        "mean_luminance": 176.6,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.82,
+          "headline": 0.934,
+          "visual_body": 0.968,
+          "footer": 0.775
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/five-design-questions__carousel_051_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#E2DDD7",
+        "bg_surface": "#DFDAD3",
+        "bg_card": "#DCD7D0",
+        "text_primary": "#2E2C2B",
+        "text_secondary": "#524F4D",
+        "accent": "#EC4402",
+        "accent_glow": "rgba(236, 68, 2, 0.28)",
+        "border_subtle": "#C0BCB6",
+        "raw_dominant_hexes": [
+          "#E84404",
+          "#37302D",
+          "#E4E1DB",
+          "#E3DED8",
+          "#DEDAD4",
+          "#DCD9D4"
+        ],
+        "wcag_primary_ratio": 10.29,
+        "wcag_secondary_ratio": 6.02,
+        "accent_contrast_ratio": 2.88,
+        "saturation_mean": 0.176,
+        "canvas_luminance": 0.728,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

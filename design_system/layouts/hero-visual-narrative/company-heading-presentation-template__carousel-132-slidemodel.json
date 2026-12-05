@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_132_slidemodel",
+  "kind": "single_slide",
+  "organizer_name": "company-heading-presentation-template",
+  "category": "b2b-marketing",
+  "folder_path": "assets/carousel_library/organized/single_slides/b2b-marketing",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/b2b-marketing/company-heading-presentation-template__carousel_132_slidemodel.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "bold-corporate-blue",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 0.0,
+  "avg_edge_density_pct": 11.5,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/company-heading-presentation-template__carousel_132_slidemodel.png",
+    "style_id": "bold-corporate-blue",
+    "polarity": "dark",
+    "bg_canvas": "#523385",
+    "bg_surface": "#434F9C",
+    "bg_card": "#3765B0",
+    "text_primary": "#FFFFFE",
+    "text_secondary": "#C4BAD5",
+    "accent": "#1EB1FB",
+    "accent_glow": "rgba(30, 177, 251, 0.28)",
+    "border_subtle": "#577EBC",
+    "raw_dominant_hexes": [
+      "#239EF4",
+      "#654BB4",
+      "#3592EC",
+      "#5172D3",
+      "#4187E4",
+      "#1AA2F8"
+    ],
+    "wcag_primary_ratio": 9.67,
+    "wcag_secondary_ratio": 5.22,
+    "accent_contrast_ratio": 4.02,
+    "saturation_mean": 0.472,
+    "canvas_luminance": 0.059,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/company-heading-presentation-template__carousel-132-slidemodel.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/company-heading-presentation-template__carousel-132-slidemodel_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "company-heading-presentation-template__carousel_132_slidemodel.png",
+      "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/company-heading-presentation-template__carousel_132_slidemodel.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/company-heading-presentation-template__carousel_132_slidemodel.png",
+        "width": 870,
+        "height": 1088,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 0.0,
+        "edge_density_pct": 11.5,
+        "split_columns": 1,
+        "mean_luminance": 150.7,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 1.0,
+          "headline": 1.0,
+          "visual_body": 1.0,
+          "footer": 1.0
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/company-heading-presentation-template__carousel_132_slidemodel.png",
+        "style_id": "bold-corporate-blue",
+        "polarity": "dark",
+        "bg_canvas": "#523385",
+        "bg_surface": "#434F9C",
+        "bg_card": "#3765B0",
+        "text_primary": "#FFFFFE",
+        "text_secondary": "#C4BAD5",
+        "accent": "#1EB1FB",
+        "accent_glow": "rgba(30, 177, 251, 0.28)",
+        "border_subtle": "#577EBC",
+        "raw_dominant_hexes": [
+          "#239EF4",
+          "#654BB4",
+          "#3592EC",
+          "#5172D3",
+          "#4187E4",
+          "#1AA2F8"
+        ],
+        "wcag_primary_ratio": 9.67,
+        "wcag_secondary_ratio": 5.22,
+        "accent_contrast_ratio": 4.02,
+        "saturation_mean": 0.472,
+        "canvas_luminance": 0.059,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

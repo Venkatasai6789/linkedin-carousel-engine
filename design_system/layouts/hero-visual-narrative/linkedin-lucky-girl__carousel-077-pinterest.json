@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_077_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "linkedin-lucky-girl",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/single_slides/personal-branding",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/personal-branding/linkedin-lucky-girl__carousel_077_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 2.6,
+  "avg_edge_density_pct": 12.8,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/linkedin-lucky-girl__carousel_077_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#F0EFEB",
+    "bg_surface": "#F8F7F5",
+    "bg_card": "#FEFEFD",
+    "text_primary": "#232425",
+    "text_secondary": "#696968",
+    "accent": "#6C4031",
+    "accent_glow": "rgba(108, 64, 49, 0.28)",
+    "border_subtle": "#DBDBDA",
+    "raw_dominant_hexes": [
+      "#F0EFEB",
+      "#1C1919",
+      "#7D6965",
+      "#EEEDE9",
+      "#B6A19A",
+      "#432F2A"
+    ],
+    "wcag_primary_ratio": 13.51,
+    "wcag_secondary_ratio": 4.78,
+    "accent_contrast_ratio": 7.56,
+    "saturation_mean": 0.097,
+    "canvas_luminance": 0.863,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/linkedin-lucky-girl__carousel-077-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/linkedin-lucky-girl__carousel-077-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "linkedin-lucky-girl__carousel_077_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/personal-branding/linkedin-lucky-girl__carousel_077_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/personal-branding/linkedin-lucky-girl__carousel_077_pinterest.png",
+        "width": 1080,
+        "height": 1338,
+        "aspect_ratio": 0.807,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 2.6,
+        "edge_density_pct": 12.8,
+        "split_columns": 1,
+        "mean_luminance": 170.9,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 1.0,
+          "headline": 0.991,
+          "visual_body": 0.974,
+          "footer": 0.972
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/linkedin-lucky-girl__carousel_077_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#F0EFEB",
+        "bg_surface": "#F8F7F5",
+        "bg_card": "#FEFEFD",
+        "text_primary": "#232425",
+        "text_secondary": "#696968",
+        "accent": "#6C4031",
+        "accent_glow": "rgba(108, 64, 49, 0.28)",
+        "border_subtle": "#DBDBDA",
+        "raw_dominant_hexes": [
+          "#F0EFEB",
+          "#1C1919",
+          "#7D6965",
+          "#EEEDE9",
+          "#B6A19A",
+          "#432F2A"
+        ],
+        "wcag_primary_ratio": 13.51,
+        "wcag_secondary_ratio": 4.78,
+        "accent_contrast_ratio": 7.56,
+        "saturation_mean": 0.097,
+        "canvas_luminance": 0.863,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

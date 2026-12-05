@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_099_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "creative-lab-hiring",
+  "category": "ui-ux-design",
+  "folder_path": "assets/carousel_library/organized/single_slides/ui-ux-design",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/ui-ux-design/creative-lab-hiring__carousel_099_pinterest.png"
+  ],
+  "dominant_archetype": "structured-framework-grid",
+  "primary_style": "monochrome-high-contrast",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 58.2,
+  "avg_edge_density_pct": 13.7,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 5.0,
+    "left": 9.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/creative-lab-hiring__carousel_099_pinterest.png",
+    "style_id": "monochrome-high-contrast",
+    "polarity": "dark",
+    "bg_canvas": "#101010",
+    "bg_surface": "#161616",
+    "bg_card": "#1B1B1B",
+    "text_primary": "#D9D9D9",
+    "text_secondary": "#959595",
+    "accent": "#D9D9D9",
+    "accent_glow": "rgba(217, 217, 217, 0.28)",
+    "border_subtle": "#393939",
+    "raw_dominant_hexes": [
+      "#161616",
+      "#1D1D1D",
+      "#2A2A2A",
+      "#0D0D0D",
+      "#242424",
+      "#313131"
+    ],
+    "wcag_primary_ratio": 13.48,
+    "wcag_secondary_ratio": 6.35,
+    "accent_contrast_ratio": 13.48,
+    "saturation_mean": 0.0,
+    "canvas_luminance": 0.005,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/structured-framework-grid/creative-lab-hiring__carousel-099-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/structured-framework-grid/creative-lab-hiring__carousel-099-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "creative-lab-hiring__carousel_099_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/creative-lab-hiring__carousel_099_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/creative-lab-hiring__carousel_099_pinterest.png",
+        "width": 1080,
+        "height": 1350,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 5.0,
+        "margin_left_pct": 9.0,
+        "whitespace_pct": 58.2,
+        "edge_density_pct": 13.7,
+        "split_columns": 1,
+        "mean_luminance": 56.1,
+        "flat_canvas": false,
+        "alignment": "right-aligned",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.72,
+          "headline": 0.558,
+          "visual_body": 0.33,
+          "footer": 0.147
+        },
+        "foreground_bbox": {
+          "x_min": 0.09,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 0.95
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/creative-lab-hiring__carousel_099_pinterest.png",
+        "style_id": "monochrome-high-contrast",
+        "polarity": "dark",
+        "bg_canvas": "#101010",
+        "bg_surface": "#161616",
+        "bg_card": "#1B1B1B",
+        "text_primary": "#D9D9D9",
+        "text_secondary": "#959595",
+        "accent": "#D9D9D9",
+        "accent_glow": "rgba(217, 217, 217, 0.28)",
+        "border_subtle": "#393939",
+        "raw_dominant_hexes": [
+          "#161616",
+          "#1D1D1D",
+          "#2A2A2A",
+          "#0D0D0D",
+          "#242424",
+          "#313131"
+        ],
+        "wcag_primary_ratio": 13.48,
+        "wcag_secondary_ratio": 6.35,
+        "accent_contrast_ratio": 13.48,
+        "saturation_mean": 0.0,
+        "canvas_luminance": 0.005,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

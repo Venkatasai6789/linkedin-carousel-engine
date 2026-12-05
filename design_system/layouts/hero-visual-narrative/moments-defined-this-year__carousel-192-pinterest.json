@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_192_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "moments-defined-this-year",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/single_slides/personal-branding",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/personal-branding/moments-defined-this-year__carousel_192_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 34.6,
+  "avg_edge_density_pct": 13.8,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/moments-defined-this-year__carousel_192_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#FFFFFF",
+    "bg_surface": "#EDE8E3",
+    "bg_card": "#DED6CC",
+    "text_primary": "#2E302A",
+    "text_secondary": "#757672",
+    "accent": "#A94D35",
+    "accent_glow": "rgba(169, 77, 53, 0.28)",
+    "border_subtle": "#C2BBB2",
+    "raw_dominant_hexes": [
+      "#C8C0B5",
+      "#413935",
+      "#B2B3A8",
+      "#CCC5BA",
+      "#FFFFFF",
+      "#E0DAD0"
+    ],
+    "wcag_primary_ratio": 13.36,
+    "wcag_secondary_ratio": 4.57,
+    "accent_contrast_ratio": 5.53,
+    "saturation_mean": 0.06,
+    "canvas_luminance": 1.0,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/moments-defined-this-year__carousel-192-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/moments-defined-this-year__carousel-192-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "moments-defined-this-year__carousel_192_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/personal-branding/moments-defined-this-year__carousel_192_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/personal-branding/moments-defined-this-year__carousel_192_pinterest.png",
+        "width": 1080,
+        "height": 1350,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 34.6,
+        "edge_density_pct": 13.8,
+        "split_columns": 1,
+        "mean_luminance": 177.4,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.54,
+          "headline": 0.756,
+          "visual_body": 0.85,
+          "footer": 0.205
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/moments-defined-this-year__carousel_192_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#FFFFFF",
+        "bg_surface": "#EDE8E3",
+        "bg_card": "#DED6CC",
+        "text_primary": "#2E302A",
+        "text_secondary": "#757672",
+        "accent": "#A94D35",
+        "accent_glow": "rgba(169, 77, 53, 0.28)",
+        "border_subtle": "#C2BBB2",
+        "raw_dominant_hexes": [
+          "#C8C0B5",
+          "#413935",
+          "#B2B3A8",
+          "#CCC5BA",
+          "#FFFFFF",
+          "#E0DAD0"
+        ],
+        "wcag_primary_ratio": 13.36,
+        "wcag_secondary_ratio": 4.57,
+        "accent_contrast_ratio": 5.53,
+        "saturation_mean": 0.06,
+        "canvas_luminance": 1.0,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

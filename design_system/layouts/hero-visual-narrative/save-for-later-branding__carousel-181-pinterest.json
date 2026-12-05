@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_181_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "save-for-later-branding",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/single_slides/personal-branding",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/personal-branding/save-for-later-branding__carousel_181_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 1.9,
+  "avg_edge_density_pct": 13.7,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/save-for-later-branding__carousel_181_pinterest.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#000000",
+    "bg_surface": "#13180F",
+    "bg_card": "#232B1B",
+    "text_primary": "#E0FFB1",
+    "text_secondary": "#94A875",
+    "accent": "#BAF564",
+    "accent_glow": "rgba(186, 245, 100, 0.28)",
+    "border_subtle": "#414D33",
+    "raw_dominant_hexes": [
+      "#000000",
+      "#765FCC",
+      "#191B1D",
+      "#07080A",
+      "#0C0B13",
+      "#BAF564"
+    ],
+    "wcag_primary_ratio": 19.11,
+    "wcag_secondary_ratio": 8.12,
+    "accent_contrast_ratio": 16.33,
+    "saturation_mean": 0.182,
+    "canvas_luminance": 0.0,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/save-for-later-branding__carousel-181-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/save-for-later-branding__carousel-181-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "save-for-later-branding__carousel_181_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/personal-branding/save-for-later-branding__carousel_181_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/personal-branding/save-for-later-branding__carousel_181_pinterest.png",
+        "width": 1084,
+        "height": 1367,
+        "aspect_ratio": 0.793,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 1.9,
+        "edge_density_pct": 13.7,
+        "split_columns": 1,
+        "mean_luminance": 64.5,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.983,
+          "headline": 0.983,
+          "visual_body": 0.991,
+          "footer": 0.983
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/save-for-later-branding__carousel_181_pinterest.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#000000",
+        "bg_surface": "#13180F",
+        "bg_card": "#232B1B",
+        "text_primary": "#E0FFB1",
+        "text_secondary": "#94A875",
+        "accent": "#BAF564",
+        "accent_glow": "rgba(186, 245, 100, 0.28)",
+        "border_subtle": "#414D33",
+        "raw_dominant_hexes": [
+          "#000000",
+          "#765FCC",
+          "#191B1D",
+          "#07080A",
+          "#0C0B13",
+          "#BAF564"
+        ],
+        "wcag_primary_ratio": 19.11,
+        "wcag_secondary_ratio": 8.12,
+        "accent_contrast_ratio": 16.33,
+        "saturation_mean": 0.182,
+        "canvas_luminance": 0.0,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

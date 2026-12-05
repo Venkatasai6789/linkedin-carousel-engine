@@ -1,7 +1,7 @@
 [project]
 name = "linkedin-carousel-engine"
-version = "0.1.0"
-description = "Pinterest-driven automated LinkedIn carousel design and rendering engine"
+version = "2.0.0"
+description = "Skill LinkedIn Carousel Automation — pixel-verified curated layouts, non-hallucinated style palettes, Telegram Co-Pilot, and hands-free LinkedIn publishing"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

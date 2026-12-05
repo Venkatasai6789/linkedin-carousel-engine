@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_142_behance",
+  "kind": "single_slide",
+  "organizer_name": "enhancing-user-engagement-interactive-3d",
+  "category": "ui-ux-design",
+  "folder_path": "assets/carousel_library/organized/single_slides/ui-ux-design",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/ui-ux-design/enhancing-user-engagement-interactive-3d__carousel_142_behance.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 58.4,
+  "avg_edge_density_pct": 11.8,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 7.0,
+    "bottom": 0.0,
+    "left": 5.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/enhancing-user-engagement-interactive-3d__carousel_142_behance.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#101014",
+    "bg_surface": "#1A1322",
+    "bg_card": "#23162D",
+    "text_primary": "#FDF7F9",
+    "text_secondary": "#ACA8AB",
+    "accent": "#8132D6",
+    "accent_glow": "rgba(129, 50, 214, 0.28)",
+    "border_subtle": "#463A4E",
+    "raw_dominant_hexes": [
+      "#0E0A0F",
+      "#0B090D",
+      "#FEF5F9",
+      "#0F1014",
+      "#07080C",
+      "#16121A"
+    ],
+    "wcag_primary_ratio": 17.94,
+    "wcag_secondary_ratio": 8.08,
+    "accent_contrast_ratio": 3.04,
+    "saturation_mean": 0.175,
+    "canvas_luminance": 0.005,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/enhancing-user-engagement-interactive-3d__carousel-142-behance.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/enhancing-user-engagement-interactive-3d__carousel-142-behance_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "enhancing-user-engagement-interactive-3d__carousel_142_behance.png",
+      "image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/enhancing-user-engagement-interactive-3d__carousel_142_behance.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/enhancing-user-engagement-interactive-3d__carousel_142_behance.png",
+        "width": 1059,
+        "height": 1207,
+        "aspect_ratio": 0.877,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 7.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 5.0,
+        "whitespace_pct": 58.4,
+        "edge_density_pct": 11.8,
+        "split_columns": 1,
+        "mean_luminance": 65.2,
+        "flat_canvas": true,
+        "alignment": "left-aligned",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.133,
+          "headline": 0.471,
+          "visual_body": 0.581,
+          "footer": 0.439
+        },
+        "foreground_bbox": {
+          "x_min": 0.05,
+          "y_min": 0.0,
+          "x_max": 0.93,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/ui-ux-design/enhancing-user-engagement-interactive-3d__carousel_142_behance.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#101014",
+        "bg_surface": "#1A1322",
+        "bg_card": "#23162D",
+        "text_primary": "#FDF7F9",
+        "text_secondary": "#ACA8AB",
+        "accent": "#8132D6",
+        "accent_glow": "rgba(129, 50, 214, 0.28)",
+        "border_subtle": "#463A4E",
+        "raw_dominant_hexes": [
+          "#0E0A0F",
+          "#0B090D",
+          "#FEF5F9",
+          "#0F1014",
+          "#07080C",
+          "#16121A"
+        ],
+        "wcag_primary_ratio": 17.94,
+        "wcag_secondary_ratio": 8.08,
+        "accent_contrast_ratio": 3.04,
+        "saturation_mean": 0.175,
+        "canvas_luminance": 0.005,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

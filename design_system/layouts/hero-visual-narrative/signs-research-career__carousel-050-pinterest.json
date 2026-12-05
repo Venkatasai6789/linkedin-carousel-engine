@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_050_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "signs-research-career",
+  "category": "educational",
+  "folder_path": "assets/carousel_library/organized/single_slides/educational",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/educational/signs-research-career__carousel_050_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 0.5,
+  "avg_edge_density_pct": 12.1,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/educational/signs-research-career__carousel_050_pinterest.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#242020",
+    "bg_surface": "#28231E",
+    "bg_card": "#2C251C",
+    "text_primary": "#91947A",
+    "text_secondary": "#7B7D68",
+    "accent": "#FFCF01",
+    "accent_glow": "rgba(255, 207, 1, 0.28)",
+    "border_subtle": "#3C372B",
+    "raw_dominant_hexes": [
+      "#FFCF01",
+      "#0055F0",
+      "#412E1F",
+      "#146CF3",
+      "#0158EF",
+      "#1F75F2"
+    ],
+    "wcag_primary_ratio": 5.16,
+    "wcag_secondary_ratio": 3.82,
+    "accent_contrast_ratio": 10.89,
+    "saturation_mean": 0.67,
+    "canvas_luminance": 0.015,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/signs-research-career__carousel-050-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/signs-research-career__carousel-050-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "signs-research-career__carousel_050_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/educational/signs-research-career__carousel_050_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/educational/signs-research-career__carousel_050_pinterest.png",
+        "width": 1440,
+        "height": 1800,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 0.5,
+        "edge_density_pct": 12.1,
+        "split_columns": 1,
+        "mean_luminance": 111.4,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 1.0,
+          "headline": 1.0,
+          "visual_body": 1.0,
+          "footer": 0.994
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/educational/signs-research-career__carousel_050_pinterest.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#242020",
+        "bg_surface": "#28231E",
+        "bg_card": "#2C251C",
+        "text_primary": "#91947A",
+        "text_secondary": "#7B7D68",
+        "accent": "#FFCF01",
+        "accent_glow": "rgba(255, 207, 1, 0.28)",
+        "border_subtle": "#3C372B",
+        "raw_dominant_hexes": [
+          "#FFCF01",
+          "#0055F0",
+          "#412E1F",
+          "#146CF3",
+          "#0158EF",
+          "#1F75F2"
+        ],
+        "wcag_primary_ratio": 5.16,
+        "wcag_secondary_ratio": 3.82,
+        "accent_contrast_ratio": 10.89,
+        "saturation_mean": 0.67,
+        "canvas_luminance": 0.015,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

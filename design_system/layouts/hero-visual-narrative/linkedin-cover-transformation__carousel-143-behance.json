@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_143_behance",
+  "kind": "single_slide",
+  "organizer_name": "linkedin-cover-transformation",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/single_slides/personal-branding",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/personal-branding/linkedin-cover-transformation__carousel_143_behance.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 17.2,
+  "avg_edge_density_pct": 12.5,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/linkedin-cover-transformation__carousel_143_behance.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#462A80",
+    "bg_surface": "#534D7D",
+    "bg_card": "#5E6A7A",
+    "text_primary": "#FFFCFC",
+    "text_secondary": "#C0B5D2",
+    "accent": "#A55EDF",
+    "accent_glow": "rgba(165, 94, 223, 0.28)",
+    "border_subtle": "#78818F",
+    "raw_dominant_hexes": [
+      "#79889C",
+      "#4A258D",
+      "#AC6AE1",
+      "#2A1258",
+      "#592E96",
+      "#3B1B7A"
+    ],
+    "wcag_primary_ratio": 10.81,
+    "wcag_secondary_ratio": 5.66,
+    "accent_contrast_ratio": 2.77,
+    "saturation_mean": 0.38,
+    "canvas_luminance": 0.045,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/linkedin-cover-transformation__carousel-143-behance.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/linkedin-cover-transformation__carousel-143-behance_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "linkedin-cover-transformation__carousel_143_behance.png",
+      "image_path": "assets/carousel_library/organized/single_slides/personal-branding/linkedin-cover-transformation__carousel_143_behance.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/personal-branding/linkedin-cover-transformation__carousel_143_behance.png",
+        "width": 1080,
+        "height": 1056,
+        "aspect_ratio": 1.023,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 17.2,
+        "edge_density_pct": 12.5,
+        "split_columns": 1,
+        "mean_luminance": 126.3,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.644,
+          "headline": 0.815,
+          "visual_body": 0.97,
+          "footer": 0.98
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/linkedin-cover-transformation__carousel_143_behance.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#462A80",
+        "bg_surface": "#534D7D",
+        "bg_card": "#5E6A7A",
+        "text_primary": "#FFFCFC",
+        "text_secondary": "#C0B5D2",
+        "accent": "#A55EDF",
+        "accent_glow": "rgba(165, 94, 223, 0.28)",
+        "border_subtle": "#78818F",
+        "raw_dominant_hexes": [
+          "#79889C",
+          "#4A258D",
+          "#AC6AE1",
+          "#2A1258",
+          "#592E96",
+          "#3B1B7A"
+        ],
+        "wcag_primary_ratio": 10.81,
+        "wcag_secondary_ratio": 5.66,
+        "accent_contrast_ratio": 2.77,
+        "saturation_mean": 0.38,
+        "canvas_luminance": 0.045,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

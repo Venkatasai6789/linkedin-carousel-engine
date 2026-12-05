@@ -40,15 +40,20 @@ jobs:
       - name: Run test quality gate
         run: uv run pytest -v
 
-      - name: Scrape live trends, Pinterest specs, humanized copy & 3-input prompts
+      - name: Build curated 3-input bundle & push optional Telegram Co-Pilot digest
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TZ: Asia/Kolkata
           DATE_IST_INPUT: ${{ inputs.date_ist }}
         run: |
           ARGS=()
           if [ -n "$DATE_IST_INPUT" ]; then
             ARGS+=(--date "$DATE_IST_INPUT")
+          fi
+          if [ -n "${TELEGRAM_BOT_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ]; then
+            ARGS+=(--send-telegram)
           fi
           uv run carousel-engine prepare-bundle "${ARGS[@]}"
 

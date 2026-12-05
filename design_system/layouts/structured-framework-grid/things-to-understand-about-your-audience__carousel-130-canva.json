@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_130_canva",
+  "kind": "single_slide",
+  "organizer_name": "things-to-understand-about-your-audience",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/single_slides/personal-branding",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/personal-branding/things-to-understand-about-your-audience__carousel_130_canva.png"
+  ],
+  "dominant_archetype": "structured-framework-grid",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 74.1,
+  "avg_edge_density_pct": 13.3,
+  "avg_margins_pct": {
+    "top": 7.0,
+    "right": 5.0,
+    "bottom": 3.0,
+    "left": 5.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/things-to-understand-about-your-audience__carousel_130_canva.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#D6DD3F",
+    "bg_surface": "#D1D83A",
+    "bg_card": "#FFFFFF",
+    "text_primary": "#000000",
+    "text_secondary": "#494B15",
+    "accent": "#2B2D10",
+    "accent_glow": "rgba(43, 45, 16, 0.28)",
+    "border_subtle": "#D6D6D6",
+    "raw_dominant_hexes": [
+      "#D6DD3F",
+      "#000000",
+      "#FFFFFF",
+      "#030302",
+      "#D6DE3C",
+      "#D7DD3F"
+    ],
+    "wcag_primary_ratio": 14.27,
+    "wcag_secondary_ratio": 6.2,
+    "accent_contrast_ratio": 9.61,
+    "saturation_mean": 0.517,
+    "canvas_luminance": 0.664,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/structured-framework-grid/things-to-understand-about-your-audience__carousel-130-canva.json",
+  "zone_overlay_path": "design_system/layouts/structured-framework-grid/things-to-understand-about-your-audience__carousel-130-canva_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "things-to-understand-about-your-audience__carousel_130_canva.png",
+      "image_path": "assets/carousel_library/organized/single_slides/personal-branding/things-to-understand-about-your-audience__carousel_130_canva.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/personal-branding/things-to-understand-about-your-audience__carousel_130_canva.png",
+        "width": 1251,
+        "height": 1571,
+        "aspect_ratio": 0.796,
+        "margin_top_pct": 7.0,
+        "margin_right_pct": 5.0,
+        "margin_bottom_pct": 3.0,
+        "margin_left_pct": 5.0,
+        "whitespace_pct": 74.1,
+        "edge_density_pct": 13.3,
+        "split_columns": 1,
+        "mean_luminance": 153.5,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.064,
+          "headline": 0.37,
+          "visual_body": 0.318,
+          "footer": 0.141
+        },
+        "foreground_bbox": {
+          "x_min": 0.05,
+          "y_min": 0.07,
+          "x_max": 0.95,
+          "y_max": 0.97
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/things-to-understand-about-your-audience__carousel_130_canva.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#D6DD3F",
+        "bg_surface": "#D1D83A",
+        "bg_card": "#FFFFFF",
+        "text_primary": "#000000",
+        "text_secondary": "#494B15",
+        "accent": "#2B2D10",
+        "accent_glow": "rgba(43, 45, 16, 0.28)",
+        "border_subtle": "#D6D6D6",
+        "raw_dominant_hexes": [
+          "#D6DD3F",
+          "#000000",
+          "#FFFFFF",
+          "#030302",
+          "#D6DE3C",
+          "#D7DD3F"
+        ],
+        "wcag_primary_ratio": 14.27,
+        "wcag_secondary_ratio": 6.2,
+        "accent_contrast_ratio": 9.61,
+        "saturation_mean": 0.517,
+        "canvas_luminance": 0.664,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

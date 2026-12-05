@@ -10,10 +10,15 @@ pins_index.json
 vendor/
 queue/*/scraped_pins/
 queue/*/offline_refs/
+queue/*/curated_refs/
 queue/*/.ag_tmp/
 queue/*/comparison_sheet.png
 assets/carousel_library/images/
 assets/carousel_library/organized/
+design_system/**/*.png
+design_system/**/*.jpg
+design_system/**/*.jpeg
+design_system/**/*.webp
 .scratch/
 logs/
 

@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_174_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "all-high-retention-carousels",
+  "category": "editorial-typography",
+  "folder_path": "assets/carousel_library/organized/single_slides/editorial-typography",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/editorial-typography/all-high-retention-carousels__carousel_174_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 8.8,
+  "avg_edge_density_pct": 13.3,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/editorial-typography/all-high-retention-carousels__carousel_174_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#D5D3D7",
+    "bg_surface": "#D9D7D8",
+    "bg_card": "#DDDBD9",
+    "text_primary": "#060607",
+    "text_secondary": "#4C4C4E",
+    "accent": "#914B34",
+    "accent_glow": "rgba(145, 75, 52, 0.28)",
+    "border_subtle": "#BBB9B7",
+    "raw_dominant_hexes": [
+      "#CBCBD0",
+      "#D2D2D7",
+      "#323031",
+      "#121214",
+      "#D7D9DD",
+      "#DDDBD9"
+    ],
+    "wcag_primary_ratio": 13.63,
+    "wcag_secondary_ratio": 5.76,
+    "accent_contrast_ratio": 4.33,
+    "saturation_mean": 0.023,
+    "canvas_luminance": 0.656,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/all-high-retention-carousels__carousel-174-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/all-high-retention-carousels__carousel-174-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "all-high-retention-carousels__carousel_174_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/editorial-typography/all-high-retention-carousels__carousel_174_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/editorial-typography/all-high-retention-carousels__carousel_174_pinterest.png",
+        "width": 1080,
+        "height": 1350,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 8.8,
+        "edge_density_pct": 13.3,
+        "split_columns": 1,
+        "mean_luminance": 167.7,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.987,
+          "headline": 0.934,
+          "visual_body": 0.878,
+          "footer": 0.849
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/editorial-typography/all-high-retention-carousels__carousel_174_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#D5D3D7",
+        "bg_surface": "#D9D7D8",
+        "bg_card": "#DDDBD9",
+        "text_primary": "#060607",
+        "text_secondary": "#4C4C4E",
+        "accent": "#914B34",
+        "accent_glow": "rgba(145, 75, 52, 0.28)",
+        "border_subtle": "#BBB9B7",
+        "raw_dominant_hexes": [
+          "#CBCBD0",
+          "#D2D2D7",
+          "#323031",
+          "#121214",
+          "#D7D9DD",
+          "#DDDBD9"
+        ],
+        "wcag_primary_ratio": 13.63,
+        "wcag_secondary_ratio": 5.76,
+        "accent_contrast_ratio": 4.33,
+        "saturation_mean": 0.023,
+        "canvas_luminance": 0.656,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

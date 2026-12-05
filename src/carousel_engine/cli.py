@@ -1107,10 +1107,11 @@ def prepare_bundle_cmd(
     history_path: Path = typer.Option(Path("data/published_history.json"), help="IST idempotency ledger JSON"),
     layout_ref: Optional[Path] = typer.Option(None, help="Optional explicit 4:5 layout reference image"),
     palette_ref: Optional[Path] = typer.Option(None, help="Optional explicit color palette reference image"),
-    dynamic_pinterest: bool = typer.Option(False, help="Force cross-day Pinterest scraping instead of brand pinned signature layout"),
+    dynamic_pinterest: bool = typer.Option(False, help="Legacy override: scrape Pinterest instead of curated Skill Design System"),
+    send_telegram: bool = typer.Option(False, "--send-telegram/--no-telegram", help="Send Co-Pilot interactive digest to Telegram"),
     offline: bool = typer.Option(False, help="Skip network scraping and external LLM calls"),
 ) -> None:
-    """Cloud/Prep step: scrape trends + Pinterest specs + build humanized copy & 3-input prompts into `queue/YYYY-MM-DD/`."""
+    """Cloud/Prep step: scrape trends + select curated layout/palette + build copy & 3-input prompts into `queue/YYYY-MM-DD/`."""
     target_date = date.fromisoformat(date_str) if date_str else today_ist()
     _, used_urls, _ = _load_history_filters(history_path)
     schedule_slots = load_schedule(schedule)
@@ -1142,6 +1143,8 @@ def prepare_bundle_cmd(
         palette_ref_path=palette_ref,
         offline=offline,
         dynamic_pinterest=dynamic_pinterest,
+        use_curated_design_system=not dynamic_pinterest,
+        send_telegram_digest=send_telegram,
     )
     typer.echo(
         f"Prepared 3-input bundle for {bundle.date_ist} ({bundle.slot_kind.value}, {bundle.expected_slides} slide(s)) -> {queue_root / bundle.date_ist}"
@@ -1161,7 +1164,7 @@ def batch_prepare_cmd(
     voice_guide: Path = typer.Option(Path("config/voice.md"), help="Brand voice guide markdown"),
     brand_config: Path = typer.Option(Path("config/brand.yaml"), help="Visual footer brand config YAML"),
     history_path: Path = typer.Option(Path("data/published_history.json"), help="IST idempotency ledger JSON"),
-    dynamic_pinterest: bool = typer.Option(True, "--dynamic-pinterest/--signature", help="Scrape unique Pinterest layout & palette refs per queued day"),
+    dynamic_pinterest: bool = typer.Option(False, "--dynamic-pinterest/--curated", help="Legacy override: scrape Pinterest instead of curated Design System"),
     require_antigravity: bool = typer.Option(True, "--require-antigravity/--allow-fallback", help="Require active Antigravity Pro session to render slides"),
     push: bool = typer.Option(False, "--push/--no-push", help="Automatically commit & push organized queue/ to GitHub"),
     offline: bool = typer.Option(False, help="Skip network APIs and use offline specimen backend"),
@@ -1417,6 +1420,83 @@ def watchtower_doctor_cmd(
 
     diag = diagnose_windows_wake_readiness(task_name=task_name)
     typer.echo(json.dumps(diag, indent=2))
+
+
+@app.command("build-design-system")
+def build_design_system_cmd(
+    organized_root: Path = typer.Option(Path("assets/carousel_library/organized"), help="Curated organized carousel folder"),
+    design_system_root: Path = typer.Option(Path("design_system"), help="Output design_system JSON & diagnostic root"),
+    skills_root: Path = typer.Option(Path(".agents/skills"), help="Output Skills markdown directory"),
+    render_visuals: bool = typer.Option(True, "--visuals/--no-visuals", help="Render local diagnostic pixel-zone & swatch PNGs"),
+) -> None:
+    """Reconcile organized/ carousels, run pixel-by-pixel layout + palette analysis, and generate Skills."""
+    from carousel_engine.design_system import build_design_system, generate_design_system_skills
+
+    summary = build_design_system(
+        organized_root=organized_root,
+        design_system_root=design_system_root,
+        render_visual_diagnostics=render_visuals,
+    )
+    created = generate_design_system_skills(
+        design_system_root=design_system_root,
+        skills_root=skills_root,
+    )
+    typer.echo(
+        f"Design System built from {summary['total_analyzed_images']} images "
+        f"({summary['multi_slide_decks']} multi-slide decks / {summary['multi_slide_total_images']} slides + "
+        f"{summary['single_slides']} single slides, pruned {summary['reconciled_removed']}).\n"
+        f"Generated {len(created)} skill markdown files under {skills_root}."
+    )
+
+
+@app.command("telegram-digest")
+def telegram_digest_cmd(
+    date_str: Optional[str] = typer.Option(None, "--date", help="Target date YYYY-MM-DD in Asia/Kolkata; defaults to today IST"),
+    queue_root: Path = typer.Option(DEFAULT_QUEUE_ROOT, help="Queue directory"),
+) -> None:
+    """Push interactive Telegram Co-Pilot preview + inline buttons for a queued carousel."""
+    from carousel_engine.telegram import TelegramClient, TelegramConfig, push_daily_digest
+
+    cfg = TelegramConfig.from_env()
+    if cfg is None:
+        typer.echo("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in environment or .env.", err=True)
+        raise typer.Exit(code=1)
+    date_ist = date_str or today_ist().isoformat()
+    client = TelegramClient(cfg)
+    push_daily_digest(client, date_ist=date_ist, queue_root=queue_root)
+    typer.echo(f"Sent Telegram Co-Pilot digest for {date_ist} -> chat {cfg.allowed_chat_id}.")
+
+
+@app.command("telegram-bot")
+def telegram_bot_cmd(
+    once: bool = typer.Option(True, "--once/--poll", help="Process pending Telegram updates once or run bounded poll loop"),
+    poll_seconds: int = typer.Option(120, min=5, help="Bounded poll duration seconds when using --poll"),
+    queue_root: Path = typer.Option(DEFAULT_QUEUE_ROOT, help="Queue directory"),
+    design_system_root: Path = typer.Option(Path("design_system"), help="Design system root for swaps"),
+) -> None:
+    """Process Telegram Co-Pilot button callbacks & slash commands (/approve, /swap_layout, /swap_palette, /skip, /pause)."""
+    from carousel_engine.telegram import (
+        TelegramClient,
+        TelegramConfig,
+        process_telegram_updates,
+        run_telegram_polling_loop,
+    )
+
+    cfg = TelegramConfig.from_env()
+    if cfg is None:
+        typer.echo("Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in environment or .env.", err=True)
+        raise typer.Exit(code=1)
+    client = TelegramClient(cfg)
+    if once:
+        res = process_telegram_updates(client, queue_root=queue_root, design_system_root=design_system_root)
+    else:
+        res = run_telegram_polling_loop(
+            client,
+            queue_root=queue_root,
+            design_system_root=design_system_root,
+            poll_seconds=poll_seconds,
+        )
+    typer.echo(json.dumps(res, indent=2))
 
 
 if __name__ == "__main__":

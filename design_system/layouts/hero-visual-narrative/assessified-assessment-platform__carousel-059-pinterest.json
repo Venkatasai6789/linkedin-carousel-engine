@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_059_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "assessified-assessment-platform",
+  "category": "b2b-marketing",
+  "folder_path": "assets/carousel_library/organized/single_slides/b2b-marketing",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/b2b-marketing/assessified-assessment-platform__carousel_059_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 27.7,
+  "avg_edge_density_pct": 13.5,
+  "avg_margins_pct": {
+    "top": 4.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/assessified-assessment-platform__carousel_059_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#FDFDFD",
+    "bg_surface": "#F1F0F1",
+    "bg_card": "#E7E6E7",
+    "text_primary": "#0F172A",
+    "text_secondary": "#606572",
+    "accent": "#6D4AFE",
+    "accent_glow": "rgba(109, 74, 254, 0.28)",
+    "border_subtle": "#C4C5C9",
+    "raw_dominant_hexes": [
+      "#6D4AFE",
+      "#FEFEFD",
+      "#E5E5E6",
+      "#F4F4F4",
+      "#FCFBFC",
+      "#34366A"
+    ],
+    "wcag_primary_ratio": 17.55,
+    "wcag_secondary_ratio": 5.73,
+    "accent_contrast_ratio": 5.08,
+    "saturation_mean": 0.203,
+    "canvas_luminance": 0.982,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/assessified-assessment-platform__carousel-059-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/assessified-assessment-platform__carousel-059-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "assessified-assessment-platform__carousel_059_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/assessified-assessment-platform__carousel_059_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/assessified-assessment-platform__carousel_059_pinterest.png",
+        "width": 1638,
+        "height": 2033,
+        "aspect_ratio": 0.806,
+        "margin_top_pct": 4.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 27.7,
+        "edge_density_pct": 13.5,
+        "split_columns": 1,
+        "mean_luminance": 206.0,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.23,
+          "headline": 0.704,
+          "visual_body": 0.986,
+          "footer": 0.991
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.04,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/assessified-assessment-platform__carousel_059_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#FDFDFD",
+        "bg_surface": "#F1F0F1",
+        "bg_card": "#E7E6E7",
+        "text_primary": "#0F172A",
+        "text_secondary": "#606572",
+        "accent": "#6D4AFE",
+        "accent_glow": "rgba(109, 74, 254, 0.28)",
+        "border_subtle": "#C4C5C9",
+        "raw_dominant_hexes": [
+          "#6D4AFE",
+          "#FEFEFD",
+          "#E5E5E6",
+          "#F4F4F4",
+          "#FCFBFC",
+          "#34366A"
+        ],
+        "wcag_primary_ratio": 17.55,
+        "wcag_secondary_ratio": 5.73,
+        "accent_contrast_ratio": 5.08,
+        "saturation_mean": 0.203,
+        "canvas_luminance": 0.982,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

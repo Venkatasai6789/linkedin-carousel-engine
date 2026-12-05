@@ -1,0 +1,439 @@
+{
+  "source_id": "carousel_219_pinterest",
+  "kind": "multi_slide",
+  "organizer_name": "why-people-follow",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest",
+  "slide_count": 6,
+  "slide_paths": [
+    "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_01.png",
+    "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_02.png",
+    "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_03.png",
+    "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_04.png",
+    "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_05.png",
+    "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_06.png"
+  ],
+  "dominant_archetype": "minimalist-high-whitespace",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [
+    "clean-light-minimal"
+  ],
+  "alternates_polarity": true,
+  "avg_whitespace_pct": 60.4,
+  "avg_edge_density_pct": 8.8,
+  "avg_margins_pct": {
+    "top": 2.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_01.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#630100",
+    "bg_surface": "#300303",
+    "bg_card": "#060406",
+    "text_primary": "#DDD1CC",
+    "text_secondary": "#B48A87",
+    "accent": "#94524F",
+    "accent_glow": "rgba(148, 82, 79, 0.28)",
+    "border_subtle": "#282526",
+    "raw_dominant_hexes": [
+      "#630100",
+      "#070507",
+      "#897F78",
+      "#735E56",
+      "#271E1E",
+      "#BDB1AB"
+    ],
+    "wcag_primary_ratio": 9.16,
+    "wcag_secondary_ratio": 4.51,
+    "accent_contrast_ratio": 2.33,
+    "saturation_mean": 0.789,
+    "canvas_luminance": 0.027,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/why-people-follow__carousel-219-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/why-people-follow__carousel-219-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "slide_01.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_01.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_01.png",
+        "width": 289,
+        "height": 362,
+        "aspect_ratio": 0.798,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 74.1,
+        "edge_density_pct": 7.9,
+        "split_columns": 1,
+        "mean_luminance": 43.4,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.169,
+          "headline": 0.3,
+          "visual_body": 0.391,
+          "footer": 0.01
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "minimalist-high-whitespace",
+        "slide_role": "cover_hook"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_01.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#630100",
+        "bg_surface": "#300303",
+        "bg_card": "#060406",
+        "text_primary": "#DDD1CC",
+        "text_secondary": "#B48A87",
+        "accent": "#94524F",
+        "accent_glow": "rgba(148, 82, 79, 0.28)",
+        "border_subtle": "#282526",
+        "raw_dominant_hexes": [
+          "#630100",
+          "#070507",
+          "#897F78",
+          "#735E56",
+          "#271E1E",
+          "#BDB1AB"
+        ],
+        "wcag_primary_ratio": 9.16,
+        "wcag_secondary_ratio": 4.51,
+        "accent_contrast_ratio": 2.33,
+        "saturation_mean": 0.789,
+        "canvas_luminance": 0.027,
+        "code_theme": "tokyo-night"
+      }
+    },
+    {
+      "slide_index": 2,
+      "filename": "slide_02.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_02.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_02.png",
+        "width": 285,
+        "height": 366,
+        "aspect_ratio": 0.779,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 5.3,
+        "edge_density_pct": 8.5,
+        "split_columns": 1,
+        "mean_luminance": 96.4,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.974,
+          "headline": 0.993,
+          "visual_body": 0.924,
+          "footer": 0.851
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_02.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#3E3E3E",
+        "bg_surface": "#552221",
+        "bg_card": "#680B0A",
+        "text_primary": "#D4D3D3",
+        "text_secondary": "#B6B5B5",
+        "accent": "#908A8A",
+        "accent_glow": "rgba(144, 138, 138, 0.28)",
+        "border_subtle": "#792B2A",
+        "raw_dominant_hexes": [
+          "#660908",
+          "#600302",
+          "#383232",
+          "#777676",
+          "#C8C7C7",
+          "#645F5E"
+        ],
+        "wcag_primary_ratio": 7.16,
+        "wcag_secondary_ratio": 5.23,
+        "accent_contrast_ratio": 3.15,
+        "saturation_mean": 0.285,
+        "canvas_luminance": 0.048,
+        "code_theme": "tokyo-night"
+      }
+    },
+    {
+      "slide_index": 3,
+      "filename": "slide_03.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_03.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_03.png",
+        "width": 287,
+        "height": 360,
+        "aspect_ratio": 0.797,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 71.2,
+        "edge_density_pct": 7.1,
+        "split_columns": 1,
+        "mean_luminance": 39.1,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.208,
+          "headline": 0.417,
+          "visual_body": 0.26,
+          "footer": 0.033
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "minimalist-high-whitespace",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_03.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#1B1716",
+        "bg_surface": "#2E0E10",
+        "bg_card": "#3E060C",
+        "text_primary": "#E1DFDB",
+        "text_secondary": "#9E9B98",
+        "accent": "#C19F80",
+        "accent_glow": "rgba(193, 159, 128, 0.28)",
+        "border_subtle": "#58292D",
+        "raw_dominant_hexes": [
+          "#1B1716",
+          "#C6B5A4",
+          "#947C6C",
+          "#800E0E",
+          "#71392F",
+          "#63080D"
+        ],
+        "wcag_primary_ratio": 13.36,
+        "wcag_secondary_ratio": 6.43,
+        "accent_contrast_ratio": 7.23,
+        "saturation_mean": 0.25,
+        "canvas_luminance": 0.009,
+        "code_theme": "tokyo-night"
+      }
+    },
+    {
+      "slide_index": 4,
+      "filename": "slide_04.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_04.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_04.png",
+        "width": 286,
+        "height": 362,
+        "aspect_ratio": 0.79,
+        "margin_top_pct": 12.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 63.1,
+        "edge_density_pct": 10.6,
+        "split_columns": 1,
+        "mean_luminance": 204.7,
+        "flat_canvas": true,
+        "alignment": "right-aligned",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.124,
+          "headline": 0.563,
+          "visual_body": 0.359,
+          "footer": 0.133
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.12,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_04.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#EDEBDE",
+        "bg_surface": "#DDDBD2",
+        "bg_card": "#D0CEC9",
+        "text_primary": "#121111",
+        "text_secondary": "#5C5B57",
+        "accent": "#332727",
+        "accent_glow": "rgba(51, 39, 39, 0.28)",
+        "border_subtle": "#B2B0AC",
+        "raw_dominant_hexes": [
+          "#EDEBDE",
+          "#C2C0BB",
+          "#A9A7A2",
+          "#423C3B",
+          "#CDCCC7",
+          "#ECEADD"
+        ],
+        "wcag_primary_ratio": 15.74,
+        "wcag_secondary_ratio": 5.68,
+        "accent_contrast_ratio": 12.01,
+        "saturation_mean": 0.055,
+        "canvas_luminance": 0.827,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 5,
+      "filename": "slide_05.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_05.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_05.png",
+        "width": 287,
+        "height": 365,
+        "aspect_ratio": 0.786,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 66.6,
+        "edge_density_pct": 11.0,
+        "split_columns": 1,
+        "mean_luminance": 181.8,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.275,
+          "headline": 0.603,
+          "visual_body": 0.127,
+          "footer": 0.142
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_05.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#EDEBDE",
+        "bg_surface": "#E8E6D9",
+        "bg_card": "#FFFFFF",
+        "text_primary": "#000000",
+        "text_secondary": "#51504B",
+        "accent": "#620203",
+        "accent_glow": "rgba(98, 2, 3, 0.28)",
+        "border_subtle": "#D6D6D6",
+        "raw_dominant_hexes": [
+          "#EDEBDE",
+          "#020304",
+          "#0A090A",
+          "#4D4441",
+          "#EBE8DC",
+          "#A59D94"
+        ],
+        "wcag_primary_ratio": 17.54,
+        "wcag_secondary_ratio": 6.75,
+        "accent_contrast_ratio": 11.47,
+        "saturation_mean": 0.101,
+        "canvas_luminance": 0.827,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 6,
+      "filename": "slide_06.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_06.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_06.png",
+        "width": 288,
+        "height": 362,
+        "aspect_ratio": 0.796,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 82.3,
+        "edge_density_pct": 7.5,
+        "split_columns": 1,
+        "mean_luminance": 43.1,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.044,
+          "headline": 0.226,
+          "visual_body": 0.211,
+          "footer": 0.067
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "minimalist-high-whitespace",
+        "slide_role": "closing_cta"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/why-people-follow__carousel_219_pinterest/slide_06.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#630100",
+        "bg_surface": "#690706",
+        "bg_card": "#6F0D0C",
+        "text_primary": "#F0ECE9",
+        "text_secondary": "#C09C9A",
+        "accent": "#8E5048",
+        "accent_glow": "rgba(142, 80, 72, 0.28)",
+        "border_subtle": "#84312F",
+        "raw_dominant_hexes": [
+          "#630100",
+          "#67524C",
+          "#0F0809",
+          "#D8D7D5",
+          "#ABA4A1",
+          "#221E1D"
+        ],
+        "wcag_primary_ratio": 11.65,
+        "wcag_secondary_ratio": 5.51,
+        "accent_contrast_ratio": 2.21,
+        "saturation_mean": 0.847,
+        "canvas_luminance": 0.027,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

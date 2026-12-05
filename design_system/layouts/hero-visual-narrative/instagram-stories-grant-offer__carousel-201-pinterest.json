@@ -1,0 +1,311 @@
+{
+  "source_id": "carousel_201_pinterest",
+  "kind": "multi_slide",
+  "organizer_name": "instagram-stories-grant-offer",
+  "category": "educational",
+  "folder_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest",
+  "slide_count": 4,
+  "slide_paths": [
+    "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_01.png",
+    "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_02.png",
+    "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_03.png",
+    "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_04.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [
+    "clean-light-minimal"
+  ],
+  "alternates_polarity": true,
+  "avg_whitespace_pct": 34.0,
+  "avg_edge_density_pct": 12.6,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_01.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#A20100",
+    "bg_surface": "#B60101",
+    "bg_card": "#C60102",
+    "text_primary": "#FFFFFF",
+    "text_secondary": "#ECCCCC",
+    "accent": "#D08450",
+    "accent_glow": "rgba(208, 132, 80, 0.28)",
+    "border_subtle": "#CF2A2A",
+    "raw_dominant_hexes": [
+      "#A20100",
+      "#AF0100",
+      "#DC9864",
+      "#C80102",
+      "#FCEDDA",
+      "#C00101"
+    ],
+    "wcag_primary_ratio": 8.27,
+    "wcag_secondary_ratio": 5.54,
+    "accent_contrast_ratio": 2.79,
+    "saturation_mean": 0.634,
+    "canvas_luminance": 0.077,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/instagram-stories-grant-offer__carousel-201-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/instagram-stories-grant-offer__carousel-201-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "slide_01.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_01.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_01.png",
+        "width": 644,
+        "height": 1133,
+        "aspect_ratio": 0.568,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 53.9,
+        "edge_density_pct": 13.3,
+        "split_columns": 1,
+        "mean_luminance": 79.9,
+        "flat_canvas": true,
+        "alignment": "left-aligned",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.078,
+          "headline": 0.646,
+          "visual_body": 0.592,
+          "footer": 0.362
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "cover_hook"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_01.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#A20100",
+        "bg_surface": "#B60101",
+        "bg_card": "#C60102",
+        "text_primary": "#FFFFFF",
+        "text_secondary": "#ECCCCC",
+        "accent": "#D08450",
+        "accent_glow": "rgba(208, 132, 80, 0.28)",
+        "border_subtle": "#CF2A2A",
+        "raw_dominant_hexes": [
+          "#A20100",
+          "#AF0100",
+          "#DC9864",
+          "#C80102",
+          "#FCEDDA",
+          "#C00101"
+        ],
+        "wcag_primary_ratio": 8.27,
+        "wcag_secondary_ratio": 5.54,
+        "accent_contrast_ratio": 2.79,
+        "saturation_mean": 0.634,
+        "canvas_luminance": 0.077,
+        "code_theme": "tokyo-night"
+      }
+    },
+    {
+      "slide_index": 2,
+      "filename": "slide_02.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_02.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_02.png",
+        "width": 642,
+        "height": 1133,
+        "aspect_ratio": 0.567,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 31.6,
+        "edge_density_pct": 13.4,
+        "split_columns": 1,
+        "mean_luminance": 105.9,
+        "flat_canvas": false,
+        "alignment": "left-aligned",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.537,
+          "headline": 0.789,
+          "visual_body": 0.888,
+          "footer": 0.329
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_02.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#C21D1D",
+        "bg_surface": "#B41414",
+        "bg_card": "#A90C0C",
+        "text_primary": "#FCF4F4",
+        "text_secondary": "#F0C9C9",
+        "accent": "#540404",
+        "accent_glow": "rgba(84, 4, 4, 0.28)",
+        "border_subtle": "#B63131",
+        "raw_dominant_hexes": [
+          "#AC1111",
+          "#C21919",
+          "#BA1616",
+          "#E93434",
+          "#6E0607",
+          "#DFCECE"
+        ],
+        "wcag_primary_ratio": 5.56,
+        "wcag_secondary_ratio": 3.99,
+        "accent_contrast_ratio": 2.5,
+        "saturation_mean": 0.508,
+        "canvas_luminance": 0.124,
+        "code_theme": "tokyo-night"
+      }
+    },
+    {
+      "slide_index": 3,
+      "filename": "slide_03.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_03.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_03.png",
+        "width": 644,
+        "height": 1133,
+        "aspect_ratio": 0.568,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 5.1,
+        "edge_density_pct": 13.4,
+        "split_columns": 1,
+        "mean_luminance": 189.8,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.743,
+          "headline": 0.999,
+          "visual_body": 0.995,
+          "footer": 1.0
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_03.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#F9F8F8",
+        "bg_surface": "#DCDBDB",
+        "bg_card": "#C5C3C3",
+        "text_primary": "#0F172A",
+        "text_secondary": "#5F6470",
+        "accent": "#B50807",
+        "accent_glow": "rgba(181, 8, 7, 0.28)",
+        "border_subtle": "#A8A7AB",
+        "raw_dominant_hexes": [
+          "#D8D7D7",
+          "#D41110",
+          "#F8F6F7",
+          "#EFEDED",
+          "#E92723",
+          "#F4F3F3"
+        ],
+        "wcag_primary_ratio": 16.84,
+        "wcag_secondary_ratio": 5.59,
+        "accent_contrast_ratio": 6.6,
+        "saturation_mean": 0.173,
+        "canvas_luminance": 0.941,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 4,
+      "filename": "slide_04.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_04.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_04.png",
+        "width": 642,
+        "height": 1133,
+        "aspect_ratio": 0.567,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 45.6,
+        "edge_density_pct": 10.4,
+        "split_columns": 1,
+        "mean_luminance": 127.3,
+        "flat_canvas": false,
+        "alignment": "right-aligned",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.193,
+          "headline": 0.393,
+          "visual_body": 0.866,
+          "footer": 1.0
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "closing_cta"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/instagram-stories-grant-offer__carousel_201_pinterest/slide_04.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#A1050A",
+        "bg_surface": "#AA050E",
+        "bg_card": "#B10511",
+        "text_primary": "#FFFFFF",
+        "text_secondary": "#ECCDCE",
+        "accent": "#D0A7A6",
+        "accent_glow": "rgba(208, 167, 166, 0.28)",
+        "border_subtle": "#BD2D37",
+        "raw_dominant_hexes": [
+          "#E50616",
+          "#E00715",
+          "#F1EFEF",
+          "#BF0407",
+          "#D4040D",
+          "#E4DFDF"
+        ],
+        "wcag_primary_ratio": 8.26,
+        "wcag_secondary_ratio": 5.58,
+        "accent_contrast_ratio": 3.84,
+        "saturation_mean": 0.506,
+        "canvas_luminance": 0.077,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

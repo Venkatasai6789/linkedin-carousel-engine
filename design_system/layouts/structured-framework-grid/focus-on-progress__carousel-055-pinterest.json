@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_055_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "focus-on-progress",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/single_slides/personal-branding",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/personal-branding/focus-on-progress__carousel_055_pinterest.png"
+  ],
+  "dominant_archetype": "structured-framework-grid",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 25.8,
+  "avg_edge_density_pct": 11.1,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/focus-on-progress__carousel_055_pinterest.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#2C2C27",
+    "bg_surface": "#32322D",
+    "bg_card": "#383833",
+    "text_primary": "#FFFFFF",
+    "text_secondary": "#B7B7B6",
+    "accent": "#A19D96",
+    "accent_glow": "rgba(161, 157, 150, 0.28)",
+    "border_subtle": "#585854",
+    "raw_dominant_hexes": [
+      "#0720A6",
+      "#FFFFFF",
+      "#0732B1",
+      "#0131B0",
+      "#4B5A7F",
+      "#0B1C78"
+    ],
+    "wcag_primary_ratio": 14.03,
+    "wcag_secondary_ratio": 6.99,
+    "accent_contrast_ratio": 5.2,
+    "saturation_mean": 0.6,
+    "canvas_luminance": 0.025,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/structured-framework-grid/focus-on-progress__carousel-055-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/structured-framework-grid/focus-on-progress__carousel-055-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "focus-on-progress__carousel_055_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/personal-branding/focus-on-progress__carousel_055_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/personal-branding/focus-on-progress__carousel_055_pinterest.png",
+        "width": 735,
+        "height": 928,
+        "aspect_ratio": 0.792,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 25.8,
+        "edge_density_pct": 11.1,
+        "split_columns": 1,
+        "mean_luminance": 127.3,
+        "flat_canvas": false,
+        "alignment": "left-aligned",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.672,
+          "headline": 0.811,
+          "visual_body": 0.763,
+          "footer": 0.741
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/focus-on-progress__carousel_055_pinterest.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#2C2C27",
+        "bg_surface": "#32322D",
+        "bg_card": "#383833",
+        "text_primary": "#FFFFFF",
+        "text_secondary": "#B7B7B6",
+        "accent": "#A19D96",
+        "accent_glow": "rgba(161, 157, 150, 0.28)",
+        "border_subtle": "#585854",
+        "raw_dominant_hexes": [
+          "#0720A6",
+          "#FFFFFF",
+          "#0732B1",
+          "#0131B0",
+          "#4B5A7F",
+          "#0B1C78"
+        ],
+        "wcag_primary_ratio": 14.03,
+        "wcag_secondary_ratio": 6.99,
+        "accent_contrast_ratio": 5.2,
+        "saturation_mean": 0.6,
+        "canvas_luminance": 0.025,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

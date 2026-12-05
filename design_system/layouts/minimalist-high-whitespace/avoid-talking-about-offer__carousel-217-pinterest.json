@@ -1,0 +1,440 @@
+{
+  "source_id": "carousel_217_pinterest",
+  "kind": "multi_slide",
+  "organizer_name": "avoid-talking-about-offer",
+  "category": "b2b-marketing",
+  "folder_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest",
+  "slide_count": 6,
+  "slide_paths": [
+    "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_01.png",
+    "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_02.png",
+    "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_03.png",
+    "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_04.png",
+    "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_05.png",
+    "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_06.png"
+  ],
+  "dominant_archetype": "minimalist-high-whitespace",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [
+    "clean-light-minimal",
+    "warm-editorial"
+  ],
+  "alternates_polarity": true,
+  "avg_whitespace_pct": 65.1,
+  "avg_edge_density_pct": 10.4,
+  "avg_margins_pct": {
+    "top": 2.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_02.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#1B1716",
+    "bg_surface": "#4C131B",
+    "bg_card": "#75101F",
+    "text_primary": "#FCFBF8",
+    "text_secondary": "#B0ADAB",
+    "accent": "#CE0413",
+    "accent_glow": "rgba(206, 4, 19, 0.28)",
+    "border_subtle": "#8B3642",
+    "raw_dominant_hexes": [
+      "#1B1716",
+      "#F7F3F2",
+      "#CFCCCC",
+      "#FAF7F4",
+      "#FBF9F5",
+      "#FAF5F3"
+    ],
+    "wcag_primary_ratio": 17.19,
+    "wcag_secondary_ratio": 7.97,
+    "accent_contrast_ratio": 3.09,
+    "saturation_mean": 0.109,
+    "canvas_luminance": 0.009,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/avoid-talking-about-offer__carousel-217-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/avoid-talking-about-offer__carousel-217-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "slide_01.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_01.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_01.png",
+        "width": 288,
+        "height": 358,
+        "aspect_ratio": 0.804,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 75.0,
+        "edge_density_pct": 10.7,
+        "split_columns": 1,
+        "mean_luminance": 202.8,
+        "flat_canvas": false,
+        "alignment": "left-aligned",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.068,
+          "headline": 0.313,
+          "visual_body": 0.345,
+          "footer": 0.187
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "minimalist-high-whitespace",
+        "slide_role": "cover_hook"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_01.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#EDEBDE",
+        "bg_surface": "#D6D0C5",
+        "bg_card": "#C4B9B0",
+        "text_primary": "#0C0B10",
+        "text_secondary": "#595756",
+        "accent": "#7E0202",
+        "accent_glow": "rgba(126, 2, 2, 0.28)",
+        "border_subtle": "#A79D96",
+        "raw_dominant_hexes": [
+          "#EDEBDE",
+          "#2A1012",
+          "#A19288",
+          "#C9C2BA",
+          "#E8E8E7",
+          "#6C4E46"
+        ],
+        "wcag_primary_ratio": 16.38,
+        "wcag_secondary_ratio": 6.0,
+        "accent_contrast_ratio": 9.25,
+        "saturation_mean": 0.113,
+        "canvas_luminance": 0.827,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 2,
+      "filename": "slide_02.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_02.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_02.png",
+        "width": 290,
+        "height": 362,
+        "aspect_ratio": 0.801,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 67.2,
+        "edge_density_pct": 10.6,
+        "split_columns": 1,
+        "mean_luminance": 70.6,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.063,
+          "headline": 0.519,
+          "visual_body": 0.344,
+          "footer": 0.142
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_02.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#1B1716",
+        "bg_surface": "#4C131B",
+        "bg_card": "#75101F",
+        "text_primary": "#FCFBF8",
+        "text_secondary": "#B0ADAB",
+        "accent": "#CE0413",
+        "accent_glow": "rgba(206, 4, 19, 0.28)",
+        "border_subtle": "#8B3642",
+        "raw_dominant_hexes": [
+          "#1B1716",
+          "#F7F3F2",
+          "#CFCCCC",
+          "#FAF7F4",
+          "#FBF9F5",
+          "#FAF5F3"
+        ],
+        "wcag_primary_ratio": 17.19,
+        "wcag_secondary_ratio": 7.97,
+        "accent_contrast_ratio": 3.09,
+        "saturation_mean": 0.109,
+        "canvas_luminance": 0.009,
+        "code_theme": "tokyo-night"
+      }
+    },
+    {
+      "slide_index": 3,
+      "filename": "slide_03.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_03.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_03.png",
+        "width": 287,
+        "height": 360,
+        "aspect_ratio": 0.797,
+        "margin_top_pct": 12.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 66.1,
+        "edge_density_pct": 10.5,
+        "split_columns": 2,
+        "mean_luminance": 61.8,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.107,
+          "headline": 0.353,
+          "visual_body": 0.489,
+          "footer": 0.321
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.12,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "split-comparison",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_03.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#630100",
+        "bg_surface": "#431717",
+        "bg_card": "#292929",
+        "text_primary": "#F2EDE9",
+        "text_secondary": "#C19D9A",
+        "accent": "#91504D",
+        "accent_glow": "rgba(145, 80, 77, 0.28)",
+        "border_subtle": "#494848",
+        "raw_dominant_hexes": [
+          "#630100",
+          "#BBB1A8",
+          "#746866",
+          "#C6C1BA",
+          "#5A4746",
+          "#DEDAD5"
+        ],
+        "wcag_primary_ratio": 11.77,
+        "wcag_secondary_ratio": 5.57,
+        "accent_contrast_ratio": 2.25,
+        "saturation_mean": 0.602,
+        "canvas_luminance": 0.027,
+        "code_theme": "tokyo-night"
+      }
+    },
+    {
+      "slide_index": 4,
+      "filename": "slide_04.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_04.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_04.png",
+        "width": 288,
+        "height": 377,
+        "aspect_ratio": 0.764,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 77.6,
+        "edge_density_pct": 8.7,
+        "split_columns": 2,
+        "mean_luminance": 51.9,
+        "flat_canvas": false,
+        "alignment": "right-aligned",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.353,
+          "headline": 0.266,
+          "visual_body": 0.197,
+          "footer": 0.071
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "split-comparison",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_04.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#630100",
+        "bg_surface": "#690706",
+        "bg_card": "#6F0D0C",
+        "text_primary": "#FDFCF6",
+        "text_secondary": "#C9A7A2",
+        "accent": "#9D615D",
+        "accent_glow": "rgba(157, 97, 93, 0.28)",
+        "border_subtle": "#863331",
+        "raw_dominant_hexes": [
+          "#630100",
+          "#B19B8C",
+          "#F4F2EC",
+          "#99857A",
+          "#8A6B64",
+          "#600809"
+        ],
+        "wcag_primary_ratio": 13.31,
+        "wcag_secondary_ratio": 6.21,
+        "accent_contrast_ratio": 2.8,
+        "saturation_mean": 0.822,
+        "canvas_luminance": 0.027,
+        "code_theme": "tokyo-night"
+      }
+    },
+    {
+      "slide_index": 5,
+      "filename": "slide_05.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_05.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_05.png",
+        "width": 288,
+        "height": 363,
+        "aspect_ratio": 0.793,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 79.4,
+        "edge_density_pct": 10.2,
+        "split_columns": 1,
+        "mean_luminance": 210.0,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.1,
+          "headline": 0.301,
+          "visual_body": 0.222,
+          "footer": 0.067
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "minimalist-high-whitespace",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_05.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#EDEBDE",
+        "bg_surface": "#E8E6D9",
+        "bg_card": "#FFFFFF",
+        "text_primary": "#181C1D",
+        "text_secondary": "#60625F",
+        "accent": "#7F0908",
+        "accent_glow": "rgba(127, 9, 8, 0.28)",
+        "border_subtle": "#DADBDB",
+        "raw_dominant_hexes": [
+          "#EDEBDE",
+          "#1B1716",
+          "#AA9E92",
+          "#ECEADD",
+          "#2F3230",
+          "#67574F"
+        ],
+        "wcag_primary_ratio": 14.34,
+        "wcag_secondary_ratio": 5.14,
+        "accent_contrast_ratio": 9.02,
+        "saturation_mean": 0.074,
+        "canvas_luminance": 0.827,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 6,
+      "filename": "slide_06.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_06.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_06.png",
+        "width": 288,
+        "height": 360,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 25.2,
+        "edge_density_pct": 11.6,
+        "split_columns": 1,
+        "mean_luminance": 122.8,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.784,
+          "headline": 0.827,
+          "visual_body": 0.744,
+          "footer": 0.56
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "closing_cta"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/avoid-talking-about-offer__carousel_217_pinterest/slide_06.png",
+        "style_id": "warm-editorial",
+        "polarity": "light",
+        "bg_canvas": "#E1D6C6",
+        "bg_surface": "#E8E2D3",
+        "bg_card": "#EDEBDE",
+        "text_primary": "#060606",
+        "text_secondary": "#504D47",
+        "accent": "#850D16",
+        "accent_glow": "rgba(133, 13, 22, 0.28)",
+        "border_subtle": "#C8C6BB",
+        "raw_dominant_hexes": [
+          "#E1D6C6",
+          "#020706",
+          "#EDEBDE",
+          "#030706",
+          "#594C49",
+          "#E0D6C6"
+        ],
+        "wcag_primary_ratio": 14.12,
+        "wcag_secondary_ratio": 5.87,
+        "accent_contrast_ratio": 7.08,
+        "saturation_mean": 0.278,
+        "canvas_luminance": 0.682,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

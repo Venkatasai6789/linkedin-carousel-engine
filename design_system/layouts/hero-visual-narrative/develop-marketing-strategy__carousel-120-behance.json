@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_120_behance",
+  "kind": "single_slide",
+  "organizer_name": "develop-marketing-strategy",
+  "category": "business-growth",
+  "folder_path": "assets/carousel_library/organized/single_slides/business-growth",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/business-growth/develop-marketing-strategy__carousel_120_behance.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 61.1,
+  "avg_edge_density_pct": 12.9,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/business-growth/develop-marketing-strategy__carousel_120_behance.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#0C0C0C",
+    "bg_surface": "#100C10",
+    "bg_card": "#140C13",
+    "text_primary": "#C5BBA1",
+    "text_secondary": "#867F6E",
+    "accent": "#E4C851",
+    "accent_glow": "rgba(228, 200, 81, 0.28)",
+    "border_subtle": "#30282A",
+    "raw_dominant_hexes": [
+      "#140C1B",
+      "#0C0C0C",
+      "#28213B",
+      "#0C0C1B",
+      "#220C29",
+      "#1F1539"
+    ],
+    "wcag_primary_ratio": 10.24,
+    "wcag_secondary_ratio": 4.91,
+    "accent_contrast_ratio": 11.81,
+    "saturation_mean": 0.286,
+    "canvas_luminance": 0.004,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/develop-marketing-strategy__carousel-120-behance.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/develop-marketing-strategy__carousel-120-behance_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "develop-marketing-strategy__carousel_120_behance.png",
+      "image_path": "assets/carousel_library/organized/single_slides/business-growth/develop-marketing-strategy__carousel_120_behance.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/business-growth/develop-marketing-strategy__carousel_120_behance.png",
+        "width": 1069,
+        "height": 1350,
+        "aspect_ratio": 0.792,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 61.1,
+        "edge_density_pct": 12.9,
+        "split_columns": 1,
+        "mean_luminance": 34.5,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.569,
+          "headline": 0.505,
+          "visual_body": 0.435,
+          "footer": 0.384
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/business-growth/develop-marketing-strategy__carousel_120_behance.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#0C0C0C",
+        "bg_surface": "#100C10",
+        "bg_card": "#140C13",
+        "text_primary": "#C5BBA1",
+        "text_secondary": "#867F6E",
+        "accent": "#E4C851",
+        "accent_glow": "rgba(228, 200, 81, 0.28)",
+        "border_subtle": "#30282A",
+        "raw_dominant_hexes": [
+          "#140C1B",
+          "#0C0C0C",
+          "#28213B",
+          "#0C0C1B",
+          "#220C29",
+          "#1F1539"
+        ],
+        "wcag_primary_ratio": 10.24,
+        "wcag_secondary_ratio": 4.91,
+        "accent_contrast_ratio": 11.81,
+        "saturation_mean": 0.286,
+        "canvas_luminance": 0.004,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

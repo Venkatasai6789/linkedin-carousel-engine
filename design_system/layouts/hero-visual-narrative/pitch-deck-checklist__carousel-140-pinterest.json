@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_140_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "pitch-deck-checklist",
+  "category": "b2b-marketing",
+  "folder_path": "assets/carousel_library/organized/single_slides/b2b-marketing",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/b2b-marketing/pitch-deck-checklist__carousel_140_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 62.1,
+  "avg_edge_density_pct": 13.4,
+  "avg_margins_pct": {
+    "top": 8.0,
+    "right": 0.0,
+    "bottom": 1.0,
+    "left": 9.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/pitch-deck-checklist__carousel_140_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#F8F8F8",
+    "bg_surface": "#F3F3F3",
+    "bg_card": "#EEEEEE",
+    "text_primary": "#0F172A",
+    "text_secondary": "#5E6470",
+    "accent": "#DA4B2B",
+    "accent_glow": "rgba(218, 75, 43, 0.28)",
+    "border_subtle": "#CACCCF",
+    "raw_dominant_hexes": [
+      "#111E49",
+      "#F7F7F7",
+      "#F8F8F8",
+      "#FAFAFA",
+      "#0A163F",
+      "#432E49"
+    ],
+    "wcag_primary_ratio": 16.81,
+    "wcag_secondary_ratio": 5.6,
+    "accent_contrast_ratio": 3.94,
+    "saturation_mean": 0.273,
+    "canvas_luminance": 0.939,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/pitch-deck-checklist__carousel-140-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/pitch-deck-checklist__carousel-140-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "pitch-deck-checklist__carousel_140_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/pitch-deck-checklist__carousel_140_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/pitch-deck-checklist__carousel_140_pinterest.png",
+        "width": 6600,
+        "height": 9900,
+        "aspect_ratio": 0.667,
+        "margin_top_pct": 8.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 1.0,
+        "margin_left_pct": 9.0,
+        "whitespace_pct": 62.1,
+        "edge_density_pct": 13.4,
+        "split_columns": 1,
+        "mean_luminance": 191.6,
+        "flat_canvas": true,
+        "alignment": "left-aligned",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.074,
+          "headline": 0.345,
+          "visual_body": 0.619,
+          "footer": 0.421
+        },
+        "foreground_bbox": {
+          "x_min": 0.09,
+          "y_min": 0.08,
+          "x_max": 1.0,
+          "y_max": 0.99
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/pitch-deck-checklist__carousel_140_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#F8F8F8",
+        "bg_surface": "#F3F3F3",
+        "bg_card": "#EEEEEE",
+        "text_primary": "#0F172A",
+        "text_secondary": "#5E6470",
+        "accent": "#DA4B2B",
+        "accent_glow": "rgba(218, 75, 43, 0.28)",
+        "border_subtle": "#CACCCF",
+        "raw_dominant_hexes": [
+          "#111E49",
+          "#F7F7F7",
+          "#F8F8F8",
+          "#FAFAFA",
+          "#0A163F",
+          "#432E49"
+        ],
+        "wcag_primary_ratio": 16.81,
+        "wcag_secondary_ratio": 5.6,
+        "accent_contrast_ratio": 3.94,
+        "saturation_mean": 0.273,
+        "canvas_luminance": 0.939,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

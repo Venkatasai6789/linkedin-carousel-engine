@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_215_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "start-over-digital-products",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/single_slides/personal-branding",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/personal-branding/start-over-digital-products__carousel_215_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 34.2,
+  "avg_edge_density_pct": 12.9,
+  "avg_margins_pct": {
+    "top": 1.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/start-over-digital-products__carousel_215_pinterest.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#080708",
+    "bg_surface": "#0E0B0C",
+    "bg_card": "#130F0F",
+    "text_primary": "#FFFFFF",
+    "text_secondary": "#ABABAB",
+    "accent": "#BB7E68",
+    "accent_glow": "rgba(187, 126, 104, 0.28)",
+    "border_subtle": "#393535",
+    "raw_dominant_hexes": [
+      "#999391",
+      "#ACAAAA",
+      "#8A756D",
+      "#0E0B0B",
+      "#A1A0A3",
+      "#FFFFFE"
+    ],
+    "wcag_primary_ratio": 20.11,
+    "wcag_secondary_ratio": 8.76,
+    "accent_contrast_ratio": 6.03,
+    "saturation_mean": 0.057,
+    "canvas_luminance": 0.002,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/start-over-digital-products__carousel-215-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/start-over-digital-products__carousel-215-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "start-over-digital-products__carousel_215_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/personal-branding/start-over-digital-products__carousel_215_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/personal-branding/start-over-digital-products__carousel_215_pinterest.png",
+        "width": 1080,
+        "height": 1338,
+        "aspect_ratio": 0.807,
+        "margin_top_pct": 1.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 34.2,
+        "edge_density_pct": 12.9,
+        "split_columns": 1,
+        "mean_luminance": 137.5,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.351,
+          "headline": 0.747,
+          "visual_body": 0.831,
+          "footer": 0.551
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.01,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/start-over-digital-products__carousel_215_pinterest.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#080708",
+        "bg_surface": "#0E0B0C",
+        "bg_card": "#130F0F",
+        "text_primary": "#FFFFFF",
+        "text_secondary": "#ABABAB",
+        "accent": "#BB7E68",
+        "accent_glow": "rgba(187, 126, 104, 0.28)",
+        "border_subtle": "#393535",
+        "raw_dominant_hexes": [
+          "#999391",
+          "#ACAAAA",
+          "#8A756D",
+          "#0E0B0B",
+          "#A1A0A3",
+          "#FFFFFE"
+        ],
+        "wcag_primary_ratio": 20.11,
+        "wcag_secondary_ratio": 8.76,
+        "accent_contrast_ratio": 6.03,
+        "saturation_mean": 0.057,
+        "canvas_luminance": 0.002,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

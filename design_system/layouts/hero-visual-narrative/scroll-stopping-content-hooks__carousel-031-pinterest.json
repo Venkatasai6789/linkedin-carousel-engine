@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_031_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "scroll-stopping-content-hooks",
+  "category": "b2b-marketing",
+  "folder_path": "assets/carousel_library/organized/single_slides/b2b-marketing",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/b2b-marketing/scroll-stopping-content-hooks__carousel_031_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 23.6,
+  "avg_edge_density_pct": 13.2,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 2.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/scroll-stopping-content-hooks__carousel_031_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#F8F3F0",
+    "bg_surface": "#F0E9E4",
+    "bg_card": "#E9E0DA",
+    "text_primary": "#080808",
+    "text_secondary": "#5A5857",
+    "accent": "#FE5105",
+    "accent_glow": "rgba(254, 81, 5, 0.28)",
+    "border_subtle": "#C5BDB8",
+    "raw_dominant_hexes": [
+      "#F8F3F0",
+      "#131312",
+      "#222221",
+      "#AD7257",
+      "#0C0C0B",
+      "#F6F3F0"
+    ],
+    "wcag_primary_ratio": 18.19,
+    "wcag_secondary_ratio": 6.42,
+    "accent_contrast_ratio": 2.98,
+    "saturation_mean": 0.074,
+    "canvas_luminance": 0.903,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/scroll-stopping-content-hooks__carousel-031-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/scroll-stopping-content-hooks__carousel-031-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "scroll-stopping-content-hooks__carousel_031_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/scroll-stopping-content-hooks__carousel_031_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/scroll-stopping-content-hooks__carousel_031_pinterest.png",
+        "width": 1411,
+        "height": 1794,
+        "aspect_ratio": 0.787,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 2.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 23.6,
+        "edge_density_pct": 13.2,
+        "split_columns": 1,
+        "mean_luminance": 152.6,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.9,
+          "headline": 0.832,
+          "visual_body": 0.82,
+          "footer": 0.411
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 0.98
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/scroll-stopping-content-hooks__carousel_031_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#F8F3F0",
+        "bg_surface": "#F0E9E4",
+        "bg_card": "#E9E0DA",
+        "text_primary": "#080808",
+        "text_secondary": "#5A5857",
+        "accent": "#FE5105",
+        "accent_glow": "rgba(254, 81, 5, 0.28)",
+        "border_subtle": "#C5BDB8",
+        "raw_dominant_hexes": [
+          "#F8F3F0",
+          "#131312",
+          "#222221",
+          "#AD7257",
+          "#0C0C0B",
+          "#F6F3F0"
+        ],
+        "wcag_primary_ratio": 18.19,
+        "wcag_secondary_ratio": 6.42,
+        "accent_contrast_ratio": 2.98,
+        "saturation_mean": 0.074,
+        "canvas_luminance": 0.903,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

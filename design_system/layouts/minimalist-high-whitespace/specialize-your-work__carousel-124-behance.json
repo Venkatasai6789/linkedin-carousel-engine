@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_124_behance",
+  "kind": "single_slide",
+  "organizer_name": "specialize-your-work",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/single_slides/personal-branding",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/personal-branding/specialize-your-work__carousel_124_behance.png"
+  ],
+  "dominant_archetype": "minimalist-high-whitespace",
+  "primary_style": "warm-editorial",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 75.1,
+  "avg_edge_density_pct": 12.0,
+  "avg_margins_pct": {
+    "top": 4.0,
+    "right": 2.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/specialize-your-work__carousel_124_behance.png",
+    "style_id": "warm-editorial",
+    "polarity": "light",
+    "bg_canvas": "#FFD5ED",
+    "bg_surface": "#FBC4F2",
+    "bg_card": "#F8B7F7",
+    "text_primary": "#0F172A",
+    "text_secondary": "#61586C",
+    "accent": "#882239",
+    "accent_glow": "rgba(136, 34, 57, 0.28)",
+    "border_subtle": "#D39DD6",
+    "raw_dominant_hexes": [
+      "#FFD5ED",
+      "#F1BFED",
+      "#4D172C",
+      "#FCC7F2",
+      "#FED2EF",
+      "#FBD1EC"
+    ],
+    "wcag_primary_ratio": 13.6,
+    "wcag_secondary_ratio": 5.12,
+    "accent_contrast_ratio": 6.85,
+    "saturation_mean": 0.225,
+    "canvas_luminance": 0.75,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/specialize-your-work__carousel-124-behance.json",
+  "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/specialize-your-work__carousel-124-behance_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "specialize-your-work__carousel_124_behance.png",
+      "image_path": "assets/carousel_library/organized/single_slides/personal-branding/specialize-your-work__carousel_124_behance.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/personal-branding/specialize-your-work__carousel_124_behance.png",
+        "width": 1200,
+        "height": 1500,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 4.0,
+        "margin_right_pct": 2.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 75.1,
+        "edge_density_pct": 12.0,
+        "split_columns": 1,
+        "mean_luminance": 201.0,
+        "flat_canvas": false,
+        "alignment": "left-aligned",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.031,
+          "headline": 0.439,
+          "visual_body": 0.853,
+          "footer": 0.745
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.04,
+          "x_max": 0.98,
+          "y_max": 1.0
+        },
+        "archetype": "minimalist-high-whitespace",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/specialize-your-work__carousel_124_behance.png",
+        "style_id": "warm-editorial",
+        "polarity": "light",
+        "bg_canvas": "#FFD5ED",
+        "bg_surface": "#FBC4F2",
+        "bg_card": "#F8B7F7",
+        "text_primary": "#0F172A",
+        "text_secondary": "#61586C",
+        "accent": "#882239",
+        "accent_glow": "rgba(136, 34, 57, 0.28)",
+        "border_subtle": "#D39DD6",
+        "raw_dominant_hexes": [
+          "#FFD5ED",
+          "#F1BFED",
+          "#4D172C",
+          "#FCC7F2",
+          "#FED2EF",
+          "#FBD1EC"
+        ],
+        "wcag_primary_ratio": 13.6,
+        "wcag_secondary_ratio": 5.12,
+        "accent_contrast_ratio": 6.85,
+        "saturation_mean": 0.225,
+        "canvas_luminance": 0.75,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

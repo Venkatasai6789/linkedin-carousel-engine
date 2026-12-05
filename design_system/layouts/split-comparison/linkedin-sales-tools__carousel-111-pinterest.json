@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_111_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "linkedin-sales-tools",
+  "category": "b2b-marketing",
+  "folder_path": "assets/carousel_library/organized/single_slides/b2b-marketing",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/b2b-marketing/linkedin-sales-tools__carousel_111_pinterest.png"
+  ],
+  "dominant_archetype": "split-comparison",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 79.5,
+  "avg_edge_density_pct": 13.5,
+  "avg_margins_pct": {
+    "top": 5.0,
+    "right": 0.0,
+    "bottom": 5.0,
+    "left": 7.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/linkedin-sales-tools__carousel_111_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#F8F8F8",
+    "bg_surface": "#FBFBFB",
+    "bg_card": "#FEFEFE",
+    "text_primary": "#0F172A",
+    "text_secondary": "#5E6470",
+    "accent": "#3D61E9",
+    "accent_glow": "rgba(61, 97, 233, 0.28)",
+    "border_subtle": "#D8D9DC",
+    "raw_dominant_hexes": [
+      "#F8F8F8",
+      "#1F2373",
+      "#F1F2F6",
+      "#F7F7F8",
+      "#FDFEFE",
+      "#FAFAFA"
+    ],
+    "wcag_primary_ratio": 16.81,
+    "wcag_secondary_ratio": 5.6,
+    "accent_contrast_ratio": 4.84,
+    "saturation_mean": 0.06,
+    "canvas_luminance": 0.939,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/split-comparison/linkedin-sales-tools__carousel-111-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/split-comparison/linkedin-sales-tools__carousel-111-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "linkedin-sales-tools__carousel_111_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/linkedin-sales-tools__carousel_111_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/linkedin-sales-tools__carousel_111_pinterest.png",
+        "width": 1186,
+        "height": 1473,
+        "aspect_ratio": 0.805,
+        "margin_top_pct": 5.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 5.0,
+        "margin_left_pct": 7.0,
+        "whitespace_pct": 79.5,
+        "edge_density_pct": 13.5,
+        "split_columns": 2,
+        "mean_luminance": 230.8,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.041,
+          "headline": 0.335,
+          "visual_body": 0.21,
+          "footer": 0.085
+        },
+        "foreground_bbox": {
+          "x_min": 0.07,
+          "y_min": 0.05,
+          "x_max": 1.0,
+          "y_max": 0.95
+        },
+        "archetype": "split-comparison",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/b2b-marketing/linkedin-sales-tools__carousel_111_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#F8F8F8",
+        "bg_surface": "#FBFBFB",
+        "bg_card": "#FEFEFE",
+        "text_primary": "#0F172A",
+        "text_secondary": "#5E6470",
+        "accent": "#3D61E9",
+        "accent_glow": "rgba(61, 97, 233, 0.28)",
+        "border_subtle": "#D8D9DC",
+        "raw_dominant_hexes": [
+          "#F8F8F8",
+          "#1F2373",
+          "#F1F2F6",
+          "#F7F7F8",
+          "#FDFEFE",
+          "#FAFAFA"
+        ],
+        "wcag_primary_ratio": 16.81,
+        "wcag_secondary_ratio": 5.6,
+        "accent_contrast_ratio": 4.84,
+        "saturation_mean": 0.06,
+        "canvas_luminance": 0.939,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

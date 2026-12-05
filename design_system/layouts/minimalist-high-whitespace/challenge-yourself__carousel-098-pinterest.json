@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_098_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "challenge-yourself",
+  "category": "personal-branding",
+  "folder_path": "assets/carousel_library/organized/single_slides/personal-branding",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/personal-branding/challenge-yourself__carousel_098_pinterest.png"
+  ],
+  "dominant_archetype": "minimalist-high-whitespace",
+  "primary_style": "monochrome-high-contrast",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 76.2,
+  "avg_edge_density_pct": 9.4,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/challenge-yourself__carousel_098_pinterest.png",
+    "style_id": "monochrome-high-contrast",
+    "polarity": "dark",
+    "bg_canvas": "#070707",
+    "bg_surface": "#0D0D0D",
+    "bg_card": "#131313",
+    "text_primary": "#FFFFFF",
+    "text_secondary": "#ABABAB",
+    "accent": "#FFFFFF",
+    "accent_glow": "rgba(255, 255, 255, 0.28)",
+    "border_subtle": "#393939",
+    "raw_dominant_hexes": [
+      "#070707",
+      "#060606",
+      "#080808",
+      "#040404",
+      "#090909",
+      "#F7F7F7"
+    ],
+    "wcag_primary_ratio": 20.14,
+    "wcag_secondary_ratio": 8.77,
+    "accent_contrast_ratio": 20.14,
+    "saturation_mean": 0.0,
+    "canvas_luminance": 0.002,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/minimalist-high-whitespace/challenge-yourself__carousel-098-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/minimalist-high-whitespace/challenge-yourself__carousel-098-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "challenge-yourself__carousel_098_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/personal-branding/challenge-yourself__carousel_098_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/personal-branding/challenge-yourself__carousel_098_pinterest.png",
+        "width": 1624,
+        "height": 2033,
+        "aspect_ratio": 0.799,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 76.2,
+        "edge_density_pct": 9.4,
+        "split_columns": 1,
+        "mean_luminance": 31.2,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.049,
+          "headline": 0.216,
+          "visual_body": 0.301,
+          "footer": 0.518
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "minimalist-high-whitespace",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/personal-branding/challenge-yourself__carousel_098_pinterest.png",
+        "style_id": "monochrome-high-contrast",
+        "polarity": "dark",
+        "bg_canvas": "#070707",
+        "bg_surface": "#0D0D0D",
+        "bg_card": "#131313",
+        "text_primary": "#FFFFFF",
+        "text_secondary": "#ABABAB",
+        "accent": "#FFFFFF",
+        "accent_glow": "rgba(255, 255, 255, 0.28)",
+        "border_subtle": "#393939",
+        "raw_dominant_hexes": [
+          "#070707",
+          "#060606",
+          "#080808",
+          "#040404",
+          "#090909",
+          "#F7F7F7"
+        ],
+        "wcag_primary_ratio": 20.14,
+        "wcag_secondary_ratio": 8.77,
+        "accent_contrast_ratio": 20.14,
+        "saturation_mean": 0.0,
+        "canvas_luminance": 0.002,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

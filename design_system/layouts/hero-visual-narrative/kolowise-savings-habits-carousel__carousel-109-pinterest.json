@@ -1,0 +1,312 @@
+{
+  "source_id": "carousel_109_pinterest",
+  "kind": "multi_slide",
+  "organizer_name": "kolowise-savings-habits-carousel",
+  "category": "b2b-marketing",
+  "folder_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest",
+  "slide_count": 4,
+  "slide_paths": [
+    "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_01.png",
+    "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_02.png",
+    "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_03.png",
+    "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_04.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "vibrant-gradient-tech",
+  "secondary_styles": [
+    "clean-light-minimal",
+    "bold-corporate-blue"
+  ],
+  "alternates_polarity": true,
+  "avg_whitespace_pct": 30.2,
+  "avg_edge_density_pct": 11.1,
+  "avg_margins_pct": {
+    "top": 5.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_03.png",
+    "style_id": "vibrant-gradient-tech",
+    "polarity": "light",
+    "bg_canvas": "#D1FBE7",
+    "bg_surface": "#C9EEDB",
+    "bg_card": "#C3E3D2",
+    "text_primary": "#0F172A",
+    "text_secondary": "#51656A",
+    "accent": "#0A3981",
+    "accent_glow": "rgba(10, 57, 129, 0.28)",
+    "border_subtle": "#A6C2B7",
+    "raw_dominant_hexes": [
+      "#D1FBE7",
+      "#0B2C60",
+      "#07223C",
+      "#3B5C5D",
+      "#CDF7E2",
+      "#91C0A9"
+    ],
+    "wcag_primary_ratio": 15.87,
+    "wcag_secondary_ratio": 5.46,
+    "accent_contrast_ratio": 9.75,
+    "saturation_mean": 0.363,
+    "canvas_luminance": 0.883,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/kolowise-savings-habits-carousel__carousel-109-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/kolowise-savings-habits-carousel__carousel-109-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "slide_01.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_01.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_01.png",
+        "width": 720,
+        "height": 902,
+        "aspect_ratio": 0.798,
+        "margin_top_pct": 10.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 66.7,
+        "edge_density_pct": 11.2,
+        "split_columns": 1,
+        "mean_luminance": 198.2,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.053,
+          "headline": 0.289,
+          "visual_body": 0.46,
+          "footer": 0.717
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.1,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "editorial-typography",
+        "slide_role": "cover_hook"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_01.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#D1FBE7",
+        "bg_surface": "#CAEAD8",
+        "bg_card": "#C4DCCC",
+        "text_primary": "#4B3932",
+        "text_secondary": "#666056",
+        "accent": "#9B5125",
+        "accent_glow": "rgba(155, 81, 37, 0.28)",
+        "border_subtle": "#B1C2B3",
+        "raw_dominant_hexes": [
+          "#D1FBE7",
+          "#020F1D",
+          "#D1FBE5",
+          "#90D5B3",
+          "#515149",
+          "#DAE8DD"
+        ],
+        "wcag_primary_ratio": 9.67,
+        "wcag_secondary_ratio": 5.53,
+        "accent_contrast_ratio": 5.19,
+        "saturation_mean": 0.188,
+        "canvas_luminance": 0.883,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 2,
+      "filename": "slide_02.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_02.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_02.png",
+        "width": 720,
+        "height": 772,
+        "aspect_ratio": 0.933,
+        "margin_top_pct": 10.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 37.7,
+        "edge_density_pct": 12.4,
+        "split_columns": 1,
+        "mean_luminance": 120.2,
+        "flat_canvas": false,
+        "alignment": "right-aligned",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.064,
+          "headline": 0.52,
+          "visual_body": 0.987,
+          "footer": 1.0
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.1,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_02.png",
+        "style_id": "bold-corporate-blue",
+        "polarity": "dark",
+        "bg_canvas": "#0B1F3A",
+        "bg_surface": "#0A274E",
+        "bg_card": "#092D5E",
+        "text_primary": "#FFFFFF",
+        "text_secondary": "#ACB3BC",
+        "accent": "#5DB679",
+        "accent_glow": "rgba(93, 182, 121, 0.28)",
+        "border_subtle": "#304F78",
+        "raw_dominant_hexes": [
+          "#0B2140",
+          "#FFFFFF",
+          "#D1FBE7",
+          "#092853",
+          "#8C8579",
+          "#071A33"
+        ],
+        "wcag_primary_ratio": 16.52,
+        "wcag_secondary_ratio": 7.81,
+        "accent_contrast_ratio": 6.63,
+        "saturation_mean": 0.434,
+        "canvas_luminance": 0.014,
+        "code_theme": "tokyo-night"
+      }
+    },
+    {
+      "slide_index": 3,
+      "filename": "slide_03.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_03.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_03.png",
+        "width": 895,
+        "height": 998,
+        "aspect_ratio": 0.897,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 4.9,
+        "edge_density_pct": 12.9,
+        "split_columns": 1,
+        "mean_luminance": 157.8,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.987,
+          "headline": 0.985,
+          "visual_body": 0.999,
+          "footer": 0.749
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_03.png",
+        "style_id": "vibrant-gradient-tech",
+        "polarity": "light",
+        "bg_canvas": "#D1FBE7",
+        "bg_surface": "#C9EEDB",
+        "bg_card": "#C3E3D2",
+        "text_primary": "#0F172A",
+        "text_secondary": "#51656A",
+        "accent": "#0A3981",
+        "accent_glow": "rgba(10, 57, 129, 0.28)",
+        "border_subtle": "#A6C2B7",
+        "raw_dominant_hexes": [
+          "#D1FBE7",
+          "#0B2C60",
+          "#07223C",
+          "#3B5C5D",
+          "#CDF7E2",
+          "#91C0A9"
+        ],
+        "wcag_primary_ratio": 15.87,
+        "wcag_secondary_ratio": 5.46,
+        "accent_contrast_ratio": 9.75,
+        "saturation_mean": 0.363,
+        "canvas_luminance": 0.883,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 4,
+      "filename": "slide_04.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_04.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_04.png",
+        "width": 410,
+        "height": 379,
+        "aspect_ratio": 1.082,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 11.6,
+        "edge_density_pct": 8.0,
+        "split_columns": 1,
+        "mean_luminance": 156.0,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 1.0,
+          "headline": 0.982,
+          "visual_body": 0.713,
+          "footer": 0.947
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "closing_cta"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/kolowise-savings-habits-carousel__carousel_109_pinterest/slide_04.png",
+        "style_id": "vibrant-gradient-tech",
+        "polarity": "light",
+        "bg_canvas": "#D1FBE7",
+        "bg_surface": "#C9EFDD",
+        "bg_card": "#C2E6D5",
+        "text_primary": "#0F172A",
+        "text_secondary": "#51656A",
+        "accent": "#0F376F",
+        "accent_glow": "rgba(15, 55, 111, 0.28)",
+        "border_subtle": "#A5C5BA",
+        "raw_dominant_hexes": [
+          "#D1FBE7",
+          "#0C494F",
+          "#0C2749",
+          "#C9F1DE",
+          "#A5CDBC",
+          "#CFF9E5"
+        ],
+        "wcag_primary_ratio": 15.87,
+        "wcag_secondary_ratio": 5.46,
+        "accent_contrast_ratio": 10.39,
+        "saturation_mean": 0.322,
+        "canvas_luminance": 0.883,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

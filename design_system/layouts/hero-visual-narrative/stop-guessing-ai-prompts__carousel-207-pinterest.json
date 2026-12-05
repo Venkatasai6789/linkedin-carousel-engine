@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_207_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "stop-guessing-ai-prompts",
+  "category": "tech-and-ai",
+  "folder_path": "assets/carousel_library/organized/single_slides/tech-and-ai",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/tech-and-ai/stop-guessing-ai-prompts__carousel_207_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 70.6,
+  "avg_edge_density_pct": 14.0,
+  "avg_margins_pct": {
+    "top": 4.0,
+    "right": 12.0,
+    "bottom": 6.0,
+    "left": 4.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/stop-guessing-ai-prompts__carousel_207_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#F6F1EE",
+    "bg_surface": "#E7D6CB",
+    "bg_card": "#DABFAE",
+    "text_primary": "#0F172A",
+    "text_secondary": "#5E616D",
+    "accent": "#630506",
+    "accent_glow": "rgba(99, 5, 6, 0.28)",
+    "border_subtle": "#BAA499",
+    "raw_dominant_hexes": [
+      "#F6F1EE",
+      "#F5F0ED",
+      "#E7E0D9",
+      "#C2BCAA",
+      "#5D3531",
+      "#F3ECE7"
+    ],
+    "wcag_primary_ratio": 15.93,
+    "wcag_secondary_ratio": 5.5,
+    "accent_contrast_ratio": 12.05,
+    "saturation_mean": 0.087,
+    "canvas_luminance": 0.887,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/stop-guessing-ai-prompts__carousel-207-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/stop-guessing-ai-prompts__carousel-207-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "stop-guessing-ai-prompts__carousel_207_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/stop-guessing-ai-prompts__carousel_207_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/stop-guessing-ai-prompts__carousel_207_pinterest.png",
+        "width": 1057,
+        "height": 1327,
+        "aspect_ratio": 0.797,
+        "margin_top_pct": 4.0,
+        "margin_right_pct": 12.0,
+        "margin_bottom_pct": 6.0,
+        "margin_left_pct": 4.0,
+        "whitespace_pct": 70.6,
+        "edge_density_pct": 14.0,
+        "split_columns": 1,
+        "mean_luminance": 218.8,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.214,
+          "headline": 0.312,
+          "visual_body": 0.445,
+          "footer": 0.163
+        },
+        "foreground_bbox": {
+          "x_min": 0.04,
+          "y_min": 0.04,
+          "x_max": 0.88,
+          "y_max": 0.94
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/stop-guessing-ai-prompts__carousel_207_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#F6F1EE",
+        "bg_surface": "#E7D6CB",
+        "bg_card": "#DABFAE",
+        "text_primary": "#0F172A",
+        "text_secondary": "#5E616D",
+        "accent": "#630506",
+        "accent_glow": "rgba(99, 5, 6, 0.28)",
+        "border_subtle": "#BAA499",
+        "raw_dominant_hexes": [
+          "#F6F1EE",
+          "#F5F0ED",
+          "#E7E0D9",
+          "#C2BCAA",
+          "#5D3531",
+          "#F3ECE7"
+        ],
+        "wcag_primary_ratio": 15.93,
+        "wcag_secondary_ratio": 5.5,
+        "accent_contrast_ratio": 12.05,
+        "saturation_mean": 0.087,
+        "canvas_luminance": 0.887,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

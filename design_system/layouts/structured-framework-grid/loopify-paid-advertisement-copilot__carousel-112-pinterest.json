@@ -1,0 +1,311 @@
+{
+  "source_id": "carousel_112_pinterest",
+  "kind": "multi_slide",
+  "organizer_name": "loopify-paid-advertisement-copilot",
+  "category": "b2b-marketing",
+  "folder_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest",
+  "slide_count": 4,
+  "slide_paths": [
+    "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_01.png",
+    "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_02.png",
+    "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_03.png",
+    "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_04.png"
+  ],
+  "dominant_archetype": "structured-framework-grid",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [
+    "clean-light-minimal"
+  ],
+  "alternates_polarity": true,
+  "avg_whitespace_pct": 65.2,
+  "avg_edge_density_pct": 10.8,
+  "avg_margins_pct": {
+    "top": 9.5,
+    "right": 1.2,
+    "bottom": 2.0,
+    "left": 0.5
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_01.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#6910E8",
+    "bg_surface": "#5D16C4",
+    "bg_card": "#541AA7",
+    "text_primary": "#FAF8FD",
+    "text_secondary": "#DDCAF9",
+    "accent": "#B195B4",
+    "accent_glow": "rgba(177, 149, 180, 0.28)",
+    "border_subtle": "#6F3EB5",
+    "raw_dominant_hexes": [
+      "#6910E8",
+      "#F7F6FC",
+      "#6D12E9",
+      "#EBE9EC",
+      "#5C2E8F",
+      "#6A11E7"
+    ],
+    "wcag_primary_ratio": 7.01,
+    "wcag_secondary_ratio": 4.89,
+    "accent_contrast_ratio": 2.76,
+    "saturation_mean": 0.447,
+    "canvas_luminance": 0.092,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/structured-framework-grid/loopify-paid-advertisement-copilot__carousel-112-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/structured-framework-grid/loopify-paid-advertisement-copilot__carousel-112-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "slide_01.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_01.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_01.png",
+        "width": 540,
+        "height": 675,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 12.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 56.6,
+        "edge_density_pct": 10.9,
+        "split_columns": 1,
+        "mean_luminance": 141.3,
+        "flat_canvas": true,
+        "alignment": "right-aligned",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.066,
+          "headline": 0.245,
+          "visual_body": 0.821,
+          "footer": 0.759
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.12,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "cover_hook"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_01.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#6910E8",
+        "bg_surface": "#5D16C4",
+        "bg_card": "#541AA7",
+        "text_primary": "#FAF8FD",
+        "text_secondary": "#DDCAF9",
+        "accent": "#B195B4",
+        "accent_glow": "rgba(177, 149, 180, 0.28)",
+        "border_subtle": "#6F3EB5",
+        "raw_dominant_hexes": [
+          "#6910E8",
+          "#F7F6FC",
+          "#6D12E9",
+          "#EBE9EC",
+          "#5C2E8F",
+          "#6A11E7"
+        ],
+        "wcag_primary_ratio": 7.01,
+        "wcag_secondary_ratio": 4.89,
+        "accent_contrast_ratio": 2.76,
+        "saturation_mean": 0.447,
+        "canvas_luminance": 0.092,
+        "code_theme": "tokyo-night"
+      }
+    },
+    {
+      "slide_index": 2,
+      "filename": "slide_02.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_02.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_02.png",
+        "width": 529,
+        "height": 663,
+        "aspect_ratio": 0.798,
+        "margin_top_pct": 12.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 63.4,
+        "edge_density_pct": 10.7,
+        "split_columns": 1,
+        "mean_luminance": 205.6,
+        "flat_canvas": false,
+        "alignment": "left-aligned",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.067,
+          "headline": 0.335,
+          "visual_body": 0.56,
+          "footer": 0.56
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.12,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "structured-framework-grid",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_02.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#F3F4F9",
+        "bg_surface": "#E9E9F0",
+        "bg_card": "#E1E0E8",
+        "text_primary": "#0F172A",
+        "text_secondary": "#5D6270",
+        "accent": "#681E9E",
+        "accent_glow": "rgba(104, 30, 158, 0.28)",
+        "border_subtle": "#BFC0CA",
+        "raw_dominant_hexes": [
+          "#F3F4F9",
+          "#E9E9F1",
+          "#2D0F2E",
+          "#F0F3FA",
+          "#8A6574",
+          "#DFDBD2"
+        ],
+        "wcag_primary_ratio": 16.25,
+        "wcag_secondary_ratio": 5.55,
+        "accent_contrast_ratio": 8.43,
+        "saturation_mean": 0.139,
+        "canvas_luminance": 0.906,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 3,
+      "filename": "slide_03.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_03.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_03.png",
+        "width": 540,
+        "height": 664,
+        "aspect_ratio": 0.813,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 8.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 74.3,
+        "edge_density_pct": 10.9,
+        "split_columns": 1,
+        "mean_luminance": 216.4,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.056,
+          "headline": 0.319,
+          "visual_body": 0.433,
+          "footer": 0.097
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 0.92
+        },
+        "archetype": "minimalist-high-whitespace",
+        "slide_role": "framework_body"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_03.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#EDEEF5",
+        "bg_surface": "#F1F0F8",
+        "bg_card": "#F5F2FA",
+        "text_primary": "#0F172A",
+        "text_secondary": "#5A606F",
+        "accent": "#5B0ECE",
+        "accent_glow": "rgba(91, 14, 206, 0.28)",
+        "border_subtle": "#D0CFD9",
+        "raw_dominant_hexes": [
+          "#3B196C",
+          "#EDECF3",
+          "#E9EAF1",
+          "#F1F0F9",
+          "#A68AAA",
+          "#F8F6FB"
+        ],
+        "wcag_primary_ratio": 15.43,
+        "wcag_secondary_ratio": 5.44,
+        "accent_contrast_ratio": 7.57,
+        "saturation_mean": 0.124,
+        "canvas_luminance": 0.857,
+        "code_theme": "github-light"
+      }
+    },
+    {
+      "slide_index": 4,
+      "filename": "slide_04.png",
+      "image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_04.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_04.png",
+        "width": 540,
+        "height": 675,
+        "aspect_ratio": 0.8,
+        "margin_top_pct": 14.0,
+        "margin_right_pct": 5.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 2.0,
+        "whitespace_pct": 66.4,
+        "edge_density_pct": 10.7,
+        "split_columns": 1,
+        "mean_luminance": 126.8,
+        "flat_canvas": true,
+        "alignment": "left-aligned",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 0.01,
+          "headline": 0.142,
+          "visual_body": 0.731,
+          "footer": 0.548
+        },
+        "foreground_bbox": {
+          "x_min": 0.02,
+          "y_min": 0.14,
+          "x_max": 0.95,
+          "y_max": 1.0
+        },
+        "archetype": "editorial-typography",
+        "slide_role": "closing_cta"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/multi_slide_carousels/loopify-paid-advertisement-copilot__carousel_112_pinterest/slide_04.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#610CD9",
+        "bg_surface": "#6B0FD7",
+        "bg_card": "#7312D6",
+        "text_primary": "#F7F1FB",
+        "text_secondary": "#D9C3F4",
+        "accent": "#C89DAA",
+        "accent_glow": "rgba(200, 157, 170, 0.28)",
+        "border_subtle": "#8836DC",
+        "raw_dominant_hexes": [
+          "#630ED9",
+          "#5E0BD3",
+          "#5F0BD7",
+          "#F1EEF3",
+          "#600ED5",
+          "#B692A5"
+        ],
+        "wcag_primary_ratio": 7.39,
+        "wcag_secondary_ratio": 5.1,
+        "accent_contrast_ratio": 3.46,
+        "saturation_mean": 0.533,
+        "canvas_luminance": 0.078,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

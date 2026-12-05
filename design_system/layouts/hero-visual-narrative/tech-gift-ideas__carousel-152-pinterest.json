@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_152_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "tech-gift-ideas",
+  "category": "tech-and-ai",
+  "folder_path": "assets/carousel_library/organized/single_slides/tech-and-ai",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/tech-and-ai/tech-gift-ideas__carousel_152_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 3.3,
+  "avg_edge_density_pct": 13.2,
+  "avg_margins_pct": {
+    "top": 0.0,
+    "right": 0.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/tech-gift-ideas__carousel_152_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#FDFDFD",
+    "bg_surface": "#F1F1F1",
+    "bg_card": "#E7E7E8",
+    "text_primary": "#452E35",
+    "text_secondary": "#6A575D",
+    "accent": "#1A4789",
+    "accent_glow": "rgba(26, 71, 137, 0.28)",
+    "border_subtle": "#CDC9CB",
+    "raw_dominant_hexes": [
+      "#E4E4E4",
+      "#FDFDFD",
+      "#2E313E",
+      "#090F18",
+      "#D6DADD",
+      "#C2B8B7"
+    ],
+    "wcag_primary_ratio": 12.18,
+    "wcag_secondary_ratio": 6.59,
+    "accent_contrast_ratio": 8.95,
+    "saturation_mean": 0.121,
+    "canvas_luminance": 0.982,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/tech-gift-ideas__carousel-152-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/tech-gift-ideas__carousel-152-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "tech-gift-ideas__carousel_152_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/tech-gift-ideas__carousel_152_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/tech-gift-ideas__carousel_152_pinterest.png",
+        "width": 1250,
+        "height": 1862,
+        "aspect_ratio": 0.671,
+        "margin_top_pct": 0.0,
+        "margin_right_pct": 0.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 3.3,
+        "edge_density_pct": 13.2,
+        "split_columns": 1,
+        "mean_luminance": 159.1,
+        "flat_canvas": false,
+        "alignment": "centered",
+        "visual_anchor": "centered lower-middle",
+        "band_activity": {
+          "header": 1.0,
+          "headline": 0.999,
+          "visual_body": 1.0,
+          "footer": 0.74
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.0,
+          "x_max": 1.0,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/tech-gift-ideas__carousel_152_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#FDFDFD",
+        "bg_surface": "#F1F1F1",
+        "bg_card": "#E7E7E8",
+        "text_primary": "#452E35",
+        "text_secondary": "#6A575D",
+        "accent": "#1A4789",
+        "accent_glow": "rgba(26, 71, 137, 0.28)",
+        "border_subtle": "#CDC9CB",
+        "raw_dominant_hexes": [
+          "#E4E4E4",
+          "#FDFDFD",
+          "#2E313E",
+          "#090F18",
+          "#D6DADD",
+          "#C2B8B7"
+        ],
+        "wcag_primary_ratio": 12.18,
+        "wcag_secondary_ratio": 6.59,
+        "accent_contrast_ratio": 8.95,
+        "saturation_mean": 0.121,
+        "canvas_luminance": 0.982,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

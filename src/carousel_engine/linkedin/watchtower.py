@@ -93,7 +93,10 @@ class DailyPrepBundle(BaseModel):
     date_ist: str
     slot_kind: DaySlotKind
     topic: str
-    status: Literal["pending", "rendered", "published", "failed"] = "pending"
+    status: Literal["pending", "rendered", "published", "failed", "skipped"] = "pending"
+    approval_status: Literal["pending", "approved", "skipped"] = "approved"
+    layout_offset: int = 0
+    palette_offset: int = 0
     draft_path: Path
     flux_job_path: Path
     manifest_path: Path
@@ -111,7 +114,17 @@ PowerAction = Literal["none", "hibernate", "sleep", "shutdown"]
 
 class WatchtowerOutcome(BaseModel):
     date_ist: str
-    action: Literal["published", "dry_run", "already_done", "no_bundle", "paused_battery", "window_expired"]
+    action: Literal[
+        "published",
+        "dry_run",
+        "already_done",
+        "no_bundle",
+        "paused_battery",
+        "paused_telegram",
+        "awaiting_approval",
+        "skipped",
+        "window_expired",
+    ]
     post_urn: str | None = None
     comment_urn: str | None = None
     asset_urn: str | None = None
@@ -796,6 +809,11 @@ def prepare_daily_bundle(
     skills_dir: Path | None = Path(".agents/skills"),
     offline: bool = False,
     dynamic_pinterest: bool = False,
+    use_curated_design_system: bool = True,
+    design_system_root: Path = Path("design_system"),
+    require_telegram_approval: bool | None = None,
+    send_telegram_digest: bool = False,
+    telegram_client: object | None = None,
     force: bool = False,
 ) -> DailyPrepBundle:
     """Prepare a portable cloud-built queue bundle (`queue/YYYY-MM-DD/`) ready for local Watchtower."""
@@ -876,16 +894,38 @@ def prepare_daily_bundle(
         queue_root=queue_root,
         exclude_date_ist=date_ist,
     )
-    src_layout, src_palette, layout_ref_id, palette_ref_id = resolve_dynamic_pinterest_refs_with_ids(
-        date_ist=date_ist,
-        domain=planned.domain,
-        work_dir=day_q,
-        explicit_layout=effective_layout,
-        explicit_palette=effective_palette,
-        offline=offline,
-        used_layout_ids=used_layout_ids,
-        used_palette_ids=used_palette_ids,
-    )
+    if (
+        use_curated_design_system
+        and not dynamic_pinterest
+        and effective_layout is None
+        and effective_palette is None
+        and (design_system_root / "design_system_index.json").exists()
+    ):
+        from carousel_engine.design_system.selector import select_curated_design_refs
+
+        curated = select_curated_design_refs(
+            date_ist=date_ist,
+            domain=planned.domain,
+            work_dir=day_q,
+            design_system_root=design_system_root,
+            used_layout_ids=used_layout_ids,
+            used_palette_ids=used_palette_ids,
+        )
+        src_layout = curated.layout_path
+        src_palette = curated.palette_path
+        layout_ref_id = curated.layout_ref_id
+        palette_ref_id = curated.palette_ref_id
+    else:
+        src_layout, src_palette, layout_ref_id, palette_ref_id = resolve_dynamic_pinterest_refs_with_ids(
+            date_ist=date_ist,
+            domain=planned.domain,
+            work_dir=day_q,
+            explicit_layout=effective_layout,
+            explicit_palette=effective_palette,
+            offline=offline,
+            used_layout_ids=used_layout_ids,
+            used_palette_ids=used_palette_ids,
+        )
     local_layout = day_q / "layout_ref.png"
     local_palette = day_q / "palette_ref.jpg"
     shutil.copy2(src_layout, local_layout)
@@ -895,11 +935,12 @@ def prepare_daily_bundle(
     text_model = os.environ.get("GEMINI_TEXT_MODEL", "gemini-4-hydrogen")
     resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else None
 
-    spec_dir = src_layout.parent
-    if (spec_dir / "layout_spec.json").exists() and (src_palette.parent / "palette_spec.json").exists():
+    spec_dir = src_layout.parent if (src_layout.parent / "layout_spec.json").exists() else day_q
+    pal_spec_dir = src_palette.parent if (src_palette.parent / "palette_spec.json").exists() else day_q
+    if (spec_dir / "layout_spec.json").exists() and (pal_spec_dir / "palette_spec.json").exists():
         da = VisualDesignAnalysis.model_validate_json((spec_dir / "layout_spec.json").read_text(encoding="utf-8"))
         palette = PaletteSpec.model_validate_json(
-            (src_palette.parent / "palette_spec.json").read_text(encoding="utf-8")
+            (pal_spec_dir / "palette_spec.json").read_text(encoding="utf-8")
         ).model_copy(update={"pillar": planned.pillar})
         refs = ExtractedReferences(
             layout_pin_id=da.source_pin_id,
@@ -971,11 +1012,24 @@ def prepare_daily_bundle(
         max_slides=expected_slides,
     )
 
+    from carousel_engine.telegram import TelegramClient, TelegramConfig, push_daily_digest
+
+    effective_tg = telegram_client
+    if effective_tg is None and send_telegram_digest:
+        tg_cfg = TelegramConfig.from_env()
+        effective_tg = TelegramClient(tg_cfg) if tg_cfg is not None else None
+
+    needs_approval = (
+        require_telegram_approval
+        if require_telegram_approval is not None
+        else (effective_tg is not None and not offline)
+    )
     bundle = DailyPrepBundle(
         date_ist=date_ist,
         slot_kind=planned.slot.slot_kind,
         topic=planned.topic,
         status="pending",
+        approval_status="pending" if needs_approval else "approved",
         draft_path=draft_path,
         flux_job_path=flux_job_path,
         manifest_path=manifest_path,
@@ -987,6 +1041,11 @@ def prepare_daily_bundle(
     )
     (day_q / "bundle.json").write_text(bundle.model_dump_json(indent=2), encoding="utf-8")
     write_queue_index(queue_root=queue_root, history_path=history_path)
+    if effective_tg is not None and not offline:
+        try:
+            push_daily_digest(effective_tg, date_ist, queue_root=queue_root)  # type: ignore[arg-type]
+        except Exception:
+            pass
     return bundle
 
 
@@ -1097,8 +1156,10 @@ def run_watchtower_once(
     power_status: PowerStatus | None = None,
     skip_visual_review: bool = False,
     max_review_retries: int = 1,
+    telegram_client: object | None = None,
+    design_system_root: Path = Path("design_system"),
 ) -> WatchtowerOutcome:
-    """Process one pending queued bundle locally, guarding battery power and daily image quota."""
+    """Process one pending queued bundle locally, honoring Telegram Co-Pilot gates, battery, and image quota."""
     date_ist = target_date_str or today_ist().isoformat()
 
     history = load_publish_history(history_path)
@@ -1107,6 +1168,34 @@ def run_watchtower_once(
             date_ist=date_ist,
             action="already_done",
             message=f"IST date {date_ist} already published in {history_path}.",
+        )
+
+    from carousel_engine.telegram import (
+        TelegramClient,
+        TelegramConfig,
+        is_automation_paused,
+        process_telegram_updates,
+    )
+
+    effective_tg = telegram_client
+    if effective_tg is None and not offline:
+        tg_cfg = TelegramConfig.from_env()
+        effective_tg = TelegramClient(tg_cfg) if tg_cfg is not None else None
+    if effective_tg is not None:
+        try:
+            process_telegram_updates(
+                client=effective_tg,  # type: ignore[arg-type]
+                queue_root=queue_root,
+                design_system_root=design_system_root,
+            )
+        except Exception:
+            pass
+
+    if is_automation_paused():
+        return WatchtowerOutcome(
+            date_ist=date_ist,
+            action="paused_telegram",
+            message="Automation paused via Telegram /pause command.",
         )
 
     pwr = power_status or get_windows_power_status()
@@ -1140,6 +1229,18 @@ def run_watchtower_once(
             post_urn=bundle.post_urn,
             comment_urn=bundle.comment_urn,
             message=f"Bundle {bundle_file} already marked published.",
+        )
+    if bundle.status == "skipped" or bundle.approval_status == "skipped":
+        return WatchtowerOutcome(
+            date_ist=date_ist,
+            action="skipped",
+            message=f"Bundle {date_ist} skipped via Telegram Co-Pilot.",
+        )
+    if not dry_run and bundle.approval_status == "pending":
+        return WatchtowerOutcome(
+            date_ist=date_ist,
+            action="awaiting_approval",
+            message=f"Bundle {date_ist} is awaiting Telegram Co-Pilot approval before posting.",
         )
 
     draft = LinkedInPostDraft.model_validate_json((day_q / "draft.json").read_text(encoding="utf-8"))
@@ -1433,7 +1534,8 @@ def prepare_ahead_queue(
     review_backend: PrePublishReviewBackend | None = None,
     skills_dir: Path | None = Path(".agents/skills"),
     max_daily_images: int = DEFAULT_MAX_DAILY_IMAGES,
-    dynamic_pinterest: bool = True,
+    dynamic_pinterest: bool = False,
+    use_curated_design_system: bool = True,
     require_antigravity: bool = True,
     push_to_git: bool = False,
     repo_dir: Path = Path("."),
@@ -1511,6 +1613,7 @@ def prepare_ahead_queue(
                 skills_dir=skills_dir,
                 offline=offline,
                 dynamic_pinterest=dynamic_pinterest,
+                use_curated_design_system=use_curated_design_system,
                 force=force,
             )
             prepared_dates.append(date_ist)

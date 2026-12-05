@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_135_behance",
+  "kind": "single_slide",
+  "organizer_name": "adobe-firefly-revolutionize-design",
+  "category": "tech-and-ai",
+  "folder_path": "assets/carousel_library/organized/single_slides/tech-and-ai",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/tech-and-ai/adobe-firefly-revolutionize-design__carousel_135_behance.png"
+  ],
+  "dominant_archetype": "split-comparison",
+  "primary_style": "obsidian-dark",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 73.6,
+  "avg_edge_density_pct": 8.0,
+  "avg_margins_pct": {
+    "top": 6.0,
+    "right": 4.0,
+    "bottom": 6.0,
+    "left": 4.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/adobe-firefly-revolutionize-design__carousel_135_behance.png",
+    "style_id": "obsidian-dark",
+    "polarity": "dark",
+    "bg_canvas": "#0A0510",
+    "bg_surface": "#09030A",
+    "bg_card": "#090105",
+    "text_primary": "#FCF1F9",
+    "text_secondary": "#AAA1AA",
+    "accent": "#FE0000",
+    "accent_glow": "rgba(254, 0, 0, 0.28)",
+    "border_subtle": "#30272C",
+    "raw_dominant_hexes": [
+      "#0E030C",
+      "#04020C",
+      "#080009",
+      "#FE0000",
+      "#040005",
+      "#EFBAE6"
+    ],
+    "wcag_primary_ratio": 18.32,
+    "wcag_secondary_ratio": 8.05,
+    "accent_contrast_ratio": 5.0,
+    "saturation_mean": 0.559,
+    "canvas_luminance": 0.002,
+    "code_theme": "tokyo-night"
+  },
+  "layout_spec_path": "design_system/layouts/split-comparison/adobe-firefly-revolutionize-design__carousel-135-behance.json",
+  "zone_overlay_path": "design_system/layouts/split-comparison/adobe-firefly-revolutionize-design__carousel-135-behance_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "adobe-firefly-revolutionize-design__carousel_135_behance.png",
+      "image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/adobe-firefly-revolutionize-design__carousel_135_behance.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/adobe-firefly-revolutionize-design__carousel_135_behance.png",
+        "width": 1057,
+        "height": 1327,
+        "aspect_ratio": 0.797,
+        "margin_top_pct": 6.0,
+        "margin_right_pct": 4.0,
+        "margin_bottom_pct": 6.0,
+        "margin_left_pct": 4.0,
+        "whitespace_pct": 73.6,
+        "edge_density_pct": 8.0,
+        "split_columns": 2,
+        "mean_luminance": 28.0,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "lower-right anchored",
+        "band_activity": {
+          "header": 0.07,
+          "headline": 0.435,
+          "visual_body": 0.277,
+          "footer": 0.038
+        },
+        "foreground_bbox": {
+          "x_min": 0.04,
+          "y_min": 0.06,
+          "x_max": 0.96,
+          "y_max": 0.94
+        },
+        "archetype": "split-comparison",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/adobe-firefly-revolutionize-design__carousel_135_behance.png",
+        "style_id": "obsidian-dark",
+        "polarity": "dark",
+        "bg_canvas": "#0A0510",
+        "bg_surface": "#09030A",
+        "bg_card": "#090105",
+        "text_primary": "#FCF1F9",
+        "text_secondary": "#AAA1AA",
+        "accent": "#FE0000",
+        "accent_glow": "rgba(254, 0, 0, 0.28)",
+        "border_subtle": "#30272C",
+        "raw_dominant_hexes": [
+          "#0E030C",
+          "#04020C",
+          "#080009",
+          "#FE0000",
+          "#040005",
+          "#EFBAE6"
+        ],
+        "wcag_primary_ratio": 18.32,
+        "wcag_secondary_ratio": 8.05,
+        "accent_contrast_ratio": 5.0,
+        "saturation_mean": 0.559,
+        "canvas_luminance": 0.002,
+        "code_theme": "tokyo-night"
+      }
+    }
+  ]
+}

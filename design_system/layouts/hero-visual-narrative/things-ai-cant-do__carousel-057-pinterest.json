@@ -1,0 +1,117 @@
+{
+  "source_id": "carousel_057_pinterest",
+  "kind": "single_slide",
+  "organizer_name": "things-ai-cant-do",
+  "category": "tech-and-ai",
+  "folder_path": "assets/carousel_library/organized/single_slides/tech-and-ai",
+  "slide_count": 1,
+  "slide_paths": [
+    "assets/carousel_library/organized/single_slides/tech-and-ai/things-ai-cant-do__carousel_057_pinterest.png"
+  ],
+  "dominant_archetype": "hero-visual-narrative",
+  "primary_style": "clean-light-minimal",
+  "secondary_styles": [],
+  "alternates_polarity": false,
+  "avg_whitespace_pct": 67.6,
+  "avg_edge_density_pct": 13.0,
+  "avg_margins_pct": {
+    "top": 3.0,
+    "right": 3.0,
+    "bottom": 0.0,
+    "left": 0.0
+  },
+  "palette_tokens": {
+    "source_image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/things-ai-cant-do__carousel_057_pinterest.png",
+    "style_id": "clean-light-minimal",
+    "polarity": "light",
+    "bg_canvas": "#F2F2F2",
+    "bg_surface": "#EFEFEF",
+    "bg_card": "#ECECEC",
+    "text_primary": "#252525",
+    "text_secondary": "#6B6B6B",
+    "accent": "#9269F5",
+    "accent_glow": "rgba(146, 105, 245, 0.28)",
+    "border_subtle": "#CCCCCC",
+    "raw_dominant_hexes": [
+      "#353535",
+      "#F2F2F2",
+      "#EEEDEE",
+      "#7C7098",
+      "#F0F0F0",
+      "#F1F1F1"
+    ],
+    "wcag_primary_ratio": 13.69,
+    "wcag_secondary_ratio": 4.76,
+    "accent_contrast_ratio": 3.37,
+    "saturation_mean": 0.031,
+    "canvas_luminance": 0.888,
+    "code_theme": "github-light"
+  },
+  "layout_spec_path": "design_system/layouts/hero-visual-narrative/things-ai-cant-do__carousel-057-pinterest.json",
+  "zone_overlay_path": "design_system/layouts/hero-visual-narrative/things-ai-cant-do__carousel-057-pinterest_pixel_zones.png",
+  "slides": [
+    {
+      "slide_index": 1,
+      "filename": "things-ai-cant-do__carousel_057_pinterest.png",
+      "image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/things-ai-cant-do__carousel_057_pinterest.png",
+      "layout": {
+        "image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/things-ai-cant-do__carousel_057_pinterest.png",
+        "width": 1069,
+        "height": 1338,
+        "aspect_ratio": 0.799,
+        "margin_top_pct": 3.0,
+        "margin_right_pct": 3.0,
+        "margin_bottom_pct": 0.0,
+        "margin_left_pct": 0.0,
+        "whitespace_pct": 67.6,
+        "edge_density_pct": 13.0,
+        "split_columns": 1,
+        "mean_luminance": 206.2,
+        "flat_canvas": true,
+        "alignment": "centered",
+        "visual_anchor": "lower-left anchored",
+        "band_activity": {
+          "header": 0.027,
+          "headline": 0.304,
+          "visual_body": 0.492,
+          "footer": 0.51
+        },
+        "foreground_bbox": {
+          "x_min": 0.0,
+          "y_min": 0.03,
+          "x_max": 0.97,
+          "y_max": 1.0
+        },
+        "archetype": "hero-visual-narrative",
+        "slide_role": "standalone_card"
+      },
+      "palette": {
+        "source_image_path": "assets/carousel_library/organized/single_slides/tech-and-ai/things-ai-cant-do__carousel_057_pinterest.png",
+        "style_id": "clean-light-minimal",
+        "polarity": "light",
+        "bg_canvas": "#F2F2F2",
+        "bg_surface": "#EFEFEF",
+        "bg_card": "#ECECEC",
+        "text_primary": "#252525",
+        "text_secondary": "#6B6B6B",
+        "accent": "#9269F5",
+        "accent_glow": "rgba(146, 105, 245, 0.28)",
+        "border_subtle": "#CCCCCC",
+        "raw_dominant_hexes": [
+          "#353535",
+          "#F2F2F2",
+          "#EEEDEE",
+          "#7C7098",
+          "#F0F0F0",
+          "#F1F1F1"
+        ],
+        "wcag_primary_ratio": 13.69,
+        "wcag_secondary_ratio": 4.76,
+        "accent_contrast_ratio": 3.37,
+        "saturation_mean": 0.031,
+        "canvas_luminance": 0.888,
+        "code_theme": "github-light"
+      }
+    }
+  ]
+}

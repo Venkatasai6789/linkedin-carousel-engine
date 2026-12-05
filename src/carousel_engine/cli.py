@@ -108,6 +108,7 @@ from carousel_engine.pinterest.downloader import (
     download_pins_with_playwright,
     scrape_pinterest_search_pins,
 )
+from carousel_engine.pinterest.harvester import harvest_linkedin_carousels
 from carousel_engine.pinterest.oauth import run_local_oauth_flow
 from carousel_engine.prompt_engineer.engine import (
     GeminiPromptEngineerBackend,
@@ -262,6 +263,29 @@ def scrape_pins_cmd(
             w, h = im.size
         typer.echo(f"Scraped {asset.pin_id} ({w}x{h}) -> {asset.local_path} [source={asset.image_url}]")
     typer.echo(f"Total full-resolution pins saved: {len(assets)} -> {out_dir}")
+
+
+@app.command("harvest-carousels")
+def harvest_carousels_cmd(
+    out_dir: Path = typer.Option(Path("assets/carousel_library"), help="Output directory for curated carousel library"),
+    target_count: int = typer.Option(210, min=10, max=500, help="Target number of unique high-res carousel images"),
+    min_width: int = typer.Option(700, min=300, help="Minimum image width in pixels"),
+    min_height: int = typer.Option(850, min=400, help="Minimum image height in pixels"),
+    headed: bool = typer.Option(False, help="Run Chromium visibly while harvesting"),
+) -> None:
+    """Harvest 200+ high-res LinkedIn carousel slides across Pinterest and other platforms (excluding webdesigns)."""
+    summary = harvest_linkedin_carousels(
+        out_dir=out_dir,
+        target_count=target_count,
+        min_width=min_width,
+        min_height=min_height,
+        headed=headed,
+    )
+    typer.echo(
+        f"Harvested {summary.total_saved}/{summary.target_count} high-res carousel images -> {summary.out_dir}\n"
+        f"Platforms: {summary.platforms}\n"
+        f"Index: {summary.index_path}"
+    )
 
 
 @app.command("extract-palette")

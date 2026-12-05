@@ -1,4 +1,4 @@
-"""Pinterest API v5 client, OAuth helper, and local inspiration sync."""
+"""Pinterest API v5 client, OAuth helper, local sync, and multi-platform carousel harvester."""
 
 from carousel_engine.pinterest.client import (
     PinterestAPIError,
@@ -6,10 +6,22 @@ from carousel_engine.pinterest.client import (
     PinterestClient,
     sync_local_inspirations,
 )
+from carousel_engine.pinterest.harvester import (
+    CarouselHarvestSummary,
+    HarvestedCarouselItem,
+    harvest_linkedin_carousels,
+    is_webdesign_candidate,
+    meets_carousel_geometry,
+)
 
 __all__ = [
+    "CarouselHarvestSummary",
+    "HarvestedCarouselItem",
     "PinterestAPIError",
     "PinterestAuthError",
     "PinterestClient",
+    "harvest_linkedin_carousels",
+    "is_webdesign_candidate",
+    "meets_carousel_geometry",
     "sync_local_inspirations",
 ]

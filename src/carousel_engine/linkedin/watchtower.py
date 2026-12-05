@@ -356,14 +356,14 @@ def _atomic_write_json(path: Path, payload: object) -> None:
 
 
 _LAYOUT_QUERIES = (
-    "minimalist tech infographic carousel design 4:5",
-    "dark UI architecture card infographic layout design",
-    "modern developer slide deck typography layout dark",
-    "clean editorial system architecture poster layout",
-    "saas product bento grid UI card carousel design",
-    "futuristic minimal glassmorphism presentation slide 4:5",
-    "swiss typography grid tech infographic card vertical",
-    "developer tool showcase slide carousel UI layout",
+    "linkedin carousel design layout typography 4:5",
+    "linkedin carousel post template editorial vertical",
+    "linkedin carousel cover slide design minimalist",
+    "b2b linkedin carousel layout design clean",
+    "educational linkedin carousel slide template",
+    "tech linkedin carousel typography grid vertical",
+    "personal brand linkedin carousel cover layout",
+    "dark editorial linkedin carousel slide design",
 )
 
 _PALETTE_QUERIES: dict[TrendDomain, tuple[str, ...]] = {

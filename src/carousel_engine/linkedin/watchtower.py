@@ -1318,11 +1318,18 @@ def run_watchtower_loop(
 
 
 def enable_windows_wake_timers_commands() -> list[list[str]]:
-    """Build `powercfg` commands allowing Task Scheduler WakeToRun timers on both AC and battery."""
+    """Build `powercfg` commands allowing Task Scheduler WakeToRun timers on AC and battery across all power schemes."""
+    all_schemes_ps = (
+        "powercfg /list | ForEach-Object { "
+        "if ($_ -match '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})') { "
+        "$g = $matches[1]; powercfg /SETACVALUEINDEX $g SUB_SLEEP RTCWAKE 1; powercfg /SETDCVALUEINDEX $g SUB_SLEEP RTCWAKE 1 "
+        "} }; powercfg /SETACTIVE SCHEME_CURRENT"
+    )
     return [
         ["powercfg", "/SETACVALUEINDEX", "SCHEME_CURRENT", "SUB_SLEEP", "RTCWAKE", "1"],
         ["powercfg", "/SETDCVALUEINDEX", "SCHEME_CURRENT", "SUB_SLEEP", "RTCWAKE", "1"],
         ["powercfg", "/SETACTIVE", "SCHEME_CURRENT"],
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", all_schemes_ps],
     ]
 
 

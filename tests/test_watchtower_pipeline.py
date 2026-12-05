@@ -275,12 +275,15 @@ User profiles
     ps_script = ps_cmds[0][-1]
     assert "-WakeToRun" in ps_script
     assert "-AllowStartIfOnBatteries" in ps_script
+    assert "-StartWhenAvailable" not in ps_script
+    assert "-WindowStyle Hidden" in ps_script
+    assert "watchtower.log" in ps_script
     assert "-ExecutionTimeLimit (New-TimeSpan -Minutes 17)" in ps_script
     assert "--watch-window-minutes 15" in ps_script
     assert "--power-after hibernate" in ps_script
     assert "--allow-on-battery" in ps_script
 
-    # Simulated clock: polls GitHub twice while queue missing, then expires at 15m and calls hibernate!
+    # Simulated clock: polls GitHub twice while queue missing, then expires at 15m and hibernates when user is idle!
     clock = [0.0]
     power_calls: list[str] = []
     pulls = [0]
@@ -313,10 +316,52 @@ User profiles
         sleep_fn=fake_sleep,
         power_fn=lambda action, _delay: power_calls.append(action) or True,
         monotonic_fn=fake_mono,
+        user_idle_seconds_fn=lambda: 600.0,
     )
     assert outcome.action == "window_expired"
     assert pulls[0] >= 3
     assert power_calls == ["hibernate"]
+
+    # Must NEVER hibernate if an active user is typing/moving the mouse!
+    power_calls.clear()
+    clock[0] = 0.0
+    run_watchtower_bounded_window(
+        watch_window_minutes=1,
+        poll_interval_seconds=60,
+        do_git_pull=False,
+        do_git_push=False,
+        wait_for_wifi=False,
+        power_after="hibernate",
+        queue_root=tmp_path / "empty_queue",
+        history_path=tmp_path / "published_history.json",
+        state_path=tmp_path / "state.json",
+        target_date_str="2026-12-05",
+        verify_links=False,
+        dry_run=False,
+        offline=False,
+        ac_only=False,
+        power_status=PowerStatus(ac_online=True, battery_percent=100),
+        sleep_fn=fake_sleep,
+        power_fn=lambda action, _delay: power_calls.append(action) or True,
+        monotonic_fn=fake_mono,
+        user_idle_seconds_fn=lambda: 5.0,
+    )
+    assert power_calls == []
+
+    # Must NEVER hibernate when Watchtower raises an exception!
+    power_calls.clear()
+    with pytest.raises(RuntimeError, match="boom"):
+        run_watchtower_bounded_window(
+            watch_window_minutes=0,
+            do_git_pull=True,
+            do_git_push=False,
+            wait_for_wifi=False,
+            power_after="hibernate",
+            pull_fn=lambda _dir: (_ for _ in ()).throw(RuntimeError("boom")),
+            power_fn=lambda action, _delay: power_calls.append(action) or True,
+            user_idle_seconds_fn=lambda: 600.0,
+        )
+    assert power_calls == []
 
 
 def test_linkedin_autopost_skip_if_published_exits_zero(tmp_path: Path):
@@ -639,3 +684,47 @@ def test_dynamic_pinterest_scraper_prefers_highest_resolution_pins(tmp_path: Pat
     )
     assert lp == hd_layout
     assert pp == hd_pal
+
+
+def test_prepare_bundle_skips_already_published_date_and_never_uses_gemini_key_for_images(tmp_path: Path, monkeypatch):
+    from carousel_engine.generators.gemini_antigravity import PlaywrightDynamicCarouselBackend
+    from carousel_engine.linkedin.watchtower import _resolve_local_image_backend
+
+    queue_root = tmp_path / "queue"
+    history_path = tmp_path / "published_history.json"
+    b1 = prepare_daily_bundle(
+        target_date_str="2026-12-10",
+        queue_root=queue_root,
+        history_path=history_path,
+        trends=_sample_trends(),
+        offline=True,
+    )
+    # Mark published and drop a rendered slide; re-running prepare_daily_bundle must NOT wipe it!
+    rendered_slide = queue_root / "2026-12-10" / "rendered" / "slide_01.png"
+    rendered_slide.parent.mkdir(parents=True, exist_ok=True)
+    rendered_slide.write_bytes(b"keep-me")
+    (queue_root / "2026-12-10" / "bundle.json").write_text(
+        b1.model_copy(update={"status": "published", "post_urn": "urn:li:ugcPost:keep1"}).model_dump_json(indent=2),
+        encoding="utf-8",
+    )
+    b2 = prepare_daily_bundle(
+        target_date_str="2026-12-10",
+        queue_root=queue_root,
+        history_path=history_path,
+        trends=_sample_trends(),
+        offline=True,
+    )
+    assert b2.status == "published"
+    assert b2.post_urn == "urn:li:ugcPost:keep1"
+    assert rendered_slide.read_bytes() == b"keep-me"
+
+    # Without Antigravity IDE env vars, GEMINI_API_KEY alone routes to $0 PlaywrightDynamicCarouselBackend (NOT GoogleGenAIImageBackend)!
+    monkeypatch.delenv("ANTIGRAVITY_LS_ADDRESS", raising=False)
+    monkeypatch.delenv("ANTIGRAVITY_CSRF_TOKEN", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-text-only-key")
+    monkeypatch.setattr("shutil.which", lambda _name: None)
+    from carousel_engine.models import FluxCarouselJob
+
+    job = FluxCarouselJob.model_validate_json((queue_root / "2026-12-10" / "flux_job.json").read_text(encoding="utf-8"))
+    resolved = _resolve_local_image_backend(job=job, offline=False, dry_run=False)
+    assert isinstance(resolved, PlaywrightDynamicCarouselBackend)

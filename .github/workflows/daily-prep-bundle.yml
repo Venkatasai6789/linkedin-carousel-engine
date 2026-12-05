@@ -3,7 +3,7 @@ name: Daily LinkedIn Cloud Prep Bundle (08:30 AM IST)
 
 on:
   schedule:
-    - cron: "0 3 * * *"
+    - cron: "13 2 * * *" # 07:43 AM IST (off-peak :13 slot ahead of Watchtower wake)
   workflow_dispatch:
     inputs:
       date_ist:

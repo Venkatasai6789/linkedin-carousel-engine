@@ -32,8 +32,8 @@ from carousel_engine.generators.gemini_antigravity import (
     DEFAULT_GEMINI_IMAGE_MODEL,
     GeminiApiCliImageBackend,
     GeminiImageError,
-    GoogleGenAIImageBackend,
     OfflineGeminiSpecimenBackend,
+    PlaywrightDynamicCarouselBackend,
     detect_antigravity_cli,
     export_gemini_antigravity_manifest,
     generate_gemini_carousel,
@@ -617,7 +617,6 @@ def generate_gemini_cmd(
         typer.echo(f"Exported skill-loaded Gemini manifest ({model}) -> {manifest_path}")
         return
 
-    api_key = os.environ.get("GEMINI_API_KEY")
     cli_bin = shutil.which("gemini-api")
     has_antigravity = bool(
         os.environ.get("ANTIGRAVITY_LS_ADDRESS", "").strip()
@@ -636,16 +635,8 @@ def generate_gemini_cmd(
             model=model,
             cli_bin=cli_bin,
         )
-    elif api_key:
-        backend = GoogleGenAIImageBackend(api_key=api_key, model=model)
     else:
-        manifest_path = export_gemini_antigravity_manifest(job, out_dir=out_dir, model=model, skills_dir=resolved_skills)
-        typer.echo(
-            f"Neither Antigravity IDE session, `gemini-api` CLI, nor GEMINI_API_KEY is configured. Exported manifest -> {manifest_path}. "
-            "Run inside Antigravity IDE, configure `gemini-api`, or set GEMINI_API_KEY.",
-            err=True,
-        )
-        raise typer.Exit(code=1)
+        backend = PlaywrightDynamicCarouselBackend(job=job)
 
     try:
         slide_paths, pdf_path = generate_gemini_carousel(
@@ -806,20 +797,30 @@ def _render_autopost_media(
     )
 
     cli_bin = shutil.which("gemini-api")
-    if gemini_key and not offline:
-        image_backend = GoogleGenAIImageBackend(api_key=gemini_key, model=DEFAULT_GEMINI_IMAGE_MODEL)
-    elif cli_bin and not offline:
+    has_antigravity = bool(
+        os.environ.get("ANTIGRAVITY_LS_ADDRESS", "").strip()
+        and os.environ.get("ANTIGRAVITY_CSRF_TOKEN", "").strip()
+    )
+    if not offline and not dry_run and has_antigravity:
+        image_backend = AntigravityIdeImageBackend(
+            layout_ref_path=job.layout_ref_path,
+            palette_ref_path=job.palette_ref_path,
+            model="pro",
+        )
+    elif cli_bin and not offline and not dry_run:
         image_backend = GeminiApiCliImageBackend(
             layout_ref_path=job.layout_ref_path,
             palette_ref_path=job.palette_ref_path,
             model=DEFAULT_GEMINI_IMAGE_MODEL,
             cli_bin=cli_bin,
         )
-    elif offline or dry_run:
-        image_backend = OfflineGeminiSpecimenBackend()
+    elif offline:
+        image_backend = OfflineGeminiSpecimenBackend(author_name=brand.linkedin_handle)
     else:
-        raise PublishGateError(
-            "GEMINI_API_KEY or `gemini-api` CLI is required for Gemini 3-input visual generation."
+        image_backend = PlaywrightDynamicCarouselBackend(
+            job=job,
+            author_name=brand.linkedin_handle,
+            author_title=brand.author_title,
         )
 
     dynamic_slides = max(1, min(len(job.slides), DEFAULT_MAX_DAILY_IMAGES))
@@ -1395,6 +1396,24 @@ def watchtower_install_cmd(
                 raise typer.Exit(code=1)
     if not apply:
         typer.echo("Preview only. Pass `--apply` to register WakeToRun Windows Scheduled Tasks.")
+        return
+
+    from carousel_engine.linkedin.watchtower import diagnose_windows_wake_readiness
+
+    diag = diagnose_windows_wake_readiness()
+    for note in diag.get("notes", []):
+        typer.echo(f"NOTE: {note}")
+
+
+@app.command("watchtower-doctor")
+def watchtower_doctor_cmd(
+    task_name: str = typer.Option("LinkedInAutopostWatchtower_1", help="Scheduled task name to inspect"),
+) -> None:
+    """Inspect Windows Hibernate, WakeToRun, RTCWAKE, and Modern Standby AC/battery readiness."""
+    from carousel_engine.linkedin.watchtower import diagnose_windows_wake_readiness
+
+    diag = diagnose_windows_wake_readiness(task_name=task_name)
+    typer.echo(json.dumps(diag, indent=2))
 
 
 if __name__ == "__main__":

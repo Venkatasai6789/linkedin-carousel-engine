@@ -12,4 +12,7 @@ queue/*/scraped_pins/
 queue/*/offline_refs/
 queue/*/rendered/
 queue/*/comparison_sheet.png
+.scratch/
+logs/
+
 

@@ -28,8 +28,8 @@ from carousel_engine.generators.gemini_antigravity import (
     DEFAULT_GEMINI_IMAGE_MODEL,
     GeminiApiCliImageBackend,
     GeminiImageBackend,
-    GoogleGenAIImageBackend,
     OfflineGeminiSpecimenBackend,
+    PlaywrightDynamicCarouselBackend,
     generate_gemini_carousel,
 )
 from carousel_engine.linkedin.client import (
@@ -297,6 +297,25 @@ class _SystemPowerStatusStruct(ctypes.Structure):
     ]
 
 
+def get_windows_user_idle_seconds() -> float | None:
+    """Return seconds since last keyboard/mouse activity on Windows, or None off-Windows."""
+    if sys.platform != "win32":
+        return None
+    try:
+        class _LastInputInfo(ctypes.Structure):
+            _fields_ = [("cbSize", ctypes.c_uint), ("dwTime", ctypes.c_uint)]
+
+        lii = _LastInputInfo()
+        lii.cbSize = ctypes.sizeof(_LastInputInfo)
+        if not ctypes.windll.user32.GetLastInputInfo(ctypes.byref(lii)):
+            return None
+        now_ms = int(ctypes.windll.kernel32.GetTickCount()) & 0xFFFFFFFF
+        elapsed_ms = (now_ms - int(lii.dwTime)) & 0xFFFFFFFF
+        return elapsed_ms / 1000.0
+    except Exception:
+        return None
+
+
 def get_windows_power_status() -> PowerStatus:
     """Query Windows AC/battery state without waking GPU or polling subprocesses."""
     if sys.platform != "win32":
@@ -559,21 +578,20 @@ def resolve_dynamic_pinterest_refs_with_ids(
             )
 
     fallback_dir = work_dir / "offline_refs"
+    starter_pins = sorted(Path("assets/inspirations").glob("pin_*.png")) if not offline else []
+    seed_idx = int(hashlib.sha256(date_ist.encode("utf-8")).hexdigest(), 16)
     if layout_path is None:
-        starter_layout = Path("assets/inspirations/pin_navy_case_study.png")
-        layout_path = (
-            starter_layout
-            if (not offline and starter_layout.exists())
-            else _synthesize_fallback_pin(fallback_dir / "layout_ref.png", (15, 23, 42), (56, 189, 248))
-        )
+        if starter_pins:
+            layout_path = starter_pins[seed_idx % len(starter_pins)]
+        else:
+            layout_path = _synthesize_fallback_pin(fallback_dir / "layout_ref.png", (24, 30, 44), (96, 165, 250))
         layout_ref_id = f"{layout_path.stem}|sha:{_file_sha16(layout_path)}"
     if palette_path is None:
-        starter_palette = Path("assets/inspirations/pin_obsidian_lime.png")
-        palette_path = (
-            starter_palette
-            if (not offline and starter_palette.exists())
-            else _synthesize_fallback_pin(fallback_dir / "palette_ref.png", (7, 7, 7), (77, 172, 6))
-        )
+        distinct_pins = [p for p in starter_pins if p.resolve() != layout_path.resolve()] if starter_pins else []
+        if distinct_pins:
+            palette_path = distinct_pins[(seed_idx + 1) % len(distinct_pins)]
+        else:
+            palette_path = _synthesize_fallback_pin(fallback_dir / "palette_ref.png", (18, 24, 36), (125, 211, 252))
         palette_ref_id = f"{palette_path.stem}|sha:{_file_sha16(palette_path)}"
     return layout_path, palette_path, layout_ref_id, palette_ref_id
 
@@ -627,6 +645,7 @@ def prepare_daily_bundle(
     skills_dir: Path | None = Path(".agents/skills"),
     offline: bool = False,
     dynamic_pinterest: bool = False,
+    force: bool = False,
 ) -> DailyPrepBundle:
     """Prepare a portable cloud-built queue bundle (`queue/YYYY-MM-DD/`) ready for local Watchtower."""
     from datetime import date as date_cls
@@ -634,6 +653,17 @@ def prepare_daily_bundle(
     target_date = date_cls.fromisoformat(target_date_str) if target_date_str else today_ist()
     date_ist = target_date.isoformat()
     day_q = queue_root / date_ist
+    bundle_file = day_q / "bundle.json"
+
+    history = load_publish_history(history_path)
+    already_published_in_history = any(rec.date_ist == date_ist for rec in history)
+    if not force and bundle_file.exists():
+        existing = DailyPrepBundle.model_validate_json(bundle_file.read_text(encoding="utf-8"))
+        if existing.status == "published" or already_published_in_history:
+            return existing
+    if not force and already_published_in_history:
+        raise RuntimeError(f"Refusing to prepare bundle for {date_ist}: already published in {history_path}.")
+
     day_q.mkdir(parents=True, exist_ok=True)
     # Clear stale generated assets/reviews whenever preparing a fresh pending bundle.
     for stale_dir in (day_q / "rendered", day_q / "refs"):
@@ -642,8 +672,6 @@ def prepare_daily_bundle(
     for stale_file in (day_q / "review_report.json", day_q / "comparison_report.json", day_q / "comparison_sheet.png"):
         if stale_file.exists():
             stale_file.unlink(missing_ok=True)
-
-    history = load_publish_history(history_path)
     used_urls = {url.rstrip("/") for rec in history for url in rec.source_urls if url.strip()}
     used_topics = {rec.topic for rec in history}
 
@@ -817,33 +845,28 @@ def _resolve_local_image_backend(
     offline: bool,
     dry_run: bool,
 ) -> GeminiImageBackend:
+    if offline:
+        return OfflineGeminiSpecimenBackend()
     has_antigravity = bool(
         os.environ.get("ANTIGRAVITY_LS_ADDRESS", "").strip()
         and os.environ.get("ANTIGRAVITY_CSRF_TOKEN", "").strip()
     )
-    if not offline and not dry_run and has_antigravity:
+    if not dry_run and has_antigravity:
         return AntigravityIdeImageBackend(
             layout_ref_path=job.layout_ref_path,
             palette_ref_path=job.palette_ref_path,
             model="pro",
         )
     cli_bin = shutil.which("gemini-api")
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not offline and cli_bin:
+    if cli_bin and not dry_run:
         return GeminiApiCliImageBackend(
             layout_ref_path=job.layout_ref_path,
             palette_ref_path=job.palette_ref_path,
             model=DEFAULT_GEMINI_IMAGE_MODEL,
             cli_bin=cli_bin,
         )
-    if not offline and gemini_key:
-        return GoogleGenAIImageBackend(api_key=gemini_key, model=DEFAULT_GEMINI_IMAGE_MODEL)
-    if offline or dry_run:
-        return OfflineGeminiSpecimenBackend()
-    raise RuntimeError(
-        "No local image backend ready (Antigravity IDE session, `gemini-api` CLI, or billed GEMINI_API_KEY). "
-        "Run inside Antigravity IDE, install `gemini-api` CLI, or pass --offline / --dry-run."
-    )
+    # Strictly $0 free-tier headless fallback: Chromium renderer driven by extracted layout_spec + palette_spec (never GEMINI_API_KEY image API).
+    return PlaywrightDynamicCarouselBackend(job=job)
 
 
 def run_watchtower_once(
@@ -1204,14 +1227,17 @@ def run_watchtower_bounded_window(
     sleep_fn: Callable[[float], None] = time.sleep,
     power_fn: Callable[[PowerAction, int], bool] = trigger_windows_power_action,
     monotonic_fn: Callable[[], float] = time.monotonic,
+    user_idle_seconds_fn: Callable[[], float | None] | None = None,
+    active_user_idle_threshold_seconds: float = 120.0,
     **once_kwargs,
 ) -> WatchtowerOutcome:
-    """Wake-ready bounded Watchtower: connects saved Wi-Fi, watches GitHub queue up to N min, publishes, then sleeps/hibernates."""
+    """Wake-ready bounded Watchtower: connects saved Wi-Fi, watches GitHub queue up to N min, publishes, then safely sleeps/hibernates only on clean non-interactive runs."""
     offline = bool(once_kwargs.get("offline", False))
     dry_run = bool(once_kwargs.get("dry_run", False))
     date_str: str | None = once_kwargs.get("target_date_str")
     date_ist = date_str or today_ist().isoformat()
 
+    completed_cleanly = False
     if not dry_run and not offline:
         _set_windows_keep_awake(True)
     try:
@@ -1239,30 +1265,37 @@ def run_watchtower_bounded_window(
                         history_path=once_kwargs.get("history_path", Path("data/published_history.json")),
                         queue_root=once_kwargs.get("queue_root", DEFAULT_QUEUE_ROOT),
                     )
+                completed_cleanly = True
                 return outcome
 
             if outcome.action in {"dry_run", "already_done", "paused_battery"}:
+                completed_cleanly = True
                 return outcome
 
             if watch_window_minutes <= 0:
+                completed_cleanly = True
                 return outcome
 
             remaining = deadline - monotonic_fn()
             if remaining <= 0:
+                completed_cleanly = True
                 return WatchtowerOutcome(
                     date_ist=last_outcome.date_ist if last_outcome else date_ist,
                     action="window_expired",
                     message=(
                         f"Watched GitHub queue for {watch_window_minutes}m without a pending bundle; "
-                        f"power action `{power_after}` will run to save battery."
+                        f"power action `{power_after}` may run if machine is unattended."
                     ),
                 )
             sleep_fn(min(float(max(poll_interval_seconds, 1)), remaining))
     finally:
         if not dry_run and not offline:
             _set_windows_keep_awake(False)
-        if power_after != "none" and not dry_run:
-            power_fn(power_after, 5)
+        if completed_cleanly and power_after != "none" and not dry_run:
+            idle_reader = user_idle_seconds_fn or get_windows_user_idle_seconds
+            idle_sec = idle_reader()
+            if idle_sec is None or idle_sec >= active_user_idle_threshold_seconds:
+                power_fn(power_after, 5)
 
 
 def run_watchtower_loop(
@@ -1340,29 +1373,32 @@ def build_windows_powershell_task_commands(
     power_after: PowerAction = "hibernate",
     allow_on_battery: bool = True,
 ) -> list[list[str]]:
-    """Build PowerShell `Register-ScheduledTask` commands enabling WakeToRun, Battery tolerance, and 15m cap."""
+    """Build PowerShell `Register-ScheduledTask` commands: hidden logged execution, WakeToRun, NO catch-up ambush."""
     repo_str = str(repo_dir.resolve()).replace("'", "''")
     uv_escaped = str(uv_bin).replace("'", "''")
     battery_flag = " --allow-on-battery" if allow_on_battery else ""
-    inner_cmd = (
-        f'/c "cd /d "{repo_str}" && "{uv_escaped}" run carousel-engine watchtower-run '
-        f'--once --watch-window-minutes {watch_window_minutes} --poll-interval {poll_interval_seconds} '
-        f'--power-after {power_after}{battery_flag}"'
+    hidden_runner = (
+        f"Set-Location '{repo_str}'; "
+        "New-Item -ItemType Directory -Force -Path 'logs' | Out-Null; "
+        "Add-Content -Path 'logs\\watchtower.log' -Value ('=== Watchtower ' + (Get-Date -Format 'o') + ' ==='); "
+        f"& '{uv_escaped}' run carousel-engine watchtower-run "
+        f"--once --watch-window-minutes {watch_window_minutes} --poll-interval {poll_interval_seconds} "
+        f"--power-after {power_after}{battery_flag} *>> 'logs\\watchtower.log'"
     )
-    inner_ps = inner_cmd.replace("'", "''")
+    hidden_ps = hidden_runner.replace("'", "''")
+    hidden_arg = f"-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command '{hidden_ps}'"
     exec_limit_mins = max(watch_window_minutes + 2, 16)
 
     cmds: list[list[str]] = []
     for idx, hhmm in enumerate(times, start=1):
         task_name = f"LinkedInAutopostWatchtower_{idx}"
         ps_script = (
-            f"$action = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument '{inner_ps}'; "
+            f"$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument \"{hidden_arg}\"; "
             f"$trigger = New-ScheduledTaskTrigger -Daily -At '{hhmm}'; "
             "$settings = New-ScheduledTaskSettingsSet "
             "-WakeToRun "
             "-AllowStartIfOnBatteries "
             "-DontStopIfGoingOnBatteries "
-            "-StartWhenAvailable "
             f"-ExecutionTimeLimit (New-TimeSpan -Minutes {exec_limit_mins}) "
             "-MultipleInstances IgnoreNew; "
             f"Register-ScheduledTask -TaskName '{task_name}' -Action $action -Trigger $trigger -Settings $settings -Force"
@@ -1378,3 +1414,41 @@ def build_windows_powershell_task_commands(
             ]
         )
     return cmds
+
+
+def diagnose_windows_wake_readiness(task_name: str = "LinkedInAutopostWatchtower_1") -> dict[str, object]:
+    """Read-only diagnostic checking Task Scheduler wake state, Hibernate/S0 support, and AC-vs-DC BIOS risk."""
+    if sys.platform != "win32":
+        return {"platform": sys.platform, "ready": True, "notes": ["Non-Windows host; Task Scheduler checks skipped."]}
+
+    pwr = get_windows_power_status()
+    sched = subprocess.run(
+        ["powershell", "-NoProfile", "-Command", f"$t=Get-ScheduledTask -TaskName '{task_name}' -ErrorAction SilentlyContinue; if ($t) {{ $i=$t|Get-ScheduledTaskInfo; [pscustomobject]@{{State=[string]$t.State; WakeToRun=$t.Settings.WakeToRun; StartWhenAvailable=$t.Settings.StartWhenAvailable; Execute=$t.Actions[0].Execute; NextRunTime=[string]$i.NextRunTime; MissedRuns=$i.NumberOfMissedRuns}} | ConvertTo-Json -Compress }}"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    pcfg = subprocess.run(["powercfg", "/a"], capture_output=True, text=True, check=False)
+    rtcwake = subprocess.run(
+        ["powercfg", "/qh", "SCHEME_CURRENT", "SUB_SLEEP", "RTCWAKE"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    sleep_caps = pcfg.stdout or ""
+    modern_standby_only = "Standby (S0 Low Power Idle)" in sleep_caps and "The system firmware does not support this standby state" in sleep_caps
+    notes: list[str] = []
+    if modern_standby_only and not pwr.ac_online:
+        notes.append(
+            "Modern Standby (S0, classic S3 disabled) detected on DC battery: many OEM firmwares suppress RTC Hibernate wake when unplugged. Plug AC in overnight for guaranteed hardware wake."
+        )
+    return {
+        "platform": sys.platform,
+        "ac_online": pwr.ac_online,
+        "battery_percent": pwr.battery_percent,
+        "hibernate_available": "Hibernate" in sleep_caps,
+        "modern_standby_only": modern_standby_only,
+        "rtcwake_enabled": rtcwake.stdout.count("0x00000001") >= 2,
+        "task_info_raw": sched.stdout.strip(),
+        "notes": notes,
+    }

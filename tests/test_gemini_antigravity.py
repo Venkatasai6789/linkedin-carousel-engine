@@ -172,8 +172,8 @@ def test_antigravity_ide_backend_creates_conversation_polls_and_loads_skills(tmp
     brand = load_brand_config(Path("config/brand.yaml"))
     assert brand.author_name == "P Venkata Sai"
     assert brand.linkedin_handle == "P Venkata Sai"
-    assert brand.pinned_layout_ref is not None and brand.pinned_layout_ref.exists()
-    assert brand.pinned_palette_ref is not None and brand.pinned_palette_ref.exists()
+    assert brand.pinned_layout_ref is None
+    assert brand.pinned_palette_ref is None
 
     lpath = tmp_path / "l.png"
     ppath = tmp_path / "p.jpg"
@@ -235,3 +235,32 @@ def test_antigravity_ide_backend_creates_conversation_polls_and_loads_skills(tmp
         )
         raw = ide_backend.generate_slide_image("Render slide", lpath.read_bytes(), ppath.read_bytes())
         assert raw == out_bytes
+
+
+def test_playwright_dynamic_backend_renders_light_palette_with_zero_hardcoding(tmp_path: Path):
+    from carousel_engine.extraction.layout_extractor import OfflineDesignAnalyzer, extract_references
+    from carousel_engine.generators.gemini_antigravity import PlaywrightDynamicCarouselBackend
+    from carousel_engine.models import BrandConfig, PillarId, PinAsset, Polarity
+    from carousel_engine.prompt_engineer.engine import engineer_flux_carousel_job
+
+    lpath = tmp_path / "l_light.png"
+    ppath = tmp_path / "p_light.png"
+    Image.new("RGB", (896, 1120), (250, 246, 240)).save(lpath)
+    Image.new("RGB", (896, 1120), (245, 240, 232)).save(ppath)
+    refs = extract_references(
+        layout_pin=PinAsset(pin_id="ll", source="local", title="L", local_path=lpath),
+        palette_pin=PinAsset(pin_id="pl", source="local", title="P", local_path=ppath),
+        pillar=PillarId.UI_UX if hasattr(PillarId, "UI_UX") else PillarId.FRONTEND,
+        out_dir=tmp_path / "refs",
+        backend=OfflineDesignAnalyzer(),
+    )
+    assert refs.palette.polarity == Polarity.LIGHT
+    brand = BrandConfig(author_name="P Venkata Sai", author_title="Systems Builder", linkedin_handle="P Venkata Sai", cta_text="Follow")
+    job = engineer_flux_carousel_job("Minimalist Design Tokens", refs, brand=brand, offline=True)
+    pw_backend = PlaywrightDynamicCarouselBackend(job=job, author_name=brand.linkedin_handle, author_title=brand.author_title)
+    png_bytes = pw_backend.generate_slide_image(f"SLIDE 1/{len(job.slides)} Primary Headline: \"Design Tokens\"", lpath.read_bytes(), ppath.read_bytes())
+    with Image.open(io.BytesIO(png_bytes)) as rendered:
+        assert rendered.size == (1080, 1350)
+        # Background corner pixel must reflect the light extracted canvas palette, NOT dark obsidian!
+        r, g, b = rendered.convert("RGB").getpixel((20, 20))
+        assert (r + g + b) / 3 > 180

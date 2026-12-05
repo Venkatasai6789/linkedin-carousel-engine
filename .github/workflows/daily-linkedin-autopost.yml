@@ -3,7 +3,7 @@ name: Daily LinkedIn Auto-Post (09:00 AM IST)
 
 on:
   schedule:
-    - cron: "30 3 * * *"
+    - cron: "47 3 * * *" # 09:17 AM IST (off-peak :47 slot fallback)
   workflow_dispatch:
     inputs:
       dry_run:

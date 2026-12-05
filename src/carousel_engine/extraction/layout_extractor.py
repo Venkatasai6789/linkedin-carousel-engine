@@ -172,7 +172,7 @@ class OfflineDesignAnalyzer:
         elif 0.72 <= aspect <= 0.85 and mean_lum < 120 and bands["header"] > 0.20 and bands["footer"] > 0.20:
             is_collage = True
             box = {"x_min": 0.35, "y_min": 0.35, "x_max": 0.65, "y_max": 0.61}
-            archetype = "obsidian_editorial_grid"
+            archetype = "dark_editorial_grid"
             typography = f"Oversized tight-tracked {align} condensed sans headline with small pill CTA"
             ui_elements = [
                 "top-left brand wordmark",
@@ -180,7 +180,7 @@ class OfflineDesignAnalyzer:
                 f"high-contrast 3D hero cutout {anchor}",
                 "circular arrow badge bottom-right",
             ]
-            texture = "deep matte obsidian background with sharp editorial typography contrast"
+            texture = "matte dark canvas background with sharp editorial typography contrast"
             illustration = "sleek studio-lit 3D isometric object cutout"
         elif aspect > 1.05:
             is_collage = True

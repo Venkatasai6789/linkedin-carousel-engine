@@ -541,6 +541,7 @@ def generate_gemini_carousel(
     model: str = DEFAULT_GEMINI_IMAGE_MODEL,
     skills_dir: Path | None = None,
     max_slides: int | None = None,
+    skip_existing: bool = False,
 ) -> tuple[list[Path], Path]:
     """Generate 1080x1350 carousel slides + PDF using a Gemini multimodal 3-input image backend."""
     import io
@@ -562,13 +563,16 @@ def generate_gemini_carousel(
 
     slide_paths: list[Path] = []
     for slide in selected_slides:
+        out_path = out_dir / f"slide_{slide.index:02d}.png"
+        if skip_existing and out_path.exists() and out_path.stat().st_size > 1024:
+            slide_paths.append(out_path)
+            continue
         prompt = build_gemini_3input_prompt(slide, job=job, skills_context=skills_text)
         raw = backend.generate_slide_image(prompt=prompt, layout_bytes=layout_bytes, palette_bytes=palette_bytes)
         with Image.open(io.BytesIO(raw)) as im:
             rgb = im.convert("RGB")
             if rgb.size != LINKEDIN_SLIDE_SIZE:
                 rgb = rgb.resize(LINKEDIN_SLIDE_SIZE, Image.Resampling.LANCZOS)
-            out_path = out_dir / f"slide_{slide.index:02d}.png"
             rgb.save(out_path)
             slide_paths.append(out_path)
 
@@ -693,7 +697,7 @@ class AntigravityConversationClient:
             f"- Image 2 (Color Palette Reference): {palette_ref_path.resolve()}\n"
             f"- Required Output File Path (save/copy final image here): {target_out_path.resolve()}\n"
             "IMPORTANT: When `image-generator` finishes and replies with an artifact file path (`.jpg` or `.png`), "
-            "convert/copy that image directly to the Required Output File Path above so the caller receives it.\n\n"
+            "copy that exact file directly to the Required Output File Path above (no PIL resize needed; caller handles sizing).\n\n"
             f"{prompt_text}"
         )
         payload: dict[str, Any] = {
@@ -735,8 +739,9 @@ class AntigravityIdeImageBackend:
         layout_ref_path: Path,
         palette_ref_path: Path,
         model: str = "pro",
-        timeout_seconds: int = 180,
+        timeout_seconds: int = 300,
         poll_interval: float = 3.0,
+        idle_grace_seconds: int = 150,
         client: AntigravityConversationClient | None = None,
     ) -> None:
         self.layout_ref_path = layout_ref_path
@@ -744,6 +749,7 @@ class AntigravityIdeImageBackend:
         self.model = model
         self.timeout_seconds = timeout_seconds
         self.poll_interval = poll_interval
+        self.idle_grace_seconds = idle_grace_seconds
         self.client = client or AntigravityConversationClient.from_env()
 
     @staticmethod
@@ -788,19 +794,28 @@ class AntigravityIdeImageBackend:
             )
             conv_id = str((created.get("conversation") or {}).get("id") or "")
             deadline = time.monotonic() + self.timeout_seconds
+            idle_started_at: float | None = None
+            brain_seen_at: float | None = None
             while time.monotonic() <= deadline:
                 if target_out.exists() and target_out.stat().st_size > 1024:
                     return target_out.read_bytes()
                 if conv_id:
                     meta = self.client.get_conversation(conv_id)
                     run_state = str(((meta.get("conversation") or meta).get("state") or {}).get("runState") or "")
+                    brain_bytes = self._find_brain_generated_image(conv_id, since_wall_ts=started_wall)
+                    if brain_bytes:
+                        if brain_seen_at is None:
+                            brain_seen_at = time.monotonic()
+                        elif run_state == "RUN_STATE_IDLE" or (time.monotonic() - brain_seen_at) >= self.poll_interval:
+                            return target_out.read_bytes() if (target_out.exists() and target_out.stat().st_size > 1024) else brain_bytes
                     if run_state == "RUN_STATE_IDLE":
-                        if target_out.exists() and target_out.stat().st_size > 1024:
-                            return target_out.read_bytes()
-                        brain_bytes = self._find_brain_generated_image(conv_id, since_wall_ts=started_wall)
-                        if brain_bytes:
-                            return brain_bytes
-                        break
+                        # Parent pauses in RUN_STATE_IDLE while image-generator subagent executes; wait before giving up.
+                        if idle_started_at is None:
+                            idle_started_at = time.monotonic()
+                        elif (time.monotonic() - idle_started_at) >= self.idle_grace_seconds:
+                            break
+                    else:
+                        idle_started_at = None
                 time.sleep(self.poll_interval)
         raise GeminiImageError(
             "Antigravity IDE ConversationService completed without writing target slide image."

@@ -1487,22 +1487,30 @@ def prepare_ahead_queue(
             except Exception:
                 pass
 
-        bundle = prepare_daily_bundle(
-            target_date_str=date_ist,
-            queue_root=queue_root,
-            schedule_path=schedule_path,
-            curriculum_path=curriculum_path,
-            brand_profile_path=brand_profile_path,
-            voice_path=voice_path,
-            brand_config_path=brand_config_path,
-            history_path=history_path,
-            trends=resolved_trends or [],
-            skills_dir=skills_dir,
-            offline=offline,
-            dynamic_pinterest=dynamic_pinterest,
-            force=force,
-        )
-        prepared_dates.append(date_ist)
+        if (
+            not force
+            and bfile.exists()
+            and (day_q / "draft.json").exists()
+            and (day_q / "flux_job.json").exists()
+        ):
+            bundle = DailyPrepBundle.model_validate_json(bfile.read_text(encoding="utf-8"))
+        else:
+            bundle = prepare_daily_bundle(
+                target_date_str=date_ist,
+                queue_root=queue_root,
+                schedule_path=schedule_path,
+                curriculum_path=curriculum_path,
+                brand_profile_path=brand_profile_path,
+                voice_path=voice_path,
+                brand_config_path=brand_config_path,
+                history_path=history_path,
+                trends=resolved_trends or [],
+                skills_dir=skills_dir,
+                offline=offline,
+                dynamic_pinterest=dynamic_pinterest,
+                force=force,
+            )
+            prepared_dates.append(date_ist)
 
         review_file = day_q / "review_report.json"
         review_ok = False
@@ -1547,6 +1555,7 @@ def prepare_ahead_queue(
                 model=DEFAULT_GEMINI_IMAGE_MODEL,
                 skills_dir=resolved_skills,
                 max_slides=expected,
+                skip_existing=not force,
             )
 
         draft = draft.model_copy(

@@ -264,3 +264,59 @@ def test_pillow_dynamic_backend_renders_light_palette_with_zero_hardcoding(tmp_p
         # Background corner pixel must reflect the light extracted canvas palette, NOT dark obsidian!
         r, g, b = rendered.convert("RGB").getpixel((20, 20))
         assert (r + g + b) / 3 > 180
+
+
+def test_antigravity_ide_backend_waits_through_idle_polls_until_subagent_writes_image(tmp_path: Path):
+    import io
+    import re
+    import httpx
+    from PIL import Image
+    from carousel_engine.generators.gemini_antigravity import (
+        AntigravityConversationClient,
+        AntigravityIdeImageBackend,
+    )
+
+    lpath = tmp_path / "l.png"
+    ppath = tmp_path / "p.jpg"
+    Image.new("RGB", (600, 750), (7, 7, 7)).save(lpath)
+    Image.new("RGB", (600, 750), (77, 172, 6)).save(ppath)
+
+    out_buf = io.BytesIO()
+    Image.new("RGB", (1080, 1350), (10, 20, 15)).save(out_buf, format="PNG")
+    out_bytes = out_buf.getvalue()
+    polls = {"count": 0, "target": None}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if str(request.url).endswith("/CreateConversation"):
+            body = json.loads(request.content)
+            text = body["prompt"][0]["text"]
+            m = re.search(r"Required Output File Path \(save/copy final image here\): (.+)", text)
+            assert m is not None
+            polls["target"] = Path(m.group(1).strip())
+            return httpx.Response(200, json={"conversation": {"id": "conv_delayed"}})
+        if str(request.url).endswith("/GetConversation"):
+            polls["count"] += 1
+            # Simulate parent pausing in RUN_STATE_IDLE for 3 polls while image-generator subagent runs.
+            if polls["count"] >= 4 and polls["target"] is not None:
+                polls["target"].write_bytes(out_bytes)
+            return httpx.Response(200, json={"conversation": {"id": "conv_delayed", "state": {"runState": "RUN_STATE_IDLE"}}})
+        raise AssertionError(f"Unexpected URL {request.url}")
+
+    transport = httpx.MockTransport(handler)
+    with httpx.Client(transport=transport) as client:
+        ag_client = AntigravityConversationClient(
+            ls_address="127.0.0.1:43199",
+            csrf_token="csrf-1",
+            http_client=client,
+        )
+        ide_backend = AntigravityIdeImageBackend(
+            layout_ref_path=lpath,
+            palette_ref_path=ppath,
+            poll_interval=0.01,
+            idle_grace_seconds=5,
+            timeout_seconds=10,
+            client=ag_client,
+        )
+        raw = ide_backend.generate_slide_image("Render slide", lpath.read_bytes(), ppath.read_bytes())
+        assert raw == out_bytes
+        assert polls["count"] >= 4

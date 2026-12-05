@@ -19,10 +19,10 @@ Task Progress:
 ## Rules
 
 1. **Content & Voice Drive Design Selection:** Never pick layout/palette refs blindly before inspecting today's post content, domain, and brand voice note. Serious security/architecture posts require disciplined technical palettes (`obsidian-dark`, `bold-corporate-blue`, `monochrome-high-contrast`) and structural grids/comparisons (`split-comparison`, `structured-framework-grid`).
-2. **Three Explicit Inputs + Loaded Skills Required inside Antigravity IDE:**
+2. **Full Multi-Reference Inputs + Styling JSON + Loaded Skills Required inside Antigravity IDE:**
    - **Loaded Skills:** `skill-linkedin-carousel-automation`, `ai-image-generation`, `carousel-layout-library`, `carousel-color-design-system`, `gemini-antigravity-carousel`, `flux-carousel-prompt-engineer`.
-   - **Input 1 (`layout_ref.png`):** Defines exact spatial geometry, alignment, safe margins, progressive font weights, and visual framing.
-   - **Input 2 (`palette_ref.*`):** Defines dark/light polarity, canvas depth, card surfaces, and accent highlights matching the topic & voice note (`palette_spec.json`).
-   - **Input 3 (`flux_job.json` Prompt):** Combines topic copy (`quoted_headline <= 4 words`, `quoted_body <= 6 words`), visual diagram instructions, negative prompts, and brand handle (`P Venkata Sai`).
+   - **Input 1 (`layout_slide_{cover,body,cta}.png` + `layout_pixel_zones.png` + `layout_telemetry.json`):** Per-role studio layout template + pixel-by-pixel Canny zone overlay locking exact typography weights, margins, box coordinates, borders, and visual framing **1:1**.
+   - **Input 2 (`palette_ref.*` + `palette_swatches.png` + `palette_styling.json`):** Color palette source card + deterministic pixel color print strip + JSON styling rules defining dark/light polarity, canvas depth, card surfaces, and accent highlights matching the topic & voice note.
+   - **Input 3 (`gemini_manifest.json` / `flux_job.json` Studio 1:1 Clone Prompt):** Changes **ONLY** the written topic copy (`quoted_headline <= 4 words`, `quoted_body <= 6 words`), swaps **ONLY** the 3D illustration prop inside the focal zone to fit today's concept, applies palette tint, removes third-party watermarks, and preserves the exact `P Venkata Sai` footer.
 3. **Never print raw hex strings on slides:** Translate `palette_spec.json` hexes into descriptive lighting & color words; reserve raw hex codes strictly for pixel QA verification.
 4. **Always verify pixel quality & copy:** Normalize to `1080x1350`, export `carousel.pdf`, run `uv run carousel-engine review-bundle`, and inspect generated images directly before publishing.

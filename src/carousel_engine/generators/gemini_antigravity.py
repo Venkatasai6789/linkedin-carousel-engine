@@ -180,17 +180,74 @@ def load_image_generation_skills(skills_root: Path, skill_char_limit: int = 380)
     return "\n\n".join(sections)
 
 
+def _json_safe(value: Any) -> Any:
+    """Recursively convert Pydantic models and Paths into JSON-serializable primitives."""
+    if hasattr(value, "model_dump"):
+        return _json_safe(value.model_dump())
+    if isinstance(value, dict):
+        return {str(k): _json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(v) for v in value]
+    if isinstance(value, Path):
+        return str(value)
+    return value
+
+
 def build_gemini_3input_prompt(
     slide: FluxSlidePrompt,
     job: FluxCarouselJob,
     skills_context: str = "",
+    layout_ref_override: Path | None = None,
 ) -> str:
-    """Build a crisp 3-input prompt grounding Image 1 layout + Image 2 palette + tool logos + loaded skills."""
+    """Build a studio-clone prompt binding Layout Ref, Pixel-by-Pixel Zone Image, Palette Ref + Styling JSON & skills."""
     da = job.design_analysis
     pal = job.palette
-    ui_list = ", ".join(da.ui_elements)
-    zones = json.dumps(da.spatial_zones)
     skill_block = f"\nLOADED IMAGE SKILLS:\n{skills_context[:14000]}\n" if skills_context else ""
+
+    work_dir = job.layout_ref_path.parent
+    pixel_zones_img = work_dir / "layout_pixel_zones.png"
+    swatches_img = work_dir / "palette_swatches.png"
+    palette_styling_path = work_dir / "palette_styling.json"
+    layout_telemetry_path = work_dir / "layout_telemetry.json"
+    active_layout_ref = layout_ref_override if (layout_ref_override and layout_ref_override.exists()) else job.layout_ref_path
+
+    palette_styling_json: dict[str, Any] = {
+        "style_id": pal.mood_keywords[0] if pal.mood_keywords else pal.polarity.value,
+        "polarity": pal.polarity.value,
+        "tokens": {
+            "bg_canvas": pal.bg_canvas,
+            "bg_surface": pal.bg_surface,
+            "bg_card": pal.bg_card,
+            "text_primary": pal.text_primary,
+            "text_secondary": pal.text_secondary,
+            "accent": pal.accent,
+            "border_subtle": pal.border_subtle,
+            "extracted_swatches": pal.extracted_swatches,
+        },
+    }
+    if palette_styling_path.exists():
+        try:
+            loaded_ps = json.loads(palette_styling_path.read_text(encoding="utf-8"))
+            palette_styling_json["styling_principles"] = loaded_ps.get("styling_principles", [])
+            palette_styling_json["display_name"] = loaded_ps.get("display_name", "")
+        except Exception:
+            pass
+
+    pixel_layout_json: dict[str, Any] = _json_safe({
+        "design_archetype": da.design_archetype,
+        "typography_style": da.typography_style,
+        "primary_card_box": da.primary_card_box,
+        "spatial_zones": da.spatial_zones,
+        "surface_texture": da.surface_texture,
+        "ui_elements": da.ui_elements,
+    })
+    if layout_telemetry_path.exists():
+        try:
+            loaded_lt = json.loads(layout_telemetry_path.read_text(encoding="utf-8"))
+            pixel_layout_json["telemetry"] = _json_safe(loaded_lt)
+        except Exception:
+            pass
+
     slide_tools = slide.tool_mentions or (job.tool_mentions[:2] if slide.index == 1 else [])
     tool_lines = ""
     if slide_tools:
@@ -204,19 +261,28 @@ def build_gemini_3input_prompt(
             + "\n".join(rendered_badges)
             + "\n"
         )
+    ref_list_lines = [
+        f"- INPUT 1 (Layout Reference Image): {active_layout_ref} — REPLICATE this exact typography weight, card borders, background texture, shadows, and spatial rhythm 1:1.",
+        f"- INPUT 2 (Pixel-by-Pixel Zone & Edge Reference): {pixel_zones_img if pixel_zones_img.exists() else job.layout_canny_path} — Obey the exact safe margins & structural zones.",
+        f"- INPUT 3 (Color Palette Reference Image): {job.palette_ref_path}"
+        + (f" + Swatch Print Strip: {swatches_img}" if swatches_img.exists() else "")
+        + " — Match polarity, luminance contrast, and accent restraint.",
+        "- INPUT 4: THIS STRUCTURED PROMPT + DESIGN-SYSTEM JSON + LOADED SKILLS.",
+    ]
     return (
-        "Follow the loaded visual design skills and generate ONE crisp vertical LinkedIn carousel slide.\n"
-        "YOU RECEIVE THREE EXPLICIT INPUTS:\n"
-        "- IMAGE 1 (first image): Spatial Layout, Progressive Typography, Margins, and 3D Hardware Illustration Reference.\n"
-        "- IMAGE 2 (second image): Pixel-Grounded Color Palette & Surface Lighting Reference.\n"
-        "- THIS DETAILED PROMPT.\n\n"
+        "Follow the loaded visual design skills and generate ONE non-AI-looking studio LinkedIn carousel slide.\n"
+        "YOU RECEIVE EXPLICIT VISUAL & JSON REFERENCES:\n"
+        + "\n".join(ref_list_lines)
+        + "\n\n"
+        "STUDIO 1:1 REPLICATION LOCK (ANTI-GENERIC-AI DIRECTIVE):\n"
+        "- DO NOT invent extra boxes, neon glows, or generic cards. Keep Image 1's EXACT layout grid, font hierarchy, "
+        "surface texture, lighting finish, borders, and footer geometry IDENTICAL.\n"
+        "- Change ONLY (1) wording inside existing text slots for today's topic, (2) swap the 3D visual prop/diagram "
+        "in the illustration zone to fit today's concept in matching studio realism, and (3) apply the Color Palette Styling JSON.\n\n"
         f"TOPIC: {job.topic} (Pillar: {job.pillar.value}) | SLIDE {slide.index}/{len(job.slides)} ({slide.kind.value})\n"
-        f"IMAGE 1 LAYOUT SPEC:\n"
-        f"- Archetype: {da.design_archetype}\n"
-        f"- Typography: {da.typography_style}\n"
-        f"- UI Elements: {ui_list}\n"
-        f"- Illustration Style: {da.illustration_style}\n"
-        f"- Spatial Zones: {zones}\n\n"
+        f"IMAGE 1 PIXEL LAYOUT JSON:\n{json.dumps(pixel_layout_json, indent=2)}\n\n"
+        f"IMAGE 3 COLOR PALETTE & STYLING JSON (for visual color fidelity ONLY — DO NOT print raw hex codes on the slide):\n"
+        f"{json.dumps(palette_styling_json, indent=2)}\n\n"
         f"IMAGE 2 PIXEL-EXTRACTED COLOR PALETTE:\n"
         f"- Polarity: {pal.polarity.value}\n"
         f"- Canvas: {pal.bg_canvas} | Surface: {pal.bg_surface} | Card: {pal.bg_card}\n"
@@ -224,10 +290,10 @@ def build_gemini_3input_prompt(
         f"EXACT SLIDE CONTENT (100% legible, zero spelling errors):\n"
         f'- Primary Headline: "{slide.quoted_headline}"\n'
         f'- Supporting Copy: "{slide.quoted_body}"\n'
-        f"- Focal 3D Visual Prop: {slide.tech_visual_prop}\n"
+        f"- Swap Focal 3D Visual Prop To: {slide.tech_visual_prop}\n"
         f"{tool_lines}"
-        "- Rules: Preserve Image 1 exact margins and typography hierarchy, invert/transfer colors strictly to Image 2's palette, "
-        "keep cards clean and uncrowded, no watermarks, no collages, no literal hex text on the image.\n"
+        "- Rules: Preserve Image 1 exact margins and typography hierarchy, invert/transfer colors strictly to Image 2/3's palette, "
+        "no watermarks, no collages, no source logos, no literal hex text printed on the image.\n"
         f"{skill_block}"
     ).strip()
 
@@ -246,25 +312,43 @@ def export_gemini_antigravity_manifest(
     skills_dir: Path | None = None,
     max_slides: int | None = None,
 ) -> Path:
-    """Export 3-input Gemini / Antigravity slide generation briefs and metadata."""
+    """Export multi-reference Gemini / Antigravity slide generation briefs, pixel maps, swatches, and styling JSON."""
     out_dir.mkdir(parents=True, exist_ok=True)
     resolved_skills = skills_dir if (skills_dir and skills_dir.exists()) else (
         DEFAULT_IMAGE_SKILLS_DIR if DEFAULT_IMAGE_SKILLS_DIR.exists() else None
     )
     skills_text = load_image_generation_skills(resolved_skills) if resolved_skills else ""
     selected_slides = job.slides[:max_slides] if max_slides is not None else job.slides
+
+    work_dir = job.layout_ref_path.parent
+    pixel_zones_img = work_dir / "layout_pixel_zones.png"
+    swatches_img = work_dir / "palette_swatches.png"
+    role_slide_dir = work_dir / "curated_refs"
+
     slides_data: list[dict[str, Any]] = []
     for slide in selected_slides:
-        prompt = build_gemini_3input_prompt(slide, job=job, skills_context=skills_text)
+        role_key = "cover" if slide.index == 1 else ("cta" if slide.index == len(selected_slides) else "body")
+        role_layout = role_slide_dir / f"layout_slide_{role_key}.png"
+        effective_layout_ref = role_layout if role_layout.exists() else job.layout_ref_path
+        prompt = build_gemini_3input_prompt(
+            slide,
+            job=job,
+            skills_context=skills_text,
+            layout_ref_override=effective_layout_ref,
+        )
+        images_list = [
+            str(effective_layout_ref.resolve()),
+            str((pixel_zones_img if pixel_zones_img.exists() else job.layout_canny_path).resolve()),
+            str(job.palette_ref_path.resolve()),
+        ]
+        if swatches_img.exists():
+            images_list.append(str(swatches_img.resolve()))
         slides_data.append(
             {
                 "index": slide.index,
                 "kind": slide.kind.value,
                 "model": model,
-                "images": [
-                    str(job.layout_ref_path.resolve()),
-                    str(job.palette_ref_path.resolve()),
-                ],
+                "images": images_list,
                 "prompt": prompt,
             }
         )
@@ -274,7 +358,9 @@ def export_gemini_antigravity_manifest(
         "topic": job.topic,
         "pillar": job.pillar.value,
         "layout_ref_path": str(job.layout_ref_path.resolve()),
+        "pixel_zones_path": str(pixel_zones_img.resolve()) if pixel_zones_img.exists() else str(job.layout_canny_path.resolve()),
         "palette_ref_path": str(job.palette_ref_path.resolve()),
+        "palette_swatches_path": str(swatches_img.resolve()) if swatches_img.exists() else "",
         "slides": slides_data,
     }
     manifest_path = out_dir / "gemini_manifest.json"

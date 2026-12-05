@@ -320,3 +320,28 @@ def test_antigravity_ide_backend_waits_through_idle_polls_until_subagent_writes_
         raw = ide_backend.generate_slide_image("Render slide", lpath.read_bytes(), ppath.read_bytes())
         assert raw == out_bytes
         assert polls["count"] >= 4
+
+
+def test_gemini_manifest_includes_pixel_zones_swatches_and_styling_json(tmp_path: Path):
+    job = _make_job(tmp_path)
+    work_dir = job.layout_ref_path.parent
+    (work_dir / "layout_pixel_zones.png").write_bytes(b"PNG_ZONE")
+    (work_dir / "palette_swatches.png").write_bytes(b"PNG_SWATCH")
+    (work_dir / "layout_telemetry.json").write_text(json.dumps({"archetype": "split-comparison", "avg_whitespace_pct": 61.5}), encoding="utf-8")
+    (work_dir / "palette_styling.json").write_text(json.dumps({"style_id": "obsidian-dark", "display_name": "Obsidian Dark", "styling_principles": ["High contrast matte obsidian"]}), encoding="utf-8")
+    curated_dir = work_dir / "curated_refs"
+    curated_dir.mkdir(exist_ok=True)
+    Image.new("RGB", (600, 750), (15, 15, 18)).save(curated_dir / "layout_slide_cover.png")
+
+    manifest_path = export_gemini_antigravity_manifest(job, out_dir=tmp_path / "agy_multi")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    slide1 = manifest["slides"][0]
+    assert manifest["pixel_zones_path"].endswith("layout_pixel_zones.png")
+    assert manifest["palette_swatches_path"].endswith("palette_swatches.png")
+    assert any(p.endswith("layout_slide_cover.png") for p in slide1["images"])
+    assert any(p.endswith("layout_pixel_zones.png") for p in slide1["images"])
+    assert any(p.endswith("palette_swatches.png") for p in slide1["images"])
+    assert "STUDIO 1:1 REPLICATION LOCK" in slide1["prompt"]
+    assert "High contrast matte obsidian" in slide1["prompt"]
+    assert "split-comparison" in slide1["prompt"]
+

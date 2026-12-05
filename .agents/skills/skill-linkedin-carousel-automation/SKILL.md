@@ -27,13 +27,13 @@ Never select a random layout/palette first or render slides blind. Follow this e
      - **`carousel-color-design-system`** ([../carousel-color-design-system/SKILL.md](../carousel-color-design-system/SKILL.md))
      - **`gemini-antigravity-carousel`** ([../gemini-antigravity-carousel/SKILL.md](../gemini-antigravity-carousel/SKILL.md))
      - **`flux-carousel-prompt-engineer`** ([../flux-carousel-prompt-engineer/SKILL.md](../flux-carousel-prompt-engineer/SKILL.md))
-   - Adjust the prompt (`flux_job.json`) to merge today's topic copy cleanly with Image 1's spatial grid and Image 2's descriptive color mood (zero raw `#RRGGBB` text on slides; concise headlines <= 4 words; subtext <= 6 words).
-4. **Step 4 — Generate Inside Antigravity IDE With 3 Inputs + Loaded Skills:**
-   - Pass ALL **3 Explicit Inputs** alongside the **Loaded Skills**:
-     1. **Input 1:** Chosen **Layout Reference Image** (`layout_ref.png`)
-     2. **Input 2:** Chosen **Color Palette Reference Image** (`palette_ref.jpg`)
-     3. **Input 3:** **Engineered Image Generation Prompt** (crafted with **Loaded Skills**: `ai-image-generation`, `carousel-layout-library`, `carousel-color-design-system`, `gemini-antigravity-carousel`)
-   - Generate via Antigravity IDE (`image-generator` subagent / `AntigravityIdeImageBackend`), normalize cleanly to `1080x1350` (`4:5`) PNGs, export `carousel.pdf`, run pixel + copy QA (`review-bundle`), and visually verify every slide.
+   - Adjust the prompt (`flux_job.json` & `gemini_manifest.json`) with **Studio 1:1 Replication Lock**: preserve Image 1's exact layout grid, typography weights/scale, card geometry, safe margins, texture, and footer bar — change **ONLY** the written topic copy (`quoted_headline <= 4 words`, `quoted_body <= 6 words`), swap **ONLY** the 3D illustration prop to depict today's concept, and apply the Color Palette Reference + Color Print Swatch Strip + `palette_styling.json` cleanly (zero raw `#RRGGBB` text on slides).
+4. **Step 4 — Generate Inside Antigravity IDE With Full Multi-Reference Inputs + Loaded Skills:**
+   - Every slide generation call inside Antigravity IDE (`image-generator` / `AntigravityIdeImageBackend`) MUST supply:
+     1. **Input 1 (Per-Role Layout + Pixel Overlay):** `curated_refs/layout_slide_{cover,body,cta}.png` + **Pixel-by-Pixel Zone & Edge Image** (`layout_pixel_zones.png`) + `layout_telemetry.json`
+     2. **Input 2 (Palette Reference + Color Print + Styling JSON):** `palette_ref.*` + **Color Print Swatch Strip** (`palette_swatches.png`) + **`palette_styling.json`** (descriptive color mood & styling principles)
+     3. **Input 3 (Engineered 1:1 Clone Prompt):** Topic copy + 3D prop swap + negative prompt built with **Loaded Skills** (`skill-linkedin-carousel-automation`, `ai-image-generation`, `carousel-layout-library`, `carousel-color-design-system`, `gemini-antigravity-carousel`, `flux-carousel-prompt-engineer`)
+   - Normalize outputs to `1080x1350` (`4:5`) PNGs, export `carousel.pdf`, run pixel + copy QA (`review-bundle`), and visually verify zero AI-generic artifacts.
 
 ---
 

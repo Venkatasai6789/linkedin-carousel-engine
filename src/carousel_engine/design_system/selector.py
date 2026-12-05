@@ -394,6 +394,45 @@ def select_curated_design_refs(
         layout_spec_json_path=l_spec_rel if l_spec_rel.exists() else None,
     )
 
+    # Copy pixel-by-pixel telemetry JSON, zone overlay image, palette styling JSON, swatch strip & per-role slides
+    import shutil
+
+    zone_rel = Path(str(layout_pick.get("zone_overlay_path", "")))
+    if zone_rel and zone_rel.exists():
+        shutil.copy2(zone_rel, work_dir / "layout_pixel_zones.png")
+    if l_spec_rel.exists():
+        shutil.copy2(l_spec_rel, work_dir / "layout_telemetry.json")
+
+    style_id_str = str(palette_pick["primary_style"])
+    style_dir = design_system_root / "palettes_by_style" / style_id_str
+    swatch_src = style_dir / "style_swatches.png"
+    style_json_src = style_dir / "style_spec.json"
+    if swatch_src.exists():
+        shutil.copy2(swatch_src, work_dir / "palette_swatches.png")
+    if style_json_src.exists():
+        style_data = json.loads(style_json_src.read_text(encoding="utf-8"))
+        palette_styling_payload = {
+            "style_id": style_id_str,
+            "display_name": style_data.get("display_name", style_id_str),
+            "description": style_data.get("description", ""),
+            "styling_principles": style_data.get("styling_principles", []),
+            "measured_tokens": pal_tokens,
+        }
+        (work_dir / "palette_styling.json").write_text(json.dumps(palette_styling_payload, indent=2), encoding="utf-8")
+
+    # Save per-role slide layout templates (cover, body, cta) when multi-slide deck slides exist on disk
+    all_slide_paths = [Path(str(s)) for s in layout_pick.get("slide_paths", [])]  # type: ignore[arg-type]
+    if all_slide_paths:
+        role_map = {
+            "cover": all_slide_paths[0],
+            "body": all_slide_paths[min(2, len(all_slide_paths) - 1)] if len(all_slide_paths) >= 3 else all_slide_paths[min(1, len(all_slide_paths) - 1)],
+            "cta": all_slide_paths[-1],
+        }
+        for role_name, src_p in role_map.items():
+            if src_p.exists():
+                with Image.open(src_p) as rim:
+                    rim.convert("RGB").save(curated_refs_dir / f"layout_slide_{role_name}.png")
+
     l_id = f"{layout_pick['source_id']}|sha:{_file_sha16(layout_file)}"
     p_id = f"{palette_pick['source_id']}|sha:{_file_sha16(palette_file)}"
     return CuratedRefSelection(

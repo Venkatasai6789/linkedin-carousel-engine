@@ -15,14 +15,14 @@ Load this skill alongside **Root Node (`skill-linkedin-carousel-automation`)**, 
    Consult `.agents/skills/skill-linkedin-carousel-automation/SKILL.md` and `design_system/design_system_index.json` to pick:
    - **Image 1 (Layout Reference):** Structural archetype matching content intent (`split-comparison` for comparisons/showdowns, `structured-framework-grid` for checklists/architectures, `editorial-typography` for stories, `hero-visual-narrative` for product walkthroughs).
    - **Image 2 (Color Palette Reference):** Polarity & palette tone matching BOTH content gravity and brand voice (`obsidian-dark` or `bold-corporate-blue` for serious security/CVEs/engineering teardowns; `warm-editorial` or `clean-light-minimal` for thoughtful essays/playbooks).
-3. **Engineer 3-Input Multimodal Prompt (`flux_job.json`):**
-   Translate pixel-extracted palette tokens into descriptive lighting & color-mood language (NEVER emit raw `#RRGGBB` hex literals into rendered slide text!), lock `quoted_headline <= 4 words` and `quoted_body <= 6 words`, strip all third-party source logos/domains, and brand footer cleanly (`P Venkata Sai`).
-4. **Generate in Antigravity IDE With 3 Explicit Inputs + Loaded Skills:**
+3. **Engineer 1:1 Studio Replication Prompt (`flux_job.json` & `gemini_manifest.json`):**
+   Embed **Studio 1:1 Replication Lock**: treat Layout Image 1 as an exact editorial template whose layout geometry, typography scale/weights, margins, borders, surface craft, and footer chrome stay **100% constant**. Change **ONLY** the written text for today's topic (`quoted_headline <= 4 words`, `quoted_body <= 6 words`), swap **ONLY** the 3D illustration prop in the focal zone to fit today's concept, and re-tint strictly via `palette_ref.*` + `palette_swatches.png` + `palette_styling.json` (NEVER emit raw `#RRGGBB` hex literals into rendered slide text, and strip all third-party source logos/domains in favor of `P Venkata Sai`).
+4. **Generate in Antigravity IDE With Full Multi-Reference Inputs + Loaded Skills:**
    Every slide generation call MUST supply:
-   - **Input 1:** Chosen **Layout Reference Image** (`layout_ref.png`)
-   - **Input 2:** Chosen **Color Palette Reference Image** matching content & voice (`palette_ref.jpg`)
-   - **Input 3:** **Engineered Prompt** (combining visual framing, typography copy, and negative prompt)
-   - **Loaded Skills:** `ai-image-generation` + `skill-linkedin-carousel-automation` + `carousel-layout-library` + `carousel-color-design-system` + `gemini-antigravity-carousel`
+   - **Input 1 (Per-Role Layout + Pixel Zone Overlay + Layout JSON):** `layout_slide_{cover,body,cta}.png` + **`layout_pixel_zones.png`** + `layout_telemetry.json`
+   - **Input 2 (Palette Reference + Swatch Color Print + Styling JSON):** `palette_ref.*` + **`palette_swatches.png`** + **`palette_styling.json`**
+   - **Input 3 (Engineered 1:1 Clone Prompt):** Topic copy, 3D prop swap matching topic, negative prompt against generic AI glossy blobs
+   - **Loaded Skills:** `ai-image-generation` + `skill-linkedin-carousel-automation` + `carousel-layout-library` + `carousel-color-design-system` + `gemini-antigravity-carousel` + `flux-carousel-prompt-engineer`
 
 ## Quality & Rendering Guardrails
 - Output aspect ratio: `4:5` portrait normalized cleanly to `1080x1350` PNGs -> `carousel.pdf`.

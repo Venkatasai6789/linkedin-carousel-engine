@@ -228,6 +228,15 @@ _OFF_TOPIC_PENALTY_TERMS = (
     "photography-carousel",
     "photographers",
     "side-hustle",
+    "digital-marketing-services",
+    "coach-link",
+)
+_TECH_LAYOUT_BOOST_TERMS = (
+    "tech-solutions",
+    "scalable-technology",
+    "ai-app-builder",
+    "ai-agent-solutions",
+    "positioning",
 )
 
 
@@ -294,6 +303,9 @@ def select_curated_design_refs(
             score += 8 - 2 * cat_prefs.index(cat)
         name_tokens = set(org.replace("-", " ").split()) | set(cat.replace("-", " ").split())
         score += min(12, 4 * len(content_tokens & name_tokens))
+        if domain in {TrendDomain.CYBERSECURITY, TrendDomain.SOFTWARE_ENGINEERING, TrendDomain.AI_TOOLS, TrendDomain.FULL_STACK}:
+            if any(good in org for good in _TECH_LAYOUT_BOOST_TERMS):
+                score += 10
         if any(bad in org for bad in _OFF_TOPIC_PENALTY_TERMS):
             score -= 30
         return (unblocked, score, sid)

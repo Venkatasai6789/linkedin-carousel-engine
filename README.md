@@ -8,7 +8,7 @@
 [![Daily Cloud Prep Bundle](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-prep-bundle.yml/badge.svg)](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-prep-bundle.yml)
 [![Daily LinkedIn Auto-Post](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-linkedin-autopost.yml/badge.svg)](https://github.com/Venkatasai6789/linkedin-carousel-engine/actions/workflows/daily-linkedin-autopost.yml)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-031802?style=flat-square&logo=python&logoColor=5FBA0E&labelColor=030303)](pyproject.toml)
-[![Pytest Suite](https://img.shields.io/badge/tests-90%20passed-5FBA0E?style=flat-square&logo=pytest&logoColor=F0F6EE&labelColor=030303)](tests/)
+[![Pytest Suite](https://img.shields.io/badge/tests-92%20passed-5FBA0E?style=flat-square&logo=pytest&logoColor=F0F6EE&labelColor=030303)](tests/)
 [![Antigravity Pro](https://img.shields.io/badge/Antigravity-Pro%20%7C%20nano--banana--2.1-031802?style=flat-square&logo=googlegemini&logoColor=5FBA0E&labelColor=030303)](src/carousel_engine/generators/gemini_antigravity.py)
 
 **End-to-end automated LinkedIn carousel production & publishing system** pairing high-resolution Pinterest layout/palette acquisition, pixel-by-pixel design extraction, 3-input **Antigravity Pro / Gemini** multimodal generation, multimodal pre-publish QA verification, and a zero-drain Windows Watchtower + GitHub Actions scheduler.
@@ -175,6 +175,7 @@ uv run playwright install chromium
 | `prepare-bundle [--date YYYY-MM-DD] [--dynamic-pinterest]` | Build portable `queue/YYYY-MM-DD/` cloud prep handoff bundle |
 | `batch-prepare [--days 2] [--dynamic-pinterest] [--push]` | Pre-generate upcoming carousels (Pinterest refs + Antigravity Pro images + QA) & push organized `queue/` |
 | `harvest-carousels [--target-count 220]` | Scrape 200+ high-res LinkedIn carousel images across Pinterest, Behance, PostNitro & others (excluding webdesigns) |
+| `organize-carousels [--force]` | Analyze pixel-by-pixel + Vision grids, split multi-slide mockups into `slide_XX.png` folders, and index single slides |
 | `review-bundle --date YYYY-MM-DD` | Run pixel swatch comparison + `gemini-3.8-flash` pre-publish QA audit |
 | `watchtower-run --once --watch-window-minutes 15 --power-after hibernate` | Poll GitHub queue, render/review/publish live, sync state, and hibernate |
 | `watchtower-install --time 08:45 --watch-window-minutes 15 --power-after hibernate` | Register `LinkedInAutopostWatchtower_1` daily wake task in Windows |

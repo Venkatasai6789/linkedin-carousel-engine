@@ -109,6 +109,7 @@ from carousel_engine.pinterest.downloader import (
     scrape_pinterest_search_pins,
 )
 from carousel_engine.pinterest.harvester import harvest_linkedin_carousels
+from carousel_engine.pinterest.splitter import organize_carousel_library
 from carousel_engine.pinterest.oauth import run_local_oauth_flow
 from carousel_engine.prompt_engineer.engine import (
     GeminiPromptEngineerBackend,
@@ -285,6 +286,35 @@ def harvest_carousels_cmd(
         f"Harvested {summary.total_saved}/{summary.target_count} high-res carousel images -> {summary.out_dir}\n"
         f"Platforms: {summary.platforms}\n"
         f"Index: {summary.index_path}"
+    )
+
+
+@app.command("organize-carousels")
+def organize_carousels_cmd(
+    images_dir: Path = typer.Option(Path("assets/carousel_library/images"), help="Source images directory"),
+    organized_root: Path = typer.Option(Path("assets/carousel_library/organized"), help="Organized output root"),
+    library_index: Path = typer.Option(Path("assets/carousel_library/library_index.json"), help="Library index JSON to reconcile"),
+    pace_seconds: float = typer.Option(1.0, min=0.0, help="Delay between Gemini Vision calls"),
+    force: bool = typer.Option(False, help="Re-analyze cached images from scratch"),
+) -> None:
+    """Analyze each carousel image pixel-by-pixel + Vision, split multi-slide sheets, and organize into named folders."""
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        typer.echo("Set GEMINI_API_KEY first for Vision grid classification.", err=True)
+        raise typer.Exit(code=1)
+    summary = organize_carousel_library(
+        images_dir=images_dir,
+        organized_root=organized_root,
+        library_index_path=library_index,
+        api_key=api_key,
+        pace_seconds=pace_seconds,
+        force=force,
+    )
+    typer.echo(
+        f"Organized {summary.total_source_images} source images (pruned {summary.reconciled_deleted} deleted):\n"
+        f"  Multi-slide decks: {summary.multi_slide_decks} -> {summary.cropped_sub_slides} cropped slides\n"
+        f"  Single slides: {summary.single_slides}\n"
+        f"  Index: {summary.index_path}"
     )
 
 

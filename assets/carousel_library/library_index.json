@@ -1,182 +1,13 @@
 {
-  "total": 220,
+  "total": 161,
   "platforms": {
-    "postnitro": 12,
-    "pinterest": 182,
-    "behance": 20,
-    "dochipo": 3,
+    "pinterest": 141,
+    "behance": 17,
+    "dochipo": 1,
     "canva": 1,
-    "slidemodel": 2
+    "slidemodel": 1
   },
   "items": [
-    {
-      "item_id": "carousel_001",
-      "platform": "postnitro",
-      "query": "postnitro linkedin carousel templates",
-      "title": "PostNitro design LinkedIn carousel slide 4",
-      "source_page_url": "https://postnitro.ai/templates",
-      "image_url": "https://postnitro.ai/images/templates/design/page-4.webp",
-      "local_path": "assets\\carousel_library\\images\\carousel_001_postnitro_51af8f298f.webp",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "51af8f298f2c576e120cf148b14ab3a12451f2cf59db331b5129faf8cce3a7a1",
-      "file_bytes": 13478
-    },
-    {
-      "item_id": "carousel_002",
-      "platform": "postnitro",
-      "query": "postnitro linkedin carousel templates",
-      "title": "PostNitro automate LinkedIn carousel slide 2",
-      "source_page_url": "https://postnitro.ai/templates",
-      "image_url": "https://postnitro.ai/images/templates/automate/page-2.webp",
-      "local_path": "assets\\carousel_library\\images\\carousel_002_postnitro_4f53ff5e3f.webp",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "4f53ff5e3fc1f8103fed41636e3170be46de24d1a94accc4d212be40796c6878",
-      "file_bytes": 29926
-    },
-    {
-      "item_id": "carousel_003",
-      "platform": "postnitro",
-      "query": "postnitro linkedin carousel templates",
-      "title": "PostNitro design LinkedIn carousel slide 1",
-      "source_page_url": "https://postnitro.ai/templates",
-      "image_url": "https://postnitro.ai/images/templates/design/page-1.webp",
-      "local_path": "assets\\carousel_library\\images\\carousel_003_postnitro_9b1464b2f3.webp",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "9b1464b2f32ac2c783163ad1dd11c26b6a4c259770a254780360a707436e73fa",
-      "file_bytes": 26772
-    },
-    {
-      "item_id": "carousel_004",
-      "platform": "postnitro",
-      "query": "postnitro linkedin carousel templates",
-      "title": "PostNitro automate LinkedIn carousel slide 1",
-      "source_page_url": "https://postnitro.ai/templates",
-      "image_url": "https://postnitro.ai/images/templates/automate/page-1.webp",
-      "local_path": "assets\\carousel_library\\images\\carousel_004_postnitro_211e0afd01.webp",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "211e0afd0113dd538d9999eb8a0bdbed7c3799336199d2b89b40ac477560a785",
-      "file_bytes": 38072
-    },
-    {
-      "item_id": "carousel_005",
-      "platform": "postnitro",
-      "query": "postnitro linkedin carousel templates",
-      "title": "PostNitro design LinkedIn carousel slide 3",
-      "source_page_url": "https://postnitro.ai/templates",
-      "image_url": "https://postnitro.ai/images/templates/design/page-3.webp",
-      "local_path": "assets\\carousel_library\\images\\carousel_005_postnitro_d619d0ceae.webp",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "d619d0ceaecc71a4fc0936183435a38a2b46a4509fdaa872844704166140297e",
-      "file_bytes": 76142
-    },
-    {
-      "item_id": "carousel_006",
-      "platform": "postnitro",
-      "query": "postnitro linkedin carousel templates",
-      "title": "PostNitro automate LinkedIn carousel slide 3",
-      "source_page_url": "https://postnitro.ai/templates",
-      "image_url": "https://postnitro.ai/images/templates/automate/page-3.webp",
-      "local_path": "assets\\carousel_library\\images\\carousel_006_postnitro_625e7de8de.webp",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "625e7de8de9983efb109939d9eb02ca3370e4271545692e2f6df2aa243f36b43",
-      "file_bytes": 66372
-    },
-    {
-      "item_id": "carousel_007",
-      "platform": "postnitro",
-      "query": "postnitro linkedin carousel templates",
-      "title": "PostNitro design LinkedIn carousel slide 2",
-      "source_page_url": "https://postnitro.ai/templates",
-      "image_url": "https://postnitro.ai/images/templates/design/page-2.webp",
-      "local_path": "assets\\carousel_library\\images\\carousel_007_postnitro_5c4f3e5c4f.webp",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "5c4f3e5c4f6c4990e438ebb1baffd92632aea3cf79afd66038964691ee5df31a",
-      "file_bytes": 33830
-    },
-    {
-      "item_id": "carousel_008",
-      "platform": "postnitro",
-      "query": "postnitro linkedin carousel templates",
-      "title": "PostNitro automate LinkedIn carousel slide 4",
-      "source_page_url": "https://postnitro.ai/templates",
-      "image_url": "https://postnitro.ai/images/templates/automate/page-4.webp",
-      "local_path": "assets\\carousel_library\\images\\carousel_008_postnitro_a8bb7f1f55.webp",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "a8bb7f1f5546ed2b6f0f5db2245b67cd9e9cd4a5d41208428748f56e515e51ae",
-      "file_bytes": 27322
-    },
-    {
-      "item_id": "carousel_009",
-      "platform": "postnitro",
-      "query": "postnitro linkedin carousel templates",
-      "title": "PostNitro schedule LinkedIn carousel slide 1",
-      "source_page_url": "https://postnitro.ai/templates",
-      "image_url": "https://postnitro.ai/images/templates/schedule/page-1.webp",
-      "local_path": "assets\\carousel_library\\images\\carousel_009_postnitro_455019c1ad.webp",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "455019c1ad0c7b6840b01580bbafe6cdd541ecb094af69e3b8f23be5aa0c484f",
-      "file_bytes": 54442
-    },
-    {
-      "item_id": "carousel_010",
-      "platform": "postnitro",
-      "query": "postnitro linkedin carousel templates",
-      "title": "PostNitro schedule LinkedIn carousel slide 3",
-      "source_page_url": "https://postnitro.ai/templates",
-      "image_url": "https://postnitro.ai/images/templates/schedule/page-3.webp",
-      "local_path": "assets\\carousel_library\\images\\carousel_010_postnitro_ad661021dd.webp",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "ad661021dd21a18322da5ab4a87e38ef62b905ddda54058cacffe5abd157d7fb",
-      "file_bytes": 32616
-    },
-    {
-      "item_id": "carousel_011",
-      "platform": "postnitro",
-      "query": "postnitro linkedin carousel templates",
-      "title": "PostNitro schedule LinkedIn carousel slide 4",
-      "source_page_url": "https://postnitro.ai/templates",
-      "image_url": "https://postnitro.ai/images/templates/schedule/page-4.webp",
-      "local_path": "assets\\carousel_library\\images\\carousel_011_postnitro_5d9161c4d9.webp",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "5d9161c4d97ddc952fc01c4304d0769115ce6f2048a96389b1d0bbd64a658ccb",
-      "file_bytes": 30190
-    },
-    {
-      "item_id": "carousel_012",
-      "platform": "postnitro",
-      "query": "postnitro linkedin carousel templates",
-      "title": "PostNitro schedule LinkedIn carousel slide 2",
-      "source_page_url": "https://postnitro.ai/templates",
-      "image_url": "https://postnitro.ai/images/templates/schedule/page-2.webp",
-      "local_path": "assets\\carousel_library\\images\\carousel_012_postnitro_cdff25be77.webp",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "cdff25be77d5d6efd4ad518bfa6166a7971f1059f7549a061d3a0521aed2bccf",
-      "file_bytes": 77834
-    },
     {
       "item_id": "carousel_013",
       "platform": "pinterest",
@@ -204,20 +35,6 @@
       "aspect_ratio": 0.8,
       "sha256": "bf1c7a46e1cc3143f547859d5e1dbbb241f94addc0c127b3c5de9a34e30efaa7",
       "file_bytes": 346832
-    },
-    {
-      "item_id": "carousel_015",
-      "platform": "pinterest",
-      "query": "linkedin carousel design",
-      "title": "linkedin carousel design",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+design",
-      "image_url": "https://i.pinimg.com/originals/2c/0e/dc/2c0edc1e5d9c9c89ea57f27329948fcd.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_015_pinterest_4e98d044bf.jpg",
-      "width": 1440,
-      "height": 1800,
-      "aspect_ratio": 0.8,
-      "sha256": "4e98d044bf2f8b98fc96b99ffda39c6da3566920e3226b1335a3c6128270c15a",
-      "file_bytes": 121891
     },
     {
       "item_id": "carousel_016",
@@ -248,20 +65,6 @@
       "file_bytes": 133948
     },
     {
-      "item_id": "carousel_018",
-      "platform": "pinterest",
-      "query": "linkedin carousel design",
-      "title": "linkedin carousel design",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+design",
-      "image_url": "https://i.pinimg.com/originals/08/d0/bc/08d0bc910698909e019d86a6f45b6c82.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_018_pinterest_bebc4c565d.png",
-      "width": 1000,
-      "height": 1500,
-      "aspect_ratio": 0.667,
-      "sha256": "bebc4c565d13ccea97d7f712e726545c6d43f87abf6acdedfe7e2994f1176157",
-      "file_bytes": 368746
-    },
-    {
       "item_id": "carousel_019",
       "platform": "pinterest",
       "query": "linkedin carousel design",
@@ -274,90 +77,6 @@
       "aspect_ratio": 0.6,
       "sha256": "8be4d14518a436a022769947b8800290c70c1dbd83c73dc8eb3d104a2bbca9a5",
       "file_bytes": 2462438
-    },
-    {
-      "item_id": "carousel_020",
-      "platform": "pinterest",
-      "query": "linkedin carousel post template",
-      "title": "linkedin carousel post template",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+post+template",
-      "image_url": "https://i.pinimg.com/originals/83/66/c7/8366c71f9235e22de31f686b8ae104a2.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_020_pinterest_f9085694dc.png",
-      "width": 1000,
-      "height": 1500,
-      "aspect_ratio": 0.667,
-      "sha256": "f9085694dc5f553a348dcec74a295bed20f35a048b3bd51230e643979119dd95",
-      "file_bytes": 230434
-    },
-    {
-      "item_id": "carousel_021",
-      "platform": "pinterest",
-      "query": "linkedin carousel post template",
-      "title": "linkedin carousel post template",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+post+template",
-      "image_url": "https://i.pinimg.com/originals/95/99/d3/9599d3f982a0dd85a46711c2dc63ba33.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_021_pinterest_ae24bf32ed.jpg",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "ae24bf32ed963ace912b8a485c2deb3d783054c5c701838b97eb084a90c1ea75",
-      "file_bytes": 178561
-    },
-    {
-      "item_id": "carousel_022",
-      "platform": "pinterest",
-      "query": "linkedin carousel design",
-      "title": "linkedin carousel design",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+design",
-      "image_url": "https://i.pinimg.com/originals/6e/74/cc/6e74cc403bda82236648893830073d39.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_022_pinterest_726f5d91f7.jpg",
-      "width": 736,
-      "height": 1104,
-      "aspect_ratio": 0.667,
-      "sha256": "726f5d91f7f2940407f102f14a8fb0911a3159388252f5ba4e2904d80ca2c37f",
-      "file_bytes": 48145
-    },
-    {
-      "item_id": "carousel_023",
-      "platform": "pinterest",
-      "query": "linkedin carousel post template",
-      "title": "linkedin carousel post template",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+post+template",
-      "image_url": "https://i.pinimg.com/originals/69/ab/8f/69ab8f1e5ce1130b8c7a0f4422ab3af8.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_023_pinterest_cdeaac3552.jpg",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "cdeaac355212e3986af92416d9657f91a7088f9d2800006dc7bc86f19a39cccc",
-      "file_bytes": 120874
-    },
-    {
-      "item_id": "carousel_024",
-      "platform": "pinterest",
-      "query": "linkedin carousel post template",
-      "title": "linkedin carousel post template",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+post+template",
-      "image_url": "https://i.pinimg.com/originals/bc/2e/fe/bc2efe76ef09a6d438e0962a85f0dd39.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_024_pinterest_c1b16eb728.png",
-      "width": 1000,
-      "height": 1500,
-      "aspect_ratio": 0.667,
-      "sha256": "c1b16eb7287b137b12c91882dbf5d1da41643760b13306108c42727eb3336fc1",
-      "file_bytes": 246853
-    },
-    {
-      "item_id": "carousel_025",
-      "platform": "pinterest",
-      "query": "linkedin carousel post template",
-      "title": "linkedin carousel post template",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+post+template",
-      "image_url": "https://i.pinimg.com/originals/6a/85/e1/6a85e16f2805d47a8602df673a02f150.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_025_pinterest_29e89d834f.jpg",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "29e89d834f22d10b22229387b606235c621bc1d2be94e2c79e761a353ad4ab3c",
-      "file_bytes": 89071
     },
     {
       "item_id": "carousel_026",
@@ -416,20 +135,6 @@
       "file_bytes": 3674311
     },
     {
-      "item_id": "carousel_030",
-      "platform": "pinterest",
-      "query": "linkedin carousel cover slide",
-      "title": "linkedin carousel cover slide",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+cover+slide",
-      "image_url": "https://i.pinimg.com/originals/a6/9e/74/a69e74cc8485a1a2acab016af909c469.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_030_pinterest_1f5ab93ecb.jpg",
-      "width": 1350,
-      "height": 1687,
-      "aspect_ratio": 0.8,
-      "sha256": "1f5ab93ecba69fb45fb133a8e19dabdd0121685e965d98a6b36e05c81e078594",
-      "file_bytes": 155185
-    },
-    {
       "item_id": "carousel_031",
       "platform": "pinterest",
       "query": "linkedin carousel cover slide",
@@ -472,20 +177,6 @@
       "file_bytes": 104158
     },
     {
-      "item_id": "carousel_034",
-      "platform": "pinterest",
-      "query": "linkedin carousel cover slide",
-      "title": "linkedin carousel cover slide",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+cover+slide",
-      "image_url": "https://i.pinimg.com/originals/36/ff/6d/36ff6dc71d0565a080f72d1ef128f5dd.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_034_pinterest_b38464e716.jpg",
-      "width": 1000,
-      "height": 1291,
-      "aspect_ratio": 0.775,
-      "sha256": "b38464e716ad552161a2175f50888497c0d0532ae295e8e304ba021aaa7ed916",
-      "file_bytes": 149144
-    },
-    {
       "item_id": "carousel_035",
       "platform": "pinterest",
       "query": "linkedin carousel cover slide",
@@ -498,34 +189,6 @@
       "aspect_ratio": 0.6,
       "sha256": "e01501a4db703baafc42831f5f832b1d013d2134542e5dbc8a4847924d64ee93",
       "file_bytes": 1561193
-    },
-    {
-      "item_id": "carousel_036",
-      "platform": "pinterest",
-      "query": "linkedin carousel design",
-      "title": "linkedin carousel design",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+design",
-      "image_url": "https://i.pinimg.com/originals/73/7f/14/737f1450d6cbf0a2048985c221648b8c.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_036_pinterest_ad8cff626a.png",
-      "width": 1024,
-      "height": 1536,
-      "aspect_ratio": 0.667,
-      "sha256": "ad8cff626a4c5448dec1f84e04a483edf2b9721c3759d12c199b8b82f205cb8a",
-      "file_bytes": 1889843
-    },
-    {
-      "item_id": "carousel_037",
-      "platform": "pinterest",
-      "query": "linkedin carousel typography layout",
-      "title": "linkedin carousel typography layout",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+typography+layout",
-      "image_url": "https://i.pinimg.com/originals/92/8a/3b/928a3bd30b18ea729d7903e9be68742c.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_037_pinterest_5e443a9966.jpg",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "5e443a9966a85abb269ed22ddafea40fce82a21e10083566ab770e648970043f",
-      "file_bytes": 204890
     },
     {
       "item_id": "carousel_038",
@@ -836,20 +499,6 @@
       "file_bytes": 158095
     },
     {
-      "item_id": "carousel_060",
-      "platform": "pinterest",
-      "query": "educational linkedin carousel post",
-      "title": "educational linkedin carousel post",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=educational+linkedin+carousel+post",
-      "image_url": "https://i.pinimg.com/originals/f1/a6/aa/f1a6aa5d304fba97e8ff1f679c8ebefa.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_060_pinterest_17f7169b8a.jpg",
-      "width": 1088,
-      "height": 1344,
-      "aspect_ratio": 0.81,
-      "sha256": "17f7169b8a8de5534055fc8b8de81ec88fb1f59ff47eae49872948e975aafef0",
-      "file_bytes": 123662
-    },
-    {
       "item_id": "carousel_061",
       "platform": "pinterest",
       "query": "educational linkedin carousel post",
@@ -1088,34 +737,6 @@
       "file_bytes": 151506
     },
     {
-      "item_id": "carousel_078",
-      "platform": "pinterest",
-      "query": "personal brand linkedin carousel",
-      "title": "personal brand linkedin carousel",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=personal+brand+linkedin+carousel",
-      "image_url": "https://i.pinimg.com/originals/ef/06/8d/ef068d35316ecba482223f95e348096d.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_078_pinterest_d2dc2e4ab6.jpg",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "d2dc2e4ab63429e0fdc435ccbc6321f1786cb18d7c3cfda44f3e72063038f401",
-      "file_bytes": 161393
-    },
-    {
-      "item_id": "carousel_079",
-      "platform": "pinterest",
-      "query": "personal brand linkedin carousel",
-      "title": "personal brand linkedin carousel",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=personal+brand+linkedin+carousel",
-      "image_url": "https://i.pinimg.com/originals/9b/cf/03/9bcf03035b55b0f7619d6756ccf620de.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_079_pinterest_0c5062ae7c.jpg",
-      "width": 2000,
-      "height": 2500,
-      "aspect_ratio": 0.8,
-      "sha256": "0c5062ae7c5139099a1f85d2801a7f7a59663bd73ac2045ac5be1404e7dda177",
-      "file_bytes": 262160
-    },
-    {
       "item_id": "carousel_080",
       "platform": "pinterest",
       "query": "marketing linkedin carousel slide",
@@ -1144,48 +765,6 @@
       "file_bytes": 2187521
     },
     {
-      "item_id": "carousel_082",
-      "platform": "pinterest",
-      "query": "personal brand linkedin carousel",
-      "title": "personal brand linkedin carousel",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=personal+brand+linkedin+carousel",
-      "image_url": "https://i.pinimg.com/originals/93/35/53/933553a18a78f04b44f566fae00643dc.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_082_pinterest_f1c327b7b9.jpg",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "f1c327b7b9c08bbe6c83eff25c4178e19a49681b095b8268984400012fd8870e",
-      "file_bytes": 153826
-    },
-    {
-      "item_id": "carousel_083",
-      "platform": "pinterest",
-      "query": "personal brand linkedin carousel",
-      "title": "personal brand linkedin carousel",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=personal+brand+linkedin+carousel",
-      "image_url": "https://i.pinimg.com/originals/2e/04/ad/2e04ad22175753e75605d7d27afc5fc5.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_083_pinterest_e221cec63a.png",
-      "width": 1750,
-      "height": 2625,
-      "aspect_ratio": 0.667,
-      "sha256": "e221cec63a8199766a2249b7c6f50ff2ee81464fd3ce59db51a6e5b712a418e2",
-      "file_bytes": 2800060
-    },
-    {
-      "item_id": "carousel_084",
-      "platform": "pinterest",
-      "query": "personal brand linkedin carousel",
-      "title": "personal brand linkedin carousel",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=personal+brand+linkedin+carousel",
-      "image_url": "https://i.pinimg.com/originals/7b/9c/cc/7b9cccbc5d086f569b1d6aca569cae41.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_084_pinterest_44cfeb97bf.jpg",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "44cfeb97bfe83c3738eb95d6718c4f60e837cd6ecbbd5506fa45dddcab6322d6",
-      "file_bytes": 144494
-    },
-    {
       "item_id": "carousel_085",
       "platform": "pinterest",
       "query": "social media carousel post design",
@@ -1198,20 +777,6 @@
       "aspect_ratio": 0.747,
       "sha256": "273c6adcae3f8bd316b6e2472c337af80362bde7c119ce1d1af79c689c939728",
       "file_bytes": 337861
-    },
-    {
-      "item_id": "carousel_086",
-      "platform": "pinterest",
-      "query": "personal brand linkedin carousel",
-      "title": "personal brand linkedin carousel",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=personal+brand+linkedin+carousel",
-      "image_url": "https://i.pinimg.com/originals/fa/ba/f0/fabaf0feb27f8bd871d02661305d6ad8.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_086_pinterest_9bca55db58.jpg",
-      "width": 1440,
-      "height": 1800,
-      "aspect_ratio": 0.8,
-      "sha256": "9bca55db586cde81be50f4c15ab36c08a53bb2a81e14d7bb45e9050b639ceb39",
-      "file_bytes": 157575
     },
     {
       "item_id": "carousel_087",
@@ -1298,76 +863,6 @@
       "file_bytes": 208980
     },
     {
-      "item_id": "carousel_093",
-      "platform": "pinterest",
-      "query": "social media carousel post design",
-      "title": "social media carousel post design",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=social+media+carousel+post+design",
-      "image_url": "https://i.pinimg.com/originals/87/a8/c3/87a8c37a2a5baf21ed3b68da1b8a6373.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_093_pinterest_8917ff317a.png",
-      "width": 1092,
-      "height": 1440,
-      "aspect_ratio": 0.758,
-      "sha256": "8917ff317a3537c4413a024889160f8613c1bf156b978a8c634ac8634c92446f",
-      "file_bytes": 1674110
-    },
-    {
-      "item_id": "carousel_094",
-      "platform": "pinterest",
-      "query": "social media carousel post design",
-      "title": "social media carousel post design",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=social+media+carousel+post+design",
-      "image_url": "https://i.pinimg.com/originals/39/54/b2/3954b2fdf26e75063bf8a57fe7fac392.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_094_pinterest_82c58fed0b.png",
-      "width": 3125,
-      "height": 4688,
-      "aspect_ratio": 0.667,
-      "sha256": "82c58fed0b4365818a5680301ec43e135f7cd931bab3dac755c525bba7df814f",
-      "file_bytes": 3303082
-    },
-    {
-      "item_id": "carousel_095",
-      "platform": "pinterest",
-      "query": "social media carousel post design",
-      "title": "social media carousel post design",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=social+media+carousel+post+design",
-      "image_url": "https://i.pinimg.com/originals/a5/ef/fd/a5effd6249d1b7378dadf028c55eecd4.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_095_pinterest_71a7e149bd.png",
-      "width": 3375,
-      "height": 4219,
-      "aspect_ratio": 0.8,
-      "sha256": "71a7e149bd8ed83f62c982782dfabd0139ac7558ef0d3e2bf23cec0b09631379",
-      "file_bytes": 12268001
-    },
-    {
-      "item_id": "carousel_096",
-      "platform": "pinterest",
-      "query": "dark editorial linkedin carousel",
-      "title": "dark editorial linkedin carousel",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=dark+editorial+linkedin+carousel",
-      "image_url": "https://i.pinimg.com/originals/57/60/c7/5760c770b61a097b560410b9b299f2bc.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_096_pinterest_d9b9f6d72f.jpg",
-      "width": 1170,
-      "height": 1461,
-      "aspect_ratio": 0.801,
-      "sha256": "d9b9f6d72f06cf21b1721bafb8e19070e00b1c849ade55f7dacf8f89b451266d",
-      "file_bytes": 82261
-    },
-    {
-      "item_id": "carousel_097",
-      "platform": "pinterest",
-      "query": "dark editorial linkedin carousel",
-      "title": "dark editorial linkedin carousel",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=dark+editorial+linkedin+carousel",
-      "image_url": "https://i.pinimg.com/originals/ec/0e/37/ec0e376fb1b97da56dbf6a56553c6ff0.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_097_pinterest_994c06a522.jpg",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "994c06a522986ed60a41b3705b5d29876d702f08a399dcdf38f393cb6c1707c9",
-      "file_bytes": 95791
-    },
-    {
       "item_id": "carousel_098",
       "platform": "pinterest",
       "query": "dark editorial linkedin carousel",
@@ -1422,20 +917,6 @@
       "aspect_ratio": 0.802,
       "sha256": "ba7fb3fcf9d2cf7e329c8a9b4d40ea4e0af72226a4441c9dd07f5a0401664d68",
       "file_bytes": 1457658
-    },
-    {
-      "item_id": "carousel_102",
-      "platform": "pinterest",
-      "query": "clean typography carousel slide",
-      "title": "clean typography carousel slide",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=clean+typography+carousel+slide",
-      "image_url": "https://i.pinimg.com/originals/c5/9f/90/c59f90a26f25e7e5d3f279a2f7c37a85.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_102_pinterest_849b4d0662.jpg",
-      "width": 1440,
-      "height": 1800,
-      "aspect_ratio": 0.8,
-      "sha256": "849b4d0662e33035557e8981fe0514229fc413bbd855511509c15182e7c10b2c",
-      "file_bytes": 171394
     },
     {
       "item_id": "carousel_103",
@@ -1618,20 +1099,6 @@
       "aspect_ratio": 0.8,
       "sha256": "13461203b47ecaaa4b34aa254c978c5ecd9df7f0b95de178b07352247880d86d",
       "file_bytes": 718239
-    },
-    {
-      "item_id": "carousel_116",
-      "platform": "pinterest",
-      "query": "linkedin carousel design template",
-      "title": "design attractive social media, instagram and linkedin carousels",
-      "source_page_url": "https://in.pinterest.com/pin/design-attractive-social-media-instagram-and-linkedin-carousels--870391065492131707/",
-      "image_url": "https://i.pinimg.com/originals/37/e1/0a/37e10a8030c0ba2fb90b5ebe403e18cd.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_116_pinterest_c43efa5fd7.jpg",
-      "width": 1000,
-      "height": 1500,
-      "aspect_ratio": 0.667,
-      "sha256": "c43efa5fd70b156579f69402cb654200777b5fa1cf4edf950cb43460b97b64fd",
-      "file_bytes": 152690
     },
     {
       "item_id": "carousel_117",
@@ -1900,20 +1367,6 @@
       "file_bytes": 713203
     },
     {
-      "item_id": "carousel_137",
-      "platform": "dochipo",
-      "query": "linkedin carousel design template",
-      "title": "How to Make a LinkedIn Carousel Post: A Guide with Templates",
-      "source_page_url": "https://www.dochipo.com/how-to-make-linkedin-carousel-post/",
-      "image_url": "https://www.dochipo.com/wp-content/uploads/2024/10/LinkedIn-Carousel-Business-1.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_137_dochipo_a96dd725a4.png",
-      "width": 1200,
-      "height": 1500,
-      "aspect_ratio": 0.8,
-      "sha256": "a96dd725a4f6f0d9f51c8bd38b5d8d96ca410412da59b099bb868c47eab1f177",
-      "file_bytes": 206253
-    },
-    {
       "item_id": "carousel_138",
       "platform": "pinterest",
       "query": "linkedin carousel design template",
@@ -1998,34 +1451,6 @@
       "file_bytes": 163328
     },
     {
-      "item_id": "carousel_144",
-      "platform": "slidemodel",
-      "query": "linkedin carousel design template",
-      "title": "5-Slide LinkedIn Carousel PPT Template - SlideModel",
-      "source_page_url": "https://slidemodel.com/templates/5-slide-linkedin-carousel-powerpoint-template/5-slide-linkedin-carousel-ppt-template/",
-      "image_url": "https://slidemodel.com/wp-content/uploads/85245-01-5-slide-linkedin-carousel-slide-powerpoint-template-1-870x1088.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_144_slidemodel_b415316977.jpg",
-      "width": 870,
-      "height": 1088,
-      "aspect_ratio": 0.8,
-      "sha256": "b415316977a0677497ee892298b25be0144e5d667491b0bc6b5d37aeee4c2019",
-      "file_bytes": 76610
-    },
-    {
-      "item_id": "carousel_145",
-      "platform": "dochipo",
-      "query": "linkedin carousel design template",
-      "title": "How to Make a LinkedIn Carousel Post: A Guide with Templates",
-      "source_page_url": "https://www.dochipo.com/how-to-make-linkedin-carousel-post/",
-      "image_url": "https://www.dochipo.com/wp-content/uploads/2024/10/LinkedIn-Carousel-HR-1.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_145_dochipo_6ddd870e35.png",
-      "width": 1200,
-      "height": 1500,
-      "aspect_ratio": 0.8,
-      "sha256": "6ddd870e356b82539ff65ff8a87710ec81a08fb23010532084c6da476820ce9c",
-      "file_bytes": 209838
-    },
-    {
       "item_id": "carousel_146",
       "platform": "behance",
       "query": "linkedin carousel design template",
@@ -2054,48 +1479,6 @@
       "file_bytes": 113612
     },
     {
-      "item_id": "carousel_148",
-      "platform": "behance",
-      "query": "linkedin carousel design template",
-      "title": "LinkedIn Carousel Design\\nInstagram | Social Media :: Behance",
-      "source_page_url": "https://www.behance.net/gallery/232178861/LinkedIn-Carousel-DesignInstagram-Social-Media",
-      "image_url": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200_webp/bce88d232178861.689717ff147e7.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_148_behance_d89004afdb.jpg",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "d89004afdb4778c4d24f202ea5e9757f0d052e719362cc367df99c35d8972636",
-      "file_bytes": 175212
-    },
-    {
-      "item_id": "carousel_149",
-      "platform": "behance",
-      "query": "linkedin carousel design template",
-      "title": "Instagram/LinkedIn Carousel Design :: Behance",
-      "source_page_url": "https://www.behance.net/gallery/199436257/InstagramLinkedIn-Carousel-Design",
-      "image_url": "https://mir-s3-cdn-cf.behance.net/project_modules/max_1200/1b9024199436257.66516ef33ef89.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_149_behance_86d7037c01.png",
-      "width": 1080,
-      "height": 1350,
-      "aspect_ratio": 0.8,
-      "sha256": "86d7037c0154c0838ae5ecc952e5d9f78b14ae69221dd7349f4d6708d30dd555",
-      "file_bytes": 628599
-    },
-    {
-      "item_id": "carousel_150",
-      "platform": "behance",
-      "query": "linkedin carousel design template",
-      "title": "LinkedIn Carousel Design | DesignYourWeb :: Behance",
-      "source_page_url": "https://www.behance.net/gallery/205897861/LinkedIn-Carousel-Design-DesignYourWeb",
-      "image_url": "https://mir-s3-cdn-cf.behance.net/project_modules/1400/893d9f205897861.66c3857e7bb43.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_150_behance_edefe6cdbd.jpg",
-      "width": 1400,
-      "height": 1750,
-      "aspect_ratio": 0.8,
-      "sha256": "edefe6cdbdb61621a299865865e7f07343598265a5aac6a0a96218a38bcc5823",
-      "file_bytes": 728259
-    },
-    {
       "item_id": "carousel_152",
       "platform": "pinterest",
       "query": "tech linkedin carousel design slides",
@@ -2108,62 +1491,6 @@
       "aspect_ratio": 0.667,
       "sha256": "23bcf765f371105f3bef0120ae9f43c2ed9b37eb9dcd7b5162cd504139137458",
       "file_bytes": 205115
-    },
-    {
-      "item_id": "carousel_161",
-      "platform": "pinterest",
-      "query": "minimalist linkedin carousel post design",
-      "title": "Minimalist Lifestyle Guide: Tips + Inspiration for the Beginner ...",
-      "source_page_url": "https://www.pinterest.com/pin/13440498882432494/",
-      "image_url": "https://i.pinimg.com/originals/48/a7/ae/48a7ae79c3402acaa3414bf6f54fe9b6.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_161_pinterest_212280c100.jpg",
-      "width": 800,
-      "height": 1200,
-      "aspect_ratio": 0.667,
-      "sha256": "212280c100a73e96ffc960bfda70a8e04cfa9158cc5e3093f885fa98a1f15d05",
-      "file_bytes": 82472
-    },
-    {
-      "item_id": "carousel_164",
-      "platform": "pinterest",
-      "query": "personal brand linkedin carousel slides",
-      "title": "Cute Animal Drawing for Kids | Easy and Cute Animal Drawing for Kids ...",
-      "source_page_url": "https://www.pinterest.com/pin/cute-animal-drawing-for-kids--1102607921246602112/",
-      "image_url": "https://i.pinimg.com/originals/8f/44/a4/8f44a46156ccbd3802f52c8246b42bf8.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_164_pinterest_a2187c197e.jpg",
-      "width": 1280,
-      "height": 1920,
-      "aspect_ratio": 0.667,
-      "sha256": "a2187c197e47b7c9f09f04b70285487104797e49d235fbe90c4494a91b1d55e4",
-      "file_bytes": 169670
-    },
-    {
-      "item_id": "carousel_165",
-      "platform": "pinterest",
-      "query": "personal brand linkedin carousel slides",
-      "title": "Cute And Easy Drawings Of Animals",
-      "source_page_url": "https://storage.googleapis.com/hanpervolcok/cute-and-easy-drawings-of-animals.html",
-      "image_url": "https://i.pinimg.com/originals/e4/2c/df/e42cdfa34127dbf71328a6a1040a5c5b.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_165_pinterest_4334790c08.jpg",
-      "width": 1000,
-      "height": 1156,
-      "aspect_ratio": 0.865,
-      "sha256": "4334790c08e1475753300ce3856ee19b901b841bf4d36dd0575a14a2c820f6f1",
-      "file_bytes": 137740
-    },
-    {
-      "item_id": "carousel_166",
-      "platform": "pinterest",
-      "query": "personal brand linkedin carousel slides",
-      "title": "Cute Animal Drawings Tutorial for Kids | animal, tutorial | Learn to ...",
-      "source_page_url": "https://www.pinterest.com/pin/cute-animal-drawings-tutorial-for-kids--675751119117829406/",
-      "image_url": "https://i.pinimg.com/originals/49/1e/5e/491e5eeae9b8b04495d37f14a366d683.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_166_pinterest_099df6112e.jpg",
-      "width": 914,
-      "height": 1200,
-      "aspect_ratio": 0.762,
-      "sha256": "099df6112e5e40e8b5a32283352fd6679c15b09641b7ff671c34d2a307e10bc8",
-      "file_bytes": 128983
     },
     {
       "item_id": "carousel_168",
@@ -2208,34 +1535,6 @@
       "file_bytes": 184235
     },
     {
-      "item_id": "carousel_190",
-      "platform": "pinterest",
-      "query": "editorial linkedin carousel typography",
-      "title": "Editorial pages from The Prague Post (08.12-07.13) :: Behance ...",
-      "source_page_url": "https://kr.pinterest.com/pin/271623421271018017/",
-      "image_url": "https://i.pinimg.com/originals/40/dc/d0/40dcd0b4472080d0cb257f3480d3c8fe.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_190_pinterest_d756808b64.jpg",
-      "width": 879,
-      "height": 1333,
-      "aspect_ratio": 0.659,
-      "sha256": "d756808b64997a045f1ee60472f1498e953a253c2fcc1d3d0f5a48775c2f4cac",
-      "file_bytes": 315105
-    },
-    {
-      "item_id": "carousel_191",
-      "platform": "pinterest",
-      "query": "editorial linkedin carousel typography",
-      "title": "Editorial pages from The Prague Post (08.12-07.13) :: Behance ...",
-      "source_page_url": "https://ph.pinterest.com/pin/948007790309091732/",
-      "image_url": "https://i.pinimg.com/originals/59/0f/77/590f77939abd81842c2bbfc021fc7484.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_191_pinterest_26b1a49821.jpg",
-      "width": 879,
-      "height": 1333,
-      "aspect_ratio": 0.659,
-      "sha256": "26b1a4982126a54f316f34e5f86916c6ba34ade50b64852e0cb45bd09a5beaa2",
-      "file_bytes": 286448
-    },
-    {
       "item_id": "carousel_192",
       "platform": "pinterest",
       "query": "editorial linkedin carousel typography",
@@ -2248,34 +1547,6 @@
       "aspect_ratio": 0.659,
       "sha256": "9b4570d1b2874d71467cadc88ad5170d18169cdbab1018586e4f3683c9827e6a",
       "file_bytes": 628790
-    },
-    {
-      "item_id": "carousel_161",
-      "platform": "pinterest",
-      "query": "linkedin carousel design",
-      "title": "linkedin carousel design",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+design",
-      "image_url": "https://i.pinimg.com/originals/04/62/d3/0462d303942fe07093b95e60e70b843d.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_161_pinterest_111541cac8.jpg",
-      "width": 994,
-      "height": 1494,
-      "aspect_ratio": 0.665,
-      "sha256": "111541cac8dd4c65e8a3c1d05f3c6e055096cf54882ef5726cd82002771c1a63",
-      "file_bytes": 75534
-    },
-    {
-      "item_id": "carousel_162",
-      "platform": "pinterest",
-      "query": "linkedin carousel post template",
-      "title": "linkedin carousel post template",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=linkedin+carousel+post+template",
-      "image_url": "https://i.pinimg.com/originals/d4/e3/b2/d4e3b212fe79343ee5a37135a779b31d.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_162_pinterest_befdbc505c.png",
-      "width": 1000,
-      "height": 1500,
-      "aspect_ratio": 0.667,
-      "sha256": "befdbc505c183c177569c4fb1a36f9f027a1ebf2af56c8ff409cc01f39609eee",
-      "file_bytes": 128638
     },
     {
       "item_id": "carousel_163",
@@ -2306,20 +1577,6 @@
       "file_bytes": 134520
     },
     {
-      "item_id": "carousel_165",
-      "platform": "pinterest",
-      "query": "personal brand linkedin carousel",
-      "title": "personal brand linkedin carousel",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=personal+brand+linkedin+carousel",
-      "image_url": "https://i.pinimg.com/originals/52/dc/cb/52dccb69c9b94a5ffb26f6766f00a284.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_165_pinterest_2c32fa587e.jpg",
-      "width": 1082,
-      "height": 1352,
-      "aspect_ratio": 0.8,
-      "sha256": "2c32fa587ebc32a97c87e2937914b10d0dcb1a7a69cffe2a4b08949ee8661601",
-      "file_bytes": 209344
-    },
-    {
       "item_id": "carousel_166",
       "platform": "pinterest",
       "query": "social media carousel post design",
@@ -2346,20 +1603,6 @@
       "aspect_ratio": 0.667,
       "sha256": "9948562bdbf27389d4620dde834d4e8ba5423203598a51c64c4b40095d5ede0e",
       "file_bytes": 1032962
-    },
-    {
-      "item_id": "carousel_168",
-      "platform": "pinterest",
-      "query": "social media carousel post design",
-      "title": "social media carousel post design",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=social+media+carousel+post+design",
-      "image_url": "https://i.pinimg.com/originals/bc/56/b8/bc56b813edc7c78c07e6c6cfe2515feb.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_168_pinterest_1e3de147d4.png",
-      "width": 1024,
-      "height": 1536,
-      "aspect_ratio": 0.667,
-      "sha256": "1e3de147d4ccffe607a07a64a94fda560681f5e6f9c1af5ccba90c3934cab8f7",
-      "file_bytes": 1729293
     },
     {
       "item_id": "carousel_169",
@@ -2402,20 +1645,6 @@
       "aspect_ratio": 0.772,
       "sha256": "0520ab77ecc448f44f254798e0457d05a889455f3ef379bfa1ff84d34e103bd4",
       "file_bytes": 163704
-    },
-    {
-      "item_id": "carousel_172",
-      "platform": "pinterest",
-      "query": "dark editorial linkedin carousel",
-      "title": "dark editorial linkedin carousel",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=dark+editorial+linkedin+carousel",
-      "image_url": "https://i.pinimg.com/originals/6e/09/96/6e0996ee2cfe8680ba14f5f8232fbd1b.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_172_pinterest_e748f4b9bb.jpg",
-      "width": 3240,
-      "height": 4050,
-      "aspect_ratio": 0.8,
-      "sha256": "e748f4b9bbf896b82c17ad2db4d6225b4d8b73a140035001002bded335ca9728",
-      "file_bytes": 436678
     },
     {
       "item_id": "carousel_173",
@@ -2572,20 +1801,6 @@
       "file_bytes": 105978
     },
     {
-      "item_id": "carousel_184",
-      "platform": "pinterest",
-      "query": "instagram carousel design layout",
-      "title": "instagram carousel design layout",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=instagram+carousel+design+layout",
-      "image_url": "https://i.pinimg.com/originals/5a/d6/98/5ad698fd63febad7a0debabf8391d420.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_184_pinterest_e241e36f3e.jpg",
-      "width": 1080,
-      "height": 1349,
-      "aspect_ratio": 0.801,
-      "sha256": "e241e36f3e6224ba164b1c7d86d06456db5c46b2e6d47a012e2b012e53da9cb1",
-      "file_bytes": 220420
-    },
-    {
       "item_id": "carousel_185",
       "platform": "pinterest",
       "query": "instagram carousel template typography",
@@ -2740,20 +1955,6 @@
       "file_bytes": 251776
     },
     {
-      "item_id": "carousel_196",
-      "platform": "pinterest",
-      "query": "modern carousel slide design",
-      "title": "modern carousel slide design",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=modern+carousel+slide+design",
-      "image_url": "https://i.pinimg.com/originals/4f/39/52/4f3952db9947074aef07850eb01014b2.jpg",
-      "local_path": "assets\\carousel_library\\images\\carousel_196_pinterest_adb3e815d9.jpg",
-      "width": 720,
-      "height": 900,
-      "aspect_ratio": 0.8,
-      "sha256": "adb3e815d9f9e4f5f6582d5bc76f152ca557cf2e8ab3efbe69ac655f087185ab",
-      "file_bytes": 39145
-    },
-    {
       "item_id": "carousel_197",
       "platform": "pinterest",
       "query": "modern carousel slide design",
@@ -2766,20 +1967,6 @@
       "aspect_ratio": 0.667,
       "sha256": "998d70ef187958be0308d1250eb369757ad1f1ba9a1dacf7b8a2aa357cacf432",
       "file_bytes": 880896
-    },
-    {
-      "item_id": "carousel_198",
-      "platform": "pinterest",
-      "query": "graphic design carousel post",
-      "title": "graphic design carousel post",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=graphic+design+carousel+post",
-      "image_url": "https://i.pinimg.com/originals/93/8b/af/938baf5c9dc895836ca0212c813c938c.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_198_pinterest_e25e4d63a6.png",
-      "width": 1035,
-      "height": 1520,
-      "aspect_ratio": 0.681,
-      "sha256": "e25e4d63a650f0e2c8f3beda6c0cbae9036b377d3ea51bda675e9599039e410a",
-      "file_bytes": 1271904
     },
     {
       "item_id": "carousel_199",
@@ -3074,20 +2261,6 @@
       "aspect_ratio": 0.667,
       "sha256": "36f10d791e6ca6af65dd3952ea8197a4ca4461044c5ccdcc37f729b5635ae04c",
       "file_bytes": 1276380
-    },
-    {
-      "item_id": "carousel_220",
-      "platform": "pinterest",
-      "query": "business linkedin carousel template",
-      "title": "business linkedin carousel template",
-      "source_page_url": "https://www.pinterest.com/search/pins/?q=business+linkedin+carousel+template",
-      "image_url": "https://i.pinimg.com/originals/1c/78/a9/1c78a92f8edc292669db1180ee76966e.png",
-      "local_path": "assets\\carousel_library\\images\\carousel_220_pinterest_6306c873b5.png",
-      "width": 1000,
-      "height": 1200,
-      "aspect_ratio": 0.833,
-      "sha256": "6306c873b536e4bdddd1ebb6b68dd9af370f8f5011a787b21c720e1d0c5f0b87",
-      "file_bytes": 540690
     }
   ]
 }

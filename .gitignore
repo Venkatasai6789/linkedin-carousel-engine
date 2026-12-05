@@ -13,6 +13,7 @@ queue/*/offline_refs/
 queue/*/.ag_tmp/
 queue/*/comparison_sheet.png
 assets/carousel_library/images/
+assets/carousel_library/organized/
 .scratch/
 logs/
 

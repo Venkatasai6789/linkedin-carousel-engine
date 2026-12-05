@@ -927,13 +927,30 @@ def linkedin_autopost_cmd(
         )
         if not skip_render and (day_dir / "flux_job.json").exists():
             job_obj = FluxCarouselJob.model_validate_json((day_dir / "flux_job.json").read_text(encoding="utf-8"))
+            local_layout = day_dir / "layout_ref.png"
+            local_palette = day_dir / "palette_ref.jpg"
+            job_obj = job_obj.model_copy(
+                update={
+                    "layout_ref_path": local_layout
+                    if local_layout.exists()
+                    else Path(str(job_obj.layout_ref_path).replace("\\", "/")),
+                    "palette_ref_path": local_palette
+                    if local_palette.exists()
+                    else Path(str(job_obj.palette_ref_path).replace("\\", "/")),
+                }
+            )
             use_offline_review = offline or (dry_run and not resolve_review_api_key())
+            expected_count = (
+                max(1, min(active_bundle.expected_slides, DEFAULT_MAX_DAILY_IMAGES))
+                if active_bundle is not None
+                else max(1, min(len(job_obj.slides), DEFAULT_MAX_DAILY_IMAGES))
+            )
             report = review_before_publish(
                 draft=draft,
                 job=job_obj,
                 slides_dir=day_dir / "rendered",
                 out_dir=day_dir,
-                expected_slides=len(job_obj.slides),
+                expected_slides=expected_count,
                 brand_profile_path=brand_profile,
                 voice_path=voice_guide,
                 offline=use_offline_review,
@@ -1227,7 +1244,19 @@ def review_bundle_cmd(
         typer.echo(f"Missing draft.json or flux_job.json in {day_q}", err=True)
         raise typer.Exit(code=1)
     draft = LinkedInPostDraft.model_validate_json((day_q / "draft.json").read_text(encoding="utf-8"))
-    job = FluxCarouselJob.model_validate_json((day_q / "flux_job.json").read_text(encoding="utf-8"))
+    raw_job = FluxCarouselJob.model_validate_json((day_q / "flux_job.json").read_text(encoding="utf-8"))
+    local_layout = day_q / "layout_ref.png"
+    local_palette = day_q / "palette_ref.jpg"
+    job = raw_job.model_copy(
+        update={
+            "layout_ref_path": local_layout
+            if local_layout.exists()
+            else Path(str(raw_job.layout_ref_path).replace("\\", "/")),
+            "palette_ref_path": local_palette
+            if local_palette.exists()
+            else Path(str(raw_job.palette_ref_path).replace("\\", "/")),
+        }
+    )
     try:
         report = review_before_publish(
             draft=draft,
